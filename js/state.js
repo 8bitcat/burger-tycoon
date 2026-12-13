@@ -32,6 +32,8 @@ export function newGame() {
     history: [],                  // en rad per spelad dag
     last: null,                   // senaste dagens resultat (visas i kvällsmenyn)
     staff: [],                    // anställda
+    guideDone: false,             // guiden första dagen (1.0.1)
+    guide: null,                  // pilarna: null = på de tre första dagarna, sedan Guide-knappen
     fiveStarDays: 0,              // antal 5-stjärniga dagar (första ger betygsfrågan)
     seed: (Math.random() * 0x7fffffff) | 0,
     created: Date.now(),

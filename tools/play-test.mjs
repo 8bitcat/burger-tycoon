@@ -19,7 +19,7 @@ const PORT = +(process.env.PP_PORT || 8971);   // aldrig 8792
 const STATS = process.argv.includes('--stats');   // ?stats8=1 + fånga anropen till stats.8bitcat.io/p (släpps aldrig igenom)
 const FILM = process.argv.includes('--film') ? path.resolve(process.argv[process.argv.indexOf('--film') + 1]) : null;
 const FILMDIR = FILM ? fs.mkdtempSync(path.join(os.tmpdir(), 'ppfilm-')) : null;
-const QS = [STATS && 'stats8=1', FILM && 'testkop=1&lang=en'].filter(Boolean).join('&');
+const QS = ['ingenguide=1', STATS && 'stats8=1', FILM && 'testkop=1&lang=en'].filter(Boolean).join('&');
 const URL = `http://127.0.0.1:${PORT}/index.html${QS ? '?' + QS : ''}`;
 const statsH = [];
 const PHONE = process.argv.includes('--iphone') || process.argv.includes('--film');

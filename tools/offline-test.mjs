@@ -23,7 +23,7 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_INTERNET_DISCONNECTED/.test(m.text())) errors.push(m.text()); });
   const t0 = Date.now();
-  await page.goto(`http://127.0.0.1:${PORT}/index.html`);
+  await page.goto(`http://127.0.0.1:${PORT}/index.html?ingenguide=1`);   // guiden har ett eget test (tools/guide-test.mjs)
   check(await page.evaluate(() => !localStorage.getItem('burgertycoon.save')), 'första starten: ingen sparfil');
   await page.waitForFunction(() => window.__pp?.scene?.name === 'start', null, { timeout: 5000 });
   check(true, `startskärmen ritad efter ${Date.now() - t0} ms`);

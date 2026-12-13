@@ -52,6 +52,7 @@ const G = {
   scene: null,
   keys: { up: false, down: false, left: false, right: false },
   speed: 1,                                    // testerna kan snabba upp tiden (__pp.speed)
+  noGuide: !!navigator.webdriver || location.search.includes('ingenguide'),   // guiden första dagen stängs av i de automatiska testerna (guide-test slår på den)
   hasSave() { return !!G.save && (G.save.day > 1 || G.save.phase === 'evening'); },
   persist() { if (G.save) save(G.save); },
   newGame() { wipe(); G.save = newGame(); claimPendingCash(G.save); G.persist(); G.goto('day'); },
