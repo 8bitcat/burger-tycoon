@@ -1,8 +1,35 @@
-// Gränssnittet ritat i canvas, i spelets eget formspråk: griffeltavla med träram, receptlappar,
-// rutig duk, tomatröda knappar och mjöligt trä. Allt i spelpixlar (384×216), pixeltypsnitten
-// från floor-pix.js. Knapparna registrerar en träffyta per bildruta (begin → btn → hit).
+// Gränssnittet ritat i canvas, i samma formspråk som Pixel Pizza (Carl 2026-12-13: «exakt samma stil»):
+// griffeltavla med träram, lappar, rutig duk, tomatröda knappar och trä. Allt i spelpixlar (384×216),
+// pixeltypsnitten från floor-pix.js. Knapparna registrerar en träffyta per bildruta (begin → btn → hit).
+// Det som skiljer från Pixel Pizza: ikonerna (burgare, pommes, bricka, påse, biff), gruppikonen
+// hantverkare och maskoten Benny Bun. Inget beroende på pizza-art.js/burger-art.js: cached, grid,
+// gset, outlined och gCanvas finns här och exporteras.
 import { Pix, SMALL, BIG, textW, ctxText, mix, mul, css, hash, bayer } from './core/floor-pix.js';
-import { grid, gset, outlined, gCanvas, cached } from './pizza-art.js';
+
+const SPR = new Map();
+export function cached(key, make) { let c = SPR.get(key); if (!c) { c = make(); SPR.set(key, c); } return c; }
+export const grid = (w, h) => ({ w, h, d: new Array(w * h).fill(-1) });
+const gget = (G, x, y) => (x < 0 || y < 0 || x >= G.w || y >= G.h ? -1 : G.d[y * G.w + x]);
+export function gset(G, x, y, c) { if (x >= 0 && y >= 0 && x < G.w && y < G.h) G.d[y * G.w + x] = c; }
+// 1 px mörk kontur runt allt som är ritat (som Pixel Pizzas sprites)
+export function outlined(G, ink = null) {
+  const O = grid(G.w + 2, G.h + 2);
+  for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) gset(O, x + 1, y + 1, gget(G, x, y));
+  for (let y = 0; y < O.h; y++) for (let x = 0; x < O.w; x++) {
+    if (O.d[y * O.w + x] !== -1) continue;
+    let n = -1;
+    for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) { const v = gget(G, x - 1 + dx, y - 1 + dy); if (v !== -1) { n = v; break; } }
+    if (n !== -1) gset(O, x, y, ink ?? mix(mul(n, 0.3), 0x17151a, 0.5));
+  }
+  return O;
+}
+export function gCanvas(G) {
+  const c = document.createElement('canvas'); c.width = G.w; c.height = G.h;
+  const ctx = c.getContext('2d'), im = ctx.createImageData(G.w, G.h);
+  for (let i = 0; i < G.d.length; i++) { const v = G.d[i]; if (v === -1) continue; im.data[i * 4] = (v >> 16) & 255; im.data[i * 4 + 1] = (v >> 8) & 255; im.data[i * 4 + 2] = v & 255; im.data[i * 4 + 3] = 255; }
+  ctx.putImageData(im, 0, 0);
+  return c;
+}
 
 export const INK = '#17151a', PAPER = '#f1ebe0', PAPER2 = '#e3dac9';
 export const TOMATO = '#c9323a', TOMATO_DK = '#7a1a22', BASIL = '#2f8f46', BASIL_HI = '#45b964', GOLD = '#ffd23f';
@@ -64,7 +91,8 @@ function mapIcon(key, rows, pal, outline = true) {
 }
 export const ICONS = {
   get coin() { return mapIcon('coin', ['.aab.', 'abbbc', 'abdbc', 'abbbc', '.bcc.'], { a: 0xfff0a0, b: 0xf0c040, c: 0xb8801c, d: 0xa8701a }); },
-  get slice() { return mapIcon('slice', ['aaaaaa', 'bcbbcb', '.bbdb.', '.bbb..', '..bd..', '..b...'], { a: 0xd68e3c, b: 0xfbecc4, c: 0xc0302e, d: 0xe85a3a }); },
+  // «slice» heter så av gammal vana men är en liten hamburgare
+  get slice() { return mapIcon('slice', ['..aaa..', '.asaasb', 'aaaaabb', 'lcllcll', 'pqpppqp', '.uuuuu.'], { a: 0xf2b45a, b: 0xc8822e, s: 0xfff4d0, l: 0x6cc040, c: 0xffcc2a, p: 0x6a3418, q: 0x8a4a24, u: 0xd8943e }); },
   get smile() { return mapIcon('smile', ['.aaa.', 'abaca', 'aaaaa', 'daaad', '.ddd.'], { a: 0xffd040, b: 0x3a2414, d: 0x3a2414 }); },
   get star() { return mapIcon('star', ['..a..', '..a..', 'aabaa', '.bbb.', '.b.b.'], { a: 0xffe060, b: 0xf0b020 }); },
   get starOff() { return mapIcon('star0', ['..a..', '..a..', 'aaaaa', '.aaa.', '.a.a.'], { a: 0x6a6458 }, false); },
@@ -82,18 +110,67 @@ export const ICONS = {
   get sound() { return mapIcon('snd', ['...a.....', '..aa..b..', 'aaaa.b..b', 'aaaa.b..b', '..aa..b..', '...a.....'], { a: 0x3a2414, b: 0x3a7bd5 }, false); },
   get soundOff() { return mapIcon('sndoff', ['...a.....', '..aa.c.c.', 'aaaa..c..', 'aaaa..c..', '..aa.c.c.', '...a.....'], { a: 0x3a2414, c: 0xd9433b }, false); },
   get speaker() { return mapIcon('spk', ['...a', '..aa', 'aaaa', 'aaaa', '..aa', '...a'], { a: 0xfdfaf2 }); },
+  // burgarspelets egna
+  get fries() { return mapIcon('fries', ['.f.g.f.', '.fgfgf.', 'gffgffg', 'rrrrrrr', 'rrwwwrr', '.rrrrr.', '.rrrrr.'], { f: 0xffdc52, g: 0xe8a828, r: 0xc9323a, w: 0xfbecc4 }); },
+  get tray() { return mapIcon('tray', ['aaaaaaaaa', 'abbbbbbba', 'abbbbbbba', 'ccccccccc'], { a: 0xe0504a, b: 0xc0302e, c: 0x7a1a22 }); },
+  get bag() { return mapIcon('bag', ['a.a.a.a', 'aaaaaab', 'aaaaaab', 'arrrrab', 'aawwaab', 'aaaaaab', 'bbbbbbb'], { a: 0xd8b07a, b: 0xa87c48, r: 0xc9323a, w: 0xfbecc4 }); },
+  get patty() { return mapIcon('patty', ['.aaaaa.', 'abcbcbd', 'abbbbbd', '.ddddd.'], { a: 0x9a5a30, b: 0x6a3418, c: 0x3a1a0c, d: 0x4a2410 }); },
 };
-// grupp-ikoner (barn, studenter, familjer, pensionärer): små figurer 7×8
+// grupp-ikoner (barn, studenter, hantverkare, familjer; pensionärer finns kvar): små figurer ≤ 7×8
 export function groupIcon(gid) {
   const maps = {
-    barn: [['..a..', '.aaa.', '.bbb.', '.bbb.', '.c.c.'], { a: 0xeec3a0, b: 0xf0b429, c: 0x3f5f8f }],
+    barn: [['rrkbb', '.yyy.', '.aaa.', '.ttt.', '.ttt.', '.c.c.'], { r: 0xd9433b, b: 0x3a7bd5, k: 0x2b2b30, y: 0xf0b429, a: 0xeec3a0, t: 0x46a35a, c: 0x3f5f8f }],
     studenter: [['.dd..', '.aa..', 'bbbe.', 'bbbe.', '.cc..', '.cc..'], { a: 0xe0a97f, b: 0x8e5bd1, c: 0x2b2b30, d: 0x3b2619, e: 0x46a35a }],
     familjer: [['.a...a.', '.a..aaa', 'bbb.bbb', 'bbb.bbb', '.c...c.', '.c.....'], { a: 0xeec3a0, b: 0xd9433b, c: 0x2d3a5c }],
+    hantverkare: [['.yyyy.', 'yyyyyy', '.aaaa.', '.abba.', 'vvvvvv', 'gggggg', 'vvvvvv', '.c..c.'], { y: 0xf0b429, a: 0xe0a97f, b: 0x6a4024, v: 0xd8e83c, g: 0xd8dce0, c: 0x3f5f8f }],
     pensionarer: [['.dd..', '.aa..', 'bbb..', 'bbbe.', '.cc.e', '.cc.e'], { a: 0xf6d7bf, b: 0x5f7f99, c: 0x6f7c8a, d: 0xe6e2da, e: 0x8a6a40 }],
   };
-  const [rows, pal] = maps[gid];
+  const [rows, pal] = maps[gid] || maps.familjer;
   return mapIcon('grp-' + gid, rows, pal);
 }
+// ---------- Benny Bun, maskoten ----------
+// Ett glatt sesamtoppbröd med solglasögon och ett brett flin. set(x, y, färg) anropas per pixel i en
+// yta på 28×19 (utan kontur). Används av bennySprite() och av matvagnens målade logga i room.js.
+export const BENNY_W = 28, BENNY_H = 19;
+export function bennyPixels(set) {
+  const cx = 14, by = 15.5, rx = 14, ry = 15;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 28; x++) {
+    const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - by) / ry;
+    if (dx * dx + dy * dy > 1) continue;
+    const l = -dx * 0.55 - dy * 0.75 + (bayer(x, y) - 0.5) * 0.18;
+    set(x, y, l > 0.78 ? 0xf6c470 : l > 0.42 ? 0xeaa64e : l > 0.05 ? 0xd98d38 : l > -0.3 ? 0xbf7128 : 0x9a561c);
+  }
+  // underkanten: brödets ljusa snittyta
+  for (let x = 2; x < 26; x++) { set(x, 16, x < 4 || x > 23 ? 0xd8b070 : 0xf6dca6); set(x, 17, x < 5 || x > 22 ? 0xb88a4a : 0xe2be7e); }
+  for (let x = 5; x < 23; x++) set(x, 18, 0xa8783e);
+  // glans uppe till vänster
+  for (const [x, y] of [[7, 3], [8, 3], [6, 4], [9, 2]]) set(x, y, 0xffe6ae);
+  // sesamfrön
+  for (const [x, y] of [[11, 2], [17, 3], [21, 5], [5, 7], [14, 5], [24, 9]]) { set(x, y, 0xfff4d6); set(x + 1, y, 0xf2dcae); set(x + 1, y + 1, 0xb87830); }
+  // solglasögon: skalmar, två glas och en brygga
+  for (let x = 2; x < 7; x++) set(x, 8, 0x1a1c26);
+  for (let x = 21; x < 26; x++) set(x, 8, 0x1a1c26);
+  for (const lx of [6, 15]) {
+    for (let y = 8; y < 12; y++) for (let x = lx; x < lx + 7; x++) {
+      if (y === 11 && (x === lx || x === lx + 6)) continue;
+      set(x, y, y === 8 ? 0x0e1018 : 0x232838);
+    }
+    set(lx + 1, 9, 0xe8f4ff); set(lx + 2, 9, 0x7ab4e8); set(lx + 1, 10, 0x5a86c0);
+  }
+  set(13, 8, 0x0e1018); set(14, 8, 0x0e1018); set(13, 9, 0x232838); set(14, 9, 0x232838);
+  // flinet
+  set(9, 12, 0x4a1a10); set(19, 12, 0x4a1a10);
+  for (let x = 10; x < 19; x++) set(x, 13, x === 10 || x === 18 ? 0x4a1a10 : 0xffffff);
+  for (let x = 11; x < 18; x++) set(x, 14, x === 11 || x === 17 ? 0x4a1a10 : 0xc8302a);
+  for (let x = 12; x < 17; x++) set(x, 15, 0x4a1a10);
+  // kinder
+  set(5, 12, 0xf08a5a); set(6, 12, 0xf08a5a); set(22, 12, 0xf08a5a); set(23, 12, 0xf08a5a);
+}
+// Benny som sprite med mörk kontur (30×21)
+export function bennySprite() {
+  return cached('ui|benny', () => { const G = grid(BENNY_W, BENNY_H); bennyPixels((x, y, c) => gset(G, x, y, c)); return gCanvas(outlined(G, 0x3a1c10)); });
+}
+
 export function stars(ctx, x, y, n, max = 5) {
   for (let i = 0; i < max; i++) ctx.drawImage(i < n ? ICONS.star : ICONS.starOff, x + i * 7, y);
   return max * 7;
@@ -158,7 +235,7 @@ export function cloth(w, h, a = 0xd8342a, b = 0xf8f4ec) {
     return P.flush();
   });
 }
-// Mjöligt trä (bakbänken i designern)
+// Trä (arbetsbänken i designern) – som i Pixel Pizza men utan mjöl
 export function woodBench(w, h) {
   return cached(`bank|${w}x${h}`, () => {
     const P = new Pix(w, h);
@@ -170,7 +247,6 @@ export function woodBench(w, h) {
       if (grain > 0.92) c = mul(c, 0.92);
       if (y % 12 === 11) c = mul(c, 0.78); else if (y % 12 === 0) c = mix(c, 0xfff0d0, 0.25);
       if ((x + plank * 53) % 97 === 0) c = mul(c, 0.86);
-      if (hash(x, y, 101) < 0.05) c = hash(x, y, 103) < 0.5 ? 0xfbf8f0 : 0xf0e8d8;   // mjöl
       P.px(x, y, c);
     }
     return P.flush();

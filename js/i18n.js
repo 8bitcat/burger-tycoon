@@ -27,22 +27,14 @@ export function t(s, ...vals) {
 export const kr = (n) => (LANG === 'en' ? `${Math.round(n)} kr` : `${Math.round(n)}:-`);
 
 // namnförslag från taste.js → text
-const PART_SV = { skinka: 'Skinka', ananas: 'Ananas', champinjoner: 'Svamp', kebab: 'Kebab', salami: 'Salami', oliver: 'Oliv', paprika: 'Paprika', lok: 'Lök', tryffel: 'Tryffel', nduja: 'Nduja', rucola: 'Ruccola', fikon: 'Fikon' };
-const PART_EN = { skinka: 'Ham', ananas: 'Pineapple', champinjoner: 'Mushroom', kebab: 'Kebab', salami: 'Salami', oliver: 'Olive', paprika: 'Pepper', lok: 'Onion', tryffel: 'Truffle', nduja: 'Nduja', rucola: 'Arugula', fikon: 'Fig' };
+const IDEAS = {
+  n_kyckling: ['Kycklingburgare', 'Chicken Burger'], n_halloumi: ['Halloumiburgare', 'Halloumi Burger'], n_wagyu: ['Wagyu Deluxe', 'Wagyu Deluxe'],
+  n_baconcheese: ['Bacon Cheese', 'Bacon Cheese'], n_het: ['Hetsporren', 'Hot Spur'], n_hawaii: ['Hawaiiburgare', 'Aloha Burger'],
+  n_bbq: ['BBQ-burgare', 'BBQ Smoker'], n_lok: ['Lökbomben', 'Onion Bomb'], n_blue: ['Blue Moon', 'Blue Moon'], n_allt: ['Allt i allo', 'The Works'],
+  n_enkel: ['Grundaren', 'The Basic'], n_vagens: ['Vägens bästa', 'Highway Hero'], n_special: ['Husets special', 'House Special'],
+  n_stekarens: ['Stekarens val', "Grill Cook's Pick"], n_lunch: ['Lunchkungen', 'Lunch King'],
+};
 export function ideaText(id) {
-  const [k, arg] = id.split(':');
-  const P = LANG === 'en' ? PART_EN : PART_SV;
-  switch (k) {
-    case 'n_bbq': return LANG === 'en' ? 'BBQ Special' : 'BBQ-pizza';
-    case 'n_cheddar': return LANG === 'en' ? 'Cheddar Melt' : 'Cheddarpizza';
-    case 'n_allt': return LANG === 'en' ? 'The Works' : 'Allt i allo';
-    case 'n_vild': return LANG === 'en' ? 'Wild Card' : 'Vilda västern';
-    case 'n_bagarens': return LANG === 'en' ? `Baker's ${P[arg]}` : `Bagarens ${P[arg].toLowerCase()}`;
-    case 'n_hålets': return LANG === 'en' ? `${P[arg]} Hole` : `Hålets ${P[arg].toLowerCase()}`;
-    case 'n_heta': return LANG === 'en' ? `Hot ${P[arg]}` : `Heta ${P[arg].toLowerCase()}`;
-    case 'n_special': return LANG === 'en' ? 'House Special' : 'Husets special';
-    case 'n_favorit': return LANG === 'en' ? 'Local Favourite' : 'Kvartersfavorit';
-    case 'n_nonnas': return LANG === 'en' ? "Nonna's" : 'Nonnas pizza';
-    default: return id;
-  }
+  const v = IDEAS[id];
+  return v ? v[LANG === 'en' ? 1 : 0] : id;
 }

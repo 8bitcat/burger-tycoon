@@ -1,6 +1,7 @@
 // Ljud och musik: filer gjorda med vår lokala AI (Stable Audio Open för effekterna, ACE-Step för musiken, se
 // audio/README.md), spelade med WebAudio. Filerna laddas i bakgrunden efter första trycket. Tills en fil finns, eller
 // om den inte går att ladda, spelas det gamla syntljudet som reserv. Inga köpta ljud, inget från molnet.
+import { AUDIO_FILES } from './config.js';
 let ac = null, master = null, sfxBus = null, musicBus = null, muted = false;
 const MASTER = 0.9;
 // ljud av/på (knappen på startskärmen) – sparas i telefonen
@@ -12,35 +13,35 @@ try { muted = localStorage.getItem(LJUD_KEY) === 'av'; } catch { /* ingen lagrin
 const SFX = {
   click: { f: 'klick', v: 0.45, j: 0.04 },        // knappar och val
   tap: { f: 'tick', v: 0.4, j: 0.05 },            // små steg i designern
-  chalk: { f: 'krita', v: 0.55, j: 0.06 },        // flikar på griffeltavlan
+  chalk: { f: 'skylt', v: 0.55, j: 0.06 },        // flikar på bokstavstavlan
   fel: { f: 'fel', v: 0.55, j: 0.03 },            // går inte / slut i lagret
-  dough: { f: 'deg', v: 0.7, j: 0.06 },           // degen mot bänken
-  sauce: { f: 'sas', v: 0.6, j: 0.05 },           // såsen hälls
-  cheese: { f: 'ost', v: 0.6, j: 0.06 },          // osten strös
-  sprinkle: { f: 'palagg', v: 0.55, j: 0.06 },    // pålägg
-  ovenin: { f: 'lucka', v: 0.4, j: 0.04, med: [['spadein', 0.07]] },   // ugnslucka + spaden in
-  ovenout: { f: 'lucka', v: 0.4, j: 0.04, med: [['spadeout', 0.05]] }, // ugnslucka + spaden ut
-  spadein: { f: 'spade_in', v: 0.6, j: 0.04 },
-  spadeout: { f: 'spade_ut', v: 0.6, j: 0.04 },
-  slide: { f: 'spade_in', v: 0.6, j: 0.04 },
-  ok: { f: 'klar', v: 0.5, j: 0 },                // pizzan är gyllene
-  burnt: { f: 'brand', v: 0.6, j: 0.03 },         // pizzan bränns
-  trash: { f: 'slang', v: 0.6, j: 0.05 },         // slängd
-  box: { f: 'kartong', v: 0.6, j: 0.05 },         // i kartong
-  plate: { f: 'tallrik', v: 0.55, j: 0.05 },      // på tallrik
-  bell: { f: 'pass', v: 0.5, j: 0.02 },           // pingklockan vid passet, stängning
-  door: { f: 'dorr', v: 0.45, j: 0.03 },          // dörrklockan när en gäst kommer in
-  buzz: { f: 'lysror', v: 0.22, j: 0.05 },        // lysröret blinkar (första lokalen)
+  bun: { f: 'brod', v: 0.6, j: 0.06 },            // brödet på brädan, toppbrödet på
+  sauce: { f: 'sas', v: 0.55, j: 0.06 },          // tubflaskan
+  cheese: { f: 'ost', v: 0.6, j: 0.06 },          // ostskivan
+  veg: { f: 'gront', v: 0.55, j: 0.07 },          // sallad, tomat, lök …
+  pattyon: { f: 'biff_pa', v: 0.55, j: 0.05 },    // biffen på hällen
+  flip: { f: 'vand', v: 0.55, j: 0.05 },          // vänd
+  pattyoff: { f: 'biff_av', v: 0.55, j: 0.05 },   // av hällen
+  fryin: { f: 'frit_ner', v: 0.5, j: 0.04 },      // korgen ner i oljan
+  fryout: { f: 'frit_upp', v: 0.5, j: 0.04 },     // korgen upp
+  ok: { f: 'klar', v: 0.5, j: 0 },                // en sida/korgen är gyllene
+  burnt: { f: 'brand', v: 0.55, j: 0.03 },        // något bränns
+  trash: { f: 'papper', v: 0.6, j: 0.05 },         // slängd
+  wrap: { f: 'papper', v: 0.6, j: 0.05 },         // i påsen
+  tray: { f: 'bricka', v: 0.55, j: 0.05 },        // på brickan
+  bell: { f: 'pass', v: 0.5, j: 0.02 },           // klockan på disken, stängning
+  door: { f: 'dorr', v: 0.45, j: 0.03 },          // dörrklockan när en gäst kommer
+  buzz: { f: 'neon', v: 0.22, j: 0.05 },          // neon/glödlampor
   cash: { f: 'kassa', v: 0.5, j: 0.02 },          // gästen betalar
   coin: { f: 'mynt', v: 0.5, j: 0.05 },           // dricks
   buy: { f: 'mynt', v: 0.5, j: 0.03, med: [['cash', 0.05]] },   // köp på kvällen
   happy: { f: 'glad', v: 0.45, j: 0.03 },         // nöjd gäst
-  sad: { f: 'sur', v: 0.5, j: 0.04 },             // sur gäst (gick hem, fel pizza)
+  sad: { f: 'sur', v: 0.5, j: 0.04 },             // sur gäst
   miss: { f: 'sur', v: 0.5, j: 0.04 },
   fanfare: { f: 'niva', v: 0.55, j: 0 },          // ny lokal, anställd
 };
 // slingor som spelet styr med loop(namn, nivå 0..1): fil + full volym
-const LOOPS = { fras: { f: 'fras', v: 0.32 } };   // ugnen fräser medan en pizza gräddas
+const LOOPS = { fras: { f: 'fras', v: 0.3 }, bubbel: { f: 'bubbel', v: 0.28 } };   // hällen fräser, frityren bubblar
 // musik: namn → fil i audio/music/ + volym
 const MUSIC = { dag: { f: 'dag', v: 0.3 }, kvall: { f: 'kvall', v: 0.34 } };
 
@@ -61,6 +62,7 @@ const sfxKey = (f) => 's_' + f, musKey = (f) => 'm_' + f;
 const loadSfx = (f) => load(sfxKey(f), `audio/sfx/${f}.m4a`);
 const loadMusic = (n) => load(musKey(MUSIC[n].f), `audio/music/${MUSIC[n].f}.m4a`);
 function preload() {
+  if (!AUDIO_FILES) return;   // ljudfilerna är inte gjorda än (config.js)
   // önskad låt och ugnens slinga först, sedan effekterna en i taget, sist den andra låten; inget blockerar spelet
   const first = want && MUSIC[want] ? loadMusic(want) : Promise.resolve();
   first.then(() => Promise.all(Object.values(LOOPS).map((l) => loadSfx(l.f))))
@@ -119,20 +121,20 @@ const SYNTH = {
   tap: () => tone(880, 880, 0.03, 'square', 0.18),
   chalk: () => noise(0.06, 0.15, 3000),
   fel: () => { tone(220, 200, 0.12, 'square', 0.3); tone(170, 150, 0.16, 'square', 0.3, 0.1); },
-  dough: () => { noise(0.09, 0.35, 200); tone(140, 90, 0.08, 'sine', 0.5); },
-  sauce: () => { noise(0.2, 0.2, 300); tone(180, 120, 0.15, 'sine', 0.2); },
-  cheese: () => noise(0.14, 0.16, 3500),
-  sprinkle: () => noise(0.12, 0.18, 2500),
-  ovenin: () => { noise(0.18, 0.22, 600); tone(220, 180, 0.12, 'triangle', 0.25); },
-  ovenout: () => { noise(0.18, 0.22, 600); tone(180, 220, 0.12, 'triangle', 0.25); },
-  spadein: () => noise(0.18, 0.22, 600),
-  spadeout: () => noise(0.18, 0.22, 600),
-  slide: () => { noise(0.18, 0.22, 600); tone(220, 180, 0.12, 'triangle', 0.25); },
+  bun: () => { noise(0.06, 0.25, 300); tone(160, 110, 0.06, 'sine', 0.35); },
+  sauce: () => { noise(0.14, 0.2, 400); tone(260, 160, 0.1, 'sine', 0.2); },
+  cheese: () => { noise(0.05, 0.25, 800); tone(200, 150, 0.05, 'sine', 0.3); },
+  veg: () => noise(0.1, 0.18, 2500),
+  pattyon: () => { noise(0.05, 0.4, 200); noise(0.5, 0.18, 3000, 0.04); },
+  flip: () => { noise(0.08, 0.2, 1500); noise(0.35, 0.16, 3000, 0.08); },
+  pattyoff: () => noise(0.1, 0.2, 1500),
+  fryin: () => noise(0.6, 0.2, 2000),
+  fryout: () => { noise(0.1, 0.2, 1200); tone(400, 380, 0.08, 'triangle', 0.15, 0.08); },
+  wrap: () => noise(0.12, 0.25, 2200),
+  tray: () => { tone(300, 260, 0.06, 'triangle', 0.3); noise(0.03, 0.15, 800); },
   ok: () => { tone(880, 880, 0.07, 'square', 0.25); tone(1320, 1320, 0.1, 'square', 0.25, 0.07); },
   burnt: () => { noise(0.35, 0.25, 1500); tone(330, 150, 0.25, 'sawtooth', 0.18); },
   trash: () => { noise(0.1, 0.3, 300); tone(150, 100, 0.12, 'triangle', 0.3); },
-  box: () => { noise(0.06, 0.25, 1500); tone(300, 260, 0.06, 'triangle', 0.3); },
-  plate: () => { tone(2200, 2150, 0.08, 'sine', 0.15); noise(0.03, 0.12, 2000); },
   bell: () => { tone(1760, 1700, 0.35, 'sine', 0.35); tone(2640, 2600, 0.25, 'sine', 0.12); },
   door: () => { tone(1200, 1200, 0.12, 'triangle', 0.2); tone(900, 900, 0.18, 'triangle', 0.2, 0.1); },
   buzz: () => tone(120, 118, 0.12, 'sawtooth', 0.05),
@@ -217,7 +219,7 @@ export function music(name) {
     try { o.src.stop(t + FADE + 0.05); } catch { /* ok */ }
     cur = null;
   }
-  if (!name) return;
+  if (!name || !AUDIO_FILES) return;
   loadMusic(name).then((b) => {
     if (!b || my !== token) return;
     const src = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime;

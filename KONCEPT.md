@@ -7,7 +7,7 @@
 
 Du startar med en rostig matvagn på en grusplan vid landsvägen och en enda varm stekhäll. Du steker varje biff själv,
 vänder den i rätt ögonblick, fritera pommes och bygger burgarna lager för lager. När kassan och kön räcker flyttar du in
-i ett eget diner med neonskylt och bås, anställer din första kassör och designar burgarna som gör ditt diner känt.
+i ett eget diner med neonskylt och bås, anställer en kock och en servitör och designar burgarna som gör ditt diner känt.
 
 **En mening:** ett pixeltycoon där du själv står vid stekhällen tills du har råd att låta någon annan göra det.
 
@@ -23,7 +23,7 @@ i ett eget diner med neonskylt och bås, anställer din första kassör och desi
      (ta med) eller lägg på bricka (äter här). Tryck på gästen.
    - Gästen betalar menypriset (+ pommes), ger dricks för snabb och perfekt mat. Fel burgare, rå eller bränd biff och
      gäster som väntar för länge drar ner dagens betyg.
-2. **Kvällen (ljuslådan bakom disken):** dagens kvitto, köp råvaror hos grossisten, ändra menyn, designa burgare,
+2. **Kvällen (griffeltavlan bakom disken, som i Pixel Pizza):** dagens kvitto, köp råvaror hos grossisten, ändra menyn, designa burgare,
    anställ, flytta till nästa lokal, butiken.
 3. **Nästa dag.**
 
@@ -31,9 +31,9 @@ i ett eget diner med neonskylt och bås, anställer din första kassör och desi
 
 | Steg | Lokal | Kök | Du gör | Låses upp av |
 |---|---|---|---|---|
-| 1 | **Plåtvagnen** – matvagn på grusplan, en lucka, två pallbord, en glödlampsslinga | Liten stekhäll med **2 platser**, ingen frityr i början (frityren köps för 600 kr) | **Allt själv, alltid** (solo) | Start |
-| 2 | **Hörndinern** – svartvitt rutgolv, röda bås, neonskylt, jukebox | Stor stekhäll med **4 platser**, dubbelfritös | Allt själv tills mätarna är fulla, sedan anställer du en **kassör** som serverar och tar betalt | 2 500 kr + 60 nöjda gäster |
-| 3 | **Drive-in** (uppdatering) | Två hällar, drive-thru-lucka | Bilarna beställer i högtalaren | Hörndinern + 2 anställda |
+| 1 | **Plåtvagnen** – matvagn på grusplan, en lucka, två pallbord, en glödlampsslinga | Liten stekhäll med **2 platser** och en frityrkorg | **Allt själv, alltid** (solo) | Start |
+| 2 | **Hörndinern** – svartvitt rutgolv, röda bås, neonskylt, jukebox | Stor stekhäll med **4 platser**, dubbelfritös | Allt själv tills mätarna är fulla, sedan anställer du en **kock** (steker, vänder, friterar) och en **servitör** (bär ut, tar betalt). Du bygger burgarna | 2 500 kr + 60 nöjda gäster |
+| 3 | **Drive-in** (uppdatering) | Två hällar, drive-thru-lucka | Bilarna beställer i högtalaren | Hörndinern med kock och servitör |
 | 4 | **Kedjan** (uppdatering) | Centralkök | Nästa diner i ny stadsdel, och där börjar du själv igen | Föreståndare + 4 stjärnor |
 
 1.0 innehåller steg 1–2 (som Pixel Pizza 1.0), anställningen och designern. Steg 3–4 kommer i uppdateringar och står
@@ -64,8 +64,8 @@ anställa. I Hörndinern tänds den när 💰 kassan räcker till två veckolön
 | Rätten | Platt pizza, pålägg utan ordning | Burgare som **byggs uppåt lager för lager** och stängs med toppbrödet |
 | Beställningen | En pizza | Burgare **+ pommes** (meny) |
 | Gästerna | Barn, studenter, familjer, pensionärer | Barn, studenter, **hantverkare**, familjer |
-| Formspråk | Griffeltavla, receptlappar, rutig duk, trä | **Ljuslåda med plastbokstäver, kassakvitton, neon, krom och rött vinyl** |
-| Figurer | Bagare i kockmössa | **Stekaren i röd pappersmössa och förkläde**, kassören i randig skjorta, maskoten **Bunny Bun** (ett bröd med solglasögon) på neonskylten |
+| Formspråk | Griffeltavla, receptlappar, rutig duk, trä | **Samma formspråk (Carl: «ser ut som pizzeria tycoon exakt»)**, med dinerdetaljer i rummen: rutgolv, röda bås, neonskylt |
+| Figurer | Bagare i kockmössa | **Stekaren i röd pappersmössa och förkläde**, kocken i vit rock och mössa, servitören i randig skjorta, maskoten **Benny Bun** (ett bröd med solglasögon) på neonskylten |
 | Musik | Mandolin och dragspel | Surfgitarr, kontrabas och hammondorgel (diner) |
 
 Delat (samma motor): pixelstilen 384×216 med heltalsskala, dagen/kvällen, kassa och lager, smakprofilen, anställningens
@@ -87,7 +87,7 @@ reviewSubmission.
 
 ## Grundreglerna (checklistan)
 
-1. Egna menyer: ljuslåda, kvitton, neon, krom – ritade nytt för det här spelet.
+1. Menyerna i Pixel Pizzas formspråk (griffeltavla, receptlappar), egna ikoner och egen grafik för burgare och pommes.
 2. Korta vägar: Spela, dagens belöning och butiken direkt på startskärmen.
 3. Ljud och musik från den lokala AI:n (Stable Audio Open + ACE-Step via KO.md).
 4. Lokala notiser (dagens belöning, «gästerna väntar», streak) – frågan efter första vinstdagen.
@@ -99,4 +99,4 @@ reviewSubmission.
 10. stats8 (`burger-tycoon`): intro_klar, forsta_vinst, notis_ja/nej, kop, betyg_fragad + första_biff, första_pommes, forsta_anstallda.
 
 Dessutom (RETENTION.md): dagens belöning med sju kort och förlåtande streak, och «medan du var borta» kommer med
-Hörndinerns kassör senare.
+Hörndinerns personal senare.

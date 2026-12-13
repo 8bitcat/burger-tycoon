@@ -3,3 +3,5 @@ export const VERSION = '0.1.0';
 export const WEB = 'https://8bitcat.github.io/burger-tycoon/';
 export const APP_STORE_ID = '6846572060';
 export const STATS_APP = 'burger-tycoon';
+// AI-ljudet (audio/sfx, audio/music) läses bara när filerna finns; innan dess spelar sound.js sina syntljud.
+export const AUDIO_FILES = false;

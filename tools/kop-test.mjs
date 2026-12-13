@@ -81,7 +81,7 @@ try {
   const slots = (await regions()).filter((r) => r.id.startsWith('new:') || r.id.startsWith('edit:')).length;
   check(slots === 5, `Hålet i väggen med köpet: 5 menyplatser (${slots})`);
   await shot('4-meny-halet');
-  await tap('newpizza');
+  await tap('newburger');
   await page.waitForFunction(() => window.__pp?.scene?.name === 'designer');
   await tap('page:gourmet');
   await shot('5-designer-gourmet');
@@ -118,7 +118,7 @@ try {
   await shot('8-meny-kvarter-7');
   const bench = await page.evaluate(async () => (await import('/js/state.js')).benchTops(window.__pp.G.save));
   check(bench.length === 8 && new Set(bench).size === 8, 'bänken: 8 olika pålägg ' + bench.join(','));
-  const tooMany = await page.evaluate(async () => { const m = await import('/js/state.js'); return m.setMenuPizza(window.__pp.G.save, 0, { name: 'X', sauce: 'tomat', cheese: null, tops: ['kebab', 'ananas'], price: 80 }); });
+  const tooMany = await page.evaluate(async () => { const m = await import('/js/state.js'); return m.setMenuBurger(window.__pp.G.save, 0, { name: 'X', sauce: 'tomat', cheese: null, tops: ['kebab', 'ananas'], price: 80 }); });
   check(tooMany === 'bench', `nionde sortens pålägg nekas (${tooMany})`);
   await page.evaluate(() => window.__pp.G.goto('day'));
   await sleep(500);

@@ -1,17 +1,13 @@
-// Speltest: spelar en hel dag i Burger Tycoon med riktiga klick (mus på dator, tryck på iPhone).
-// Nytt spel → Spela → för varje gäst: deg, sås, ost, pålägg enligt menyn → ugnen → ta ut när
-// pizzan är gyllene → tallrik eller kartong → klicka på gästen. Dagen får gå till stängning,
-// sedan kollas att kvällsmenyn kommer, att kassan har ökat och att konsolen är tom.
-//   node tools/play-test.mjs [--iphone] [--fart 2] [--servitor] [--kvarter] [--skicklig] [--dagar 3]
-// --servitor: sparat läge med en anställd servitör; pizzorna ställs på passet och servitören bär ut dem.
-// --kvarter:  sparat läge i Kvarterspizzerian (stenugn med två platser, 4 bord, 5 pizzor på menyn), ensam bagare.
-// --skicklig: bagaren spelar som en van spelare – bygger nästa pizza medan den förra gräddas, tar ut den
-//             gyllene direkt och serverar den som väntat längst. (--kvarter slår på det.)
+// Speltest: spelar hela dagar i Burger Tycoon med riktiga klick (mus på dator, tryck på iPhone).
+// Nytt spel → Spela → boten steker biffar (vänder och tar av dem gyllene), friterar, bygger burgaren lager för lager,
+// lägger på pommes, packar på bricka eller i påse och klickar på gästen. Dagen får gå till stängning, sedan
+// kollas att kvällsmenyn kommer, att kassan har ökat och att konsolen är tom.
+//   node tools/play-test.mjs [--iphone] [--fart 2] [--personal] [--diner] [--dagar 3] [--stats] [--film F]
+// --personal: sparat läge i Hörndinern med kock och servitör anställda.
+// --diner:    sparat läge i Hörndinern utan personal (fyra platser på hällen, två korgar, fem burgare).
 // --dagar N:  spela N dagar i rad (kvällsmenyn → Nästa dag), för att se snittet som anställningen kräver.
-// --film F:   granskningsfilmen till App Review (engelska, iPhone-format 1334×616): startskärmen, en hel dag,
-//             kvällsmenyns flikar, designern, butiken. Spelas in med Playwright och sparas som F (mp4, ffmpeg).
-// Spelets klocka kan snabbas upp med __pp.speed (allt i spelet går fortare, även ugnen och gästernas
-// tålamod); klicken och väntandet sker som för en spelare.
+// --film F:   granskningsfilmen till App Review (engelska, 1334×616): startskärmen, en hel dag, kvällsmenyns flikar,
+//             designern, butiken. Spelas in med Playwright och sparas som F (mp4, ffmpeg).
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 import { execFileSync } from 'node:child_process';
@@ -29,9 +25,9 @@ const statsH = [];
 const PHONE = process.argv.includes('--iphone') || process.argv.includes('--film');
 const SPEED = process.argv.includes('--fart') ? +process.argv[process.argv.indexOf('--fart') + 1] : 2;
 const MIN_SERVED = 3;
-const WAITER = process.argv.includes('--servitor');
-const KVARTER = process.argv.includes('--kvarter');
-const SKILLED = KVARTER || process.argv.includes('--skicklig');
+const WAITER = process.argv.includes('--personal');
+const KVARTER = process.argv.includes('--diner');
+const SKILLED = true;
 const DAYS = process.argv.includes('--dagar') ? +process.argv[process.argv.indexOf('--dagar') + 1] : 1;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -55,31 +51,23 @@ try {
   if (STATS) await page.route('https://stats.8bitcat.io/**', (r) => { try { const b = JSON.parse(r.request().postData() || '{}'); for (const h of b.h || b.handelser || []) statsH.push(typeof h === 'string' ? h : h.n || h.namn || JSON.stringify(h)); statsH.push('#' + Object.keys(b).join(',')); } catch { /* */ } r.fulfill({ status: 204, body: '' }); });
   await page.goto(URL);
   await page.waitForFunction(() => window.__pp?.scene?.name === 'start');
-  if (WAITER) {
-    // sparat läge: dag 12 i Kvarterspizzerian (Hålet i väggen är solo), en servitör anställd i går
-    await page.evaluate(async () => {
+  if (WAITER || KVARTER) {
+    // sparat läge: dag 12 i Hörndinern (Plåtvagnen är solo), med kock och servitör (--personal) eller ensam (--diner)
+    await page.evaluate(async (pers) => {
       window.__pp.G.persist = () => {};
       const m = await import('/js/state.js');
       const s = m.newGame();
-      s.day = 12; s.phase = 'day'; s.stage = 2; s.cash = 900; s.happyTotal = 90;
-      s.staff.push({ id: 'st1', role: 'servitor', nameIx: 5, lookSeed: 991, speed: 3, friendly: 3, wage: 150, hiredDay: 4 });
-      m.save(s);
-    });
-    await page.reload();
-    await page.waitForFunction(() => window.__pp?.scene?.name === 'start');
-  }
-  if (KVARTER) {
-    // sparat läge: dag 10 i Kvarterspizzerian, ingen personal, fullt lager och fem pizzor på menyn
-    await page.evaluate(async () => {
-      window.__pp.G.persist = () => {};
-      const m = await import('/js/state.js');
-      const s = m.newGame();
-      s.day = 10; s.phase = 'day'; s.stage = 2; s.cash = 1500; s.happyTotal = 80;
-      s.menu.push({ id: 'k4', name: 'Funghi', sauce: 'tomat', cheese: 'mozzarella', tops: ['champinjoner'], price: 55 },
-        { id: 'k5', name: 'Diavola', sauce: 'tomat', cheese: 'mozzarella', tops: ['salami', 'paprika'], price: 70 });
+      s.day = 12; s.phase = 'day'; s.stage = 2; s.cash = 1500; s.happyTotal = 90;
+      s.menu.push({ id: 'k4', name: 'Kycklingburgare', bun: 'brod', patty: 'kyckling', cheese: null, sauce: 'dressing', tops: ['sallad'], price: 60 },
+        { id: 'k5', name: 'Halloumi', bun: 'sesam', patty: 'halloumi', cheese: null, sauce: 'ketchup', tops: ['sallad', 'tomat'], price: 60 });
       for (const k in s.stock) s.stock[k] = 60;
+      for (const id of ['kyckling', 'halloumi', 'dressing', 'sallad', 'tomat', 'sesam', 'brod']) s.stock[id] = 60;
+      if (pers) {
+        s.staff.push({ id: 'st1', role: 'kock', nameIx: 5, lookSeed: 991, speed: 3, friendly: 3, wage: 160, hiredDay: 4 });
+        s.staff.push({ id: 'st2', role: 'servitor', nameIx: 9, lookSeed: 1991, speed: 3, friendly: 3, wage: 150, hiredDay: 6 });
+      }
       m.save(s);
-    });
+    }, WAITER);
     await page.reload();
     await page.waitForFunction(() => window.__pp?.scene?.name === 'start');
   }
@@ -108,177 +96,80 @@ try {
   await page.waitForFunction(() => window.__pp?.scene?.name === 'day', null, { timeout: 5000 });
   const cash0 = await page.evaluate(() => window.__pp.G.save.cash);
   const day0 = await page.evaluate(() => window.__pp.G.save.day);
-  log(`${WAITER ? 'Sparat läge med servitör' : KVARTER ? 'Sparat läge i Kvarterspizzerian, ensam bagare' : 'Nytt spel'}${SKILLED ? ' (skicklig bagare)' : ''}, dag ${day0}, kassa ${cash0} kr. Klick med ${PHONE ? 'touch (iPhone 13 mini 812×375)' : 'mus (1280×720)'}, spelets fart ${SPEED}×.`);
+  log(`${WAITER ? 'Sparat läge i Hörndinern med kock och servitör' : KVARTER ? 'Sparat läge i Hörndinern, ensam' : 'Nytt spel'}, dag ${day0}, kassa ${cash0} kr. Klick med ${PHONE ? 'touch (iPhone 13 mini 812×375)' : 'mus (1280×720)'}, spelets fart ${SPEED}×.`);
   await page.evaluate((s) => { window.__pp.speed = s; }, SPEED);
 
-  async function sequentialDay() {
-    let served = 0, tries = 0;
-    while (tries < 40) {
-      const tm = await D('d.time()');
-      if (tm === undefined || tm > 170) break;
-      // står bagaren kvar med en pizza (gästen gick)? släng den i soptunnan
-      if (await D('d.carrying()')) {
-        const bin = await D('d.spot("sopor")');
-        await tapGame(bin[0], bin[1]);
-        await until('d.idle() && !d.carrying()');
-        log('  slängde en pizza som ingen väntade på');
-      }
-      // gästen som har väntat längst (minst tålamod kvar) och vars pizza går att baka
-      const pick = await D(`(() => {
-        const ks = d.customers().filter((k) => k.state === 'sit').sort((a, b) => a.patience - b.patience);
-        for (const k of ks) { const r = d.recipe(k.wish); const need = ['deg', r.sauce, r.cheese, ...r.tops].filter(Boolean); if (need.every((i) => d.stock[i] > 0) && k.patience > 12) return { k, r }; }
-        return null; })()`);
-      if (!pick) { await sleep(150); continue; }
-      tries++;
-      const { k, r } = pick;
-      const t0 = Date.now();
-      // deg
-      let sp = await D('d.spot("deg")');
-      await tapGame(sp[0], sp[1]);
-      if (!await until('d.idle() && d.bench()')) { log('  deg kom inte på bänken'); continue; }
-      // sås, ost, pålägg
-      let fail = false;
-      for (const ing of [r.sauce, r.cheese, ...r.tops].filter(Boolean)) {
-        sp = await D('d.spot(a)', ing);
-        await tapGame(sp[0], sp[1]);
-        const okIng = await until('d.idle() && d.bench() && (d.bench().sauce === a || d.bench().cheese === a || d.bench().tops.includes(a))', ing);
-        if (!okIng) { log(`  ${ing} kom inte på pizzan`); fail = true; break; }
-      }
-      if (fail) continue;
-      // in i ugnen (bagaren hämtar pizzan på bänken och går till ugnen)
-      sp = await D('d.spot("ugn")');
-      await tapGame(sp[0], sp[1]);
-      if (!await until('d.oven()[0]')) { log('  pizzan kom inte in i ugnen'); continue; }
-      const ov = await D('d.oven()[0]');
-      // vänta på gyllene och ta ut
-      if (!await until('d.oven()[0] && d.oven()[0].stage === 3', null, 20000)) { log('  blev aldrig gyllene'); continue; }
-      await tapGame(sp[0], sp[1]);
-      const got = await until('d.idle() && d.carrying()');
-      if (!got) { log('  fick inte ut pizzan'); continue; }
-      // rätt gäst: samma pizza, helst samma (ta med/äta här)
-      const target = await D(`(() => { const ks = d.customers().filter((c) => c.state === 'sit' && c.wish === a.wish); return ks.find((c) => c.id === a.id) || ks[0] || null; })()`, k);
-      if (!target) { log('  gästen hann gå'); continue; }
-      const vessel = target.take ? 'kartong' : 'tallrik';
-      sp = await D('d.spot(a)', vessel);
-      await tapGame(sp[0], sp[1]);
-      const before = await D('({ g: d.res.guests, h: d.res.happy, rev: d.res.revenue, tips: d.res.tips })');
-      let after;
-      if (WAITER) {
-        // med servitör: pizzan ställs på passet, servitören hämtar den och bär ut den
-        if (!await until('d.idle() && !d.carrying() && d.passItems().some((x) => x !== null)')) { log('  pizzan kom inte till passet'); continue; }
-        const seen = await until('d.waiter() && d.waiter().item', null, 15000);
-        after = await until('d.res.guests > a.g && ({ g: d.res.guests, h: d.res.happy, rev: d.res.revenue, tips: d.res.tips })', before, 25000);
-        if (after && !seen) log('  (servitören sågs inte bära pizzan)');
-      } else {
-        if (!await until('d.idle() && d.carrying() && d.carrying().on === a', vessel)) { log('  kunde inte packa pizzan'); continue; }
-        sp = await D('d.customerSpot(a)', target.id);
-        if (!sp) { log('  gästen hann gå'); continue; }
-        await tapGame(sp[0], sp[1]);
-        after = await until('d.res.guests > a.g && ({ g: d.res.guests, h: d.res.happy, rev: d.res.revenue, tips: d.res.tips })', before);
-      }
-      if (!after) { log(`  serveringen gick inte igenom (gäst ${target.id}: ${JSON.stringify(await D('d.customers().find((c) => c.id === a) || "borta"', target.id))})`); continue; }
-      served++;
-      const name = r.name;
-      log(`  #${served} ${name} (${[r.sauce, r.cheese, ...r.tops].filter(Boolean).join(', ')}) → ${vessel}${WAITER ? ' → passet → servitören' : ''}, gyllene, ugnsfönster ${ov.okT}–${ov.burnT} s; betalt ${after.rev - before.rev} kr + dricks ${after.tips - before.tips} kr; nöjd: ${after.h > before.h ? 'ja' : 'nej'}; ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-    }
-    return served;
-  }
-
-  // ---------- den skickliga bagaren: två saker samtidigt ----------
-  async function skilledDay() {
-    let served = 0;
-    const stamp = {};   // kund-id → när bagaren började på hens pizza (för loggen)
-    const slots = await D('d.oven().length');
-    const ovenSpot = (i) => D('d.spot(a)', i ? 'ugn1' : 'ugn');
-    const recipeNeeds = (r) => ['deg', r.sauce, r.cheese, ...r.tops].filter(Boolean);
-    // vilka kunder har redan en pizza på gång (bänken, ugnen, i handen)?
-    const assigned = new Map();   // kund-id → var (bench | oven | carry)
-    const VERB = process.argv.includes('--tider');
-    const slow = (what, t0) => { const sec = (Date.now() - t0) / 1000 * SPEED; if (VERB && sec > 3) log(`    (${what} tog ${sec.toFixed(1)} s)`); };
-    async function serveCarry() {
-      const c = await D('d.carrying()');
-      if (!c) return false;
-      // vilken kund? den som väntat längst och vill ha den här pizzan
-      const target = await D(`(() => { const ks = d.customers().filter((k) => k.state === 'sit' && k.wish === a).sort((x, y) => x.patience - y.patience); return ks[0] || null; })()`, c.kind);
-      if (!target || c.stage !== 3) {
-        const bin = await D('d.spot("sopor")'); await tapGame(bin[0], bin[1]); await until('d.idle() && !d.carrying()');
-        log(`  slängde en pizza (${!target ? 'ingen väntade på den' : c.stage === 4 ? 'bränd' : 'blek'})`); return true;
-      }
-      if (c.on === 'spade') {
-        const vessel = target.take ? 'kartong' : 'tallrik';
-        const sp = await D('d.spot(a)', vessel); await tapGame(sp[0], sp[1]);
-        if (!await until('d.idle() && d.carrying() && d.carrying().on === a', vessel)) return true;
-      }
-      const before = await D('({ g: d.res.guests, rev: d.res.revenue, tips: d.res.tips, h: d.res.happy })');
-      const sp = await D('d.customerSpot(a)', target.id);
-      if (!sp) return true;
-      await tapGame(sp[0], sp[1]);
-      const after = await until('d.res.guests > a.g && ({ g: d.res.guests, rev: d.res.revenue, tips: d.res.tips, h: d.res.happy })', before, 8000);
-      if (after) {
-        served++;
-        const t0 = stamp[target.id];
-        log(`  #${served} kund ${target.id} (${target.take ? 'ta med' : 'äter här'}, tålamod kvar ${target.patience.toFixed(0)} s): ${after.rev - before.rev} kr + dricks ${after.tips - before.tips} kr${t0 ? `, ${((Date.now() - t0) / 1000 * SPEED).toFixed(1)} s speltid` : ''}`);
-      }
-      return true;
-    }
-    async function takeGolden() {
-      const ov = await D('d.oven()');
-      const i = ov.findIndex((o) => o && o.stage === 3 && o.bake > o.okT + 0.2);
-      if (i < 0) return false;
-      if (await D('d.carrying()')) return false;
-      const sp = await ovenSpot(i); await tapGame(sp[0], sp[1]);
-      await until('d.idle() && d.carrying()', null, 6000);
-      return true;
-    }
-    async function addNext() {
-      // bänken: lägg nästa sak på pizzan, eller in i ugnen när den är klar
-      const b = await D('d.bench()');
-      const ks = await D('d.customers().filter((k) => k.state === "sit" || k.state === "walk").sort((x, y) => x.patience - y.patience)');
-      const ov = await D('d.oven()');
-      const inOven = ov.filter(Boolean).map((o) => o.kind);
-      if (!b) {
-        if (await D('d.carrying()')) return false;
-        if (!ov.some((o) => !o)) return false;
-        // nästa kund som inte redan har en pizza i ugnen
-        const want = ks.map((k) => k.wish);
-        for (const k of inOven) { const j = want.indexOf(k); if (j >= 0) want.splice(j, 1); }
-        if (!want.length) return false;
-        const k = ks.find((c) => c.wish === want[0]);
-        if (k && !stamp[k.id]) stamp[k.id] = Date.now();
-        assigned.set('bench', want[0]);
-        const sp = await D('d.spot("deg")'); await tapGame(sp[0], sp[1]);
-        await until('d.idle() && d.bench()', null, 5000);
-        return true;
-      }
-      const r = await D('d.recipe(a)', assigned.get('bench') ?? 0);
-      for (const ing of [r.sauce, r.cheese, ...r.tops].filter(Boolean)) {
-        if (b.sauce === ing || b.cheese === ing || b.tops.includes(ing)) continue;
-        const sp = await D('d.spot(a)', ing); await tapGame(sp[0], sp[1]);
-        await until('d.idle() && d.bench() && (d.bench().sauce === a || d.bench().cheese === a || d.bench().tops.includes(a))', ing, 5000);
-        return true;
-      }
-      // klar: in i en ledig ugnsplats
-      if (await D('d.carrying()')) return false;
-      const free = ov.findIndex((o) => !o);
-      if (free < 0) return false;
-      const sp = await ovenSpot(free); await tapGame(sp[0], sp[1]);
-      await until('d.idle() && !d.bench()', null, 6000);
-      return true;
-    }
+  // Boten spelar som en spelare med riktiga klick: lägger biffar, vänder och tar av dem gyllene, friterar,
+  // bygger burgaren lager för lager, lägger på pommes, packar på bricka/i påse och klickar på gästen.
+  // Med kock tar den bara de färdiga biffarna; med servitör ställs packningen på passet.
+  const golden = (t, ok, burn) => t >= ok + 0.05 && t < burn - 0.1;
+  async function tapSpot(id) { const sp = await D('d.spot(a)', id); if (!sp) return false; await tapGame(sp[0], sp[1]); return true; }
+  async function settle(ms = 6000) { await until('d.idle()', null, ms); await sleep(60); }
+  async function burgerDay() {
+    let served = 0, target = null;
+    const hasCook = await D('!!d.cook()'), hasWaiter = await D('!!d.waiter()');
     while (true) {
       const tm = await D('d.time()');
       if (tm === undefined || tm > 178) break;
-      // 1) en pizza i handen: servera den  2) en gyllene pizza i ugnen: ta ut den  3) bygg nästa
-      const t0 = Date.now();
-      if (await D('d.carrying()')) { await serveCarry(); slow('servering', t0); continue; }
-      if (await takeGolden()) { slow('ta ut', t0); continue; }
-      // ska en pizza i ugnen bli gyllene alldeles strax? vänta hellre än att gå iväg
-      const ov = await D('d.oven()');
-      const soon = ov.some((o) => o && o.stage < 3 && o.okT - o.bake < 0.6);
-      if (!soon && await addNext()) { slow('bänken/ugnen', t0); continue; }
-      await sleep(30);
+      const st = await D('({ g: d.grill(), b: d.baskets(), w: d.warm(), board: d.board(), c: d.carrying(), ks: d.customers(), stock: d.stock })');
+      if (!st) break;
+      const sitting = st.ks.filter((k) => k.state === 'sit' || k.state === 'walk').sort((a, b) => a.patience - b.patience);
+      if (target && !st.ks.some((k) => k.id === target.id && (k.state === 'sit' || k.state === 'walk'))) target = null;
+      // 0) biffar och korgar som är gyllene först (annars bränns de)
+      if (!hasCook) {
+        const gi = st.g.findIndex((g) => g && !g.parked && g.side === 'a' && golden(g.ta, g.okA, g.burnA));
+        if (gi >= 0) { await tapSpot('grill' + gi); await settle(); continue; }
+        const bi = st.b.findIndex((b) => b.down && golden(b.t, 5, 12));
+        if (bi >= 0 && !st.c) { await tapSpot('fry' + bi); await settle(); continue; }
+      }
+      // 1) i handen: packad → till gästen; opackad → pommes/förpackning
+      if (st.c && st.c.k === 'burger') {
+        const k = (target && sitting.find((x) => x.id === target.id && x.wish === st.c.kind)) || sitting.find((x) => x.wish === st.c.kind && x.state === 'sit');
+        if (!st.c.on) {
+          const kk = k || target;
+          if (kk && kk.fries && !st.c.fries && st.w > 0) { await tapSpot('warm'); await settle(); continue; }
+          await tapSpot(kk && kk.take ? 'pase' : 'bricka'); await settle(); continue;
+        }
+        if (k && k.state === 'sit') {
+          const sp = await D('d.customerSpot(a)', k.id); if (sp) { await tapGame(sp[0], sp[1]); await settle(8000); const c2 = await D('d.carrying()'); if (!c2) { served++; target = null; } }
+          continue;
+        }
+        await sleep(60); continue;   // gästen sitter inte än
+      }
+      if (st.c && st.c.k !== 'burger') { await tapSpot('sopor'); await settle(); continue; }
+      // 2) välj gäst att laga åt
+      if (!target) {
+        target = sitting.find((k) => { const r = st.stock; return k.patience > 8 && r; }) || null;
+        if (!target) { await sleep(80); continue; }
+      }
+      const r = await D('d.recipe(a)', target.wish);
+      const board = st.board;
+      if (board && board.bun !== r.bun) { await tapSpot('sopor'); await settle(); continue; }
+      // 3) biffen: ligger en färdig av rätt sort på hällen och brädan har bröd → ta den
+      if (board && !board.patty) {
+        const gi = st.g.findIndex((g) => g && g.id === r.patty && g.side === 'b' && (g.parked || golden(g.tb, g.okB, g.burnB)));
+        if (gi >= 0) { await tapSpot('grill' + gi); await settle(); continue; }
+      }
+      // 4) fritera om gästen vill ha pommes och värmelådan är tom (utan kock)
+      if (!hasCook && target.fries && st.w === 0 && !st.b.some((b) => b.down) && st.stock.potatis > 0) { await tapSpot('fry0'); await settle(); continue; }
+      // 5) lägg på en biff om ingen av rätt sort steker
+      if (!st.g.some((g) => g && g.id === r.patty) && !(board && board.patty) && st.g.some((g) => !g) && (!hasCook)) {
+        if (st.stock[r.patty] > 0) { await tapSpot(r.patty); await settle(); continue; }
+      }
+      // 6) bygg: bröd, sås, ost, pålägg
+      if (!board) { await tapSpot(r.bun); await settle(); continue; }
+      const next = [r.sauce && !board.sauce && r.sauce, r.cheese && !board.cheese && r.cheese, ...r.tops.filter((x) => !board.tops.includes(x))].filter(Boolean)[0];
+      if (next) { await tapSpot(next); await settle(); continue; }
+      // 7) klar burgare på brädan: pommes först om gästen vill ha (med servitör går den till passet direkt)
+      if (board.patty) {
+        if (target.fries && st.w > 0) { await tapSpot('warm'); await settle(); continue; }
+        if (target.fries && (hasCook || st.b.some((b) => b.down))) { await sleep(80); continue; }
+        await tapSpot(target.take ? 'pase' : 'bricka'); await settle();
+        if (hasWaiter) { served++; target = null; }
+        continue;
+      }
+      await sleep(50);
     }
-    void slots; void recipeNeeds;
     return served;
   }
 
@@ -291,8 +182,8 @@ try {
       restocked += await page.evaluate(async () => { const m = await import('/js/state.js'); const sp = m.restockAll(window.__pp.G.save, 40); window.__pp.G.goto('day'); return sp; });
       await page.waitForFunction(() => window.__pp?.scene?.name === 'day', null, { timeout: 5000 });
     }
-    served += SKILLED ? await skilledDay() : await sequentialDay();
-    log(`Serverade rätt pizza till ${served} gäster hittills. Låter dagen gå till stängning …`);
+    served += await burgerDay();
+    log(`Serverade ${served} burgare hittills. Låter dagen gå till stängning …`);
     await page.waitForFunction(() => window.__pp?.scene?.name === 'evening', null, { timeout: 240000 });
     const row = await page.evaluate(() => { const s = window.__pp.G.save; return s.history[s.history.length - 1]; });
     dayRows.push(row);
@@ -320,7 +211,7 @@ try {
   }
   if (DAYS > 1) log(`Snitt gäster/dag över ${DAYS} dagar: ${(dayRows.reduce((a, r) => a + r.guests, 0) / DAYS).toFixed(1)}`);
   const res = await page.evaluate(() => { const s = window.__pp.G.save; return { cash: s.cash, day: s.day, phase: s.phase, row: s.history[s.history.length - 1] }; });
-  log(`Kvällen: dag ${res.row.day} – gäster ${res.row.guests}, nöjda ${res.row.happy}, gick hem ${res.row.left}, kvar vid stängning ${res.row.closed}, fel pizza ${res.row.wrong}`);
+  log(`Kvällen: dag ${res.row.day} – gäster ${res.row.guests}, nöjda ${res.row.happy}, gick hem ${res.row.left}, kvar vid stängning ${res.row.closed}, fel burgare ${res.row.wrong}`);
   log(`  intäkt ${res.row.revenue} + dricks ${res.row.tips} − hyra ${res.row.rent} − löner ${res.row.wages} (råvaror förbrukade ${res.row.used})`);
   log(`  kassa ${cash0} → ${res.cash} kr (${res.cash - cash0 >= 0 ? '+' : ''}${res.cash - cash0}); sparat läge: ${res.phase}, dag ${res.day}`);
   const checks = [

@@ -2,7 +2,7 @@
 // Sparas i localStorage under 'burgertycoon.save' med ett versionsfält (v) så att äldre
 // sparfiler kan uppgraderas i migrate().
 import { FIRST_NAMES } from './core/people.js';
-import { START, STAGES, HIRE_RULE, ING, INGREDIENTS, PACK, BASE_TOPS, BENCH_TOPS, costOf, recipeKey } from './data.js';
+import { START, STAGES, HIRE_RULE, ING, INGREDIENTS, PACK, BENCH_LEFT, BENCH_RIGHT, costOf, recipeKey, needsOf } from './data.js';
 import { owns } from './kop.js';
 
 export const SAVE_KEY = 'burgertycoon.save';
@@ -25,6 +25,8 @@ export function newGame() {
     stage: 1,
     stock: Object.fromEntries(INGREDIENTS.map((i) => [i.id, START.stock[i.id] || 0])),
     menu: START.menu.map((p) => ({ ...p, tops: [...p.tops], id: newId() })),
+    fries: START.fries,           // pommespriset
+    friesSold: 0,
     happyTotal: 0,
     guestsTotal: 0,
     history: [],                  // en rad per spelad dag
@@ -74,10 +76,10 @@ export function buy(s, id, packs = 1) {
   s.stock[id] = (s.stock[id] || 0) + PACK * packs;
   return true;
 }
-// Råvarorna som menyn använder (deg alltid)
+// Råvarorna som menyn använder (pommes alltid)
 export function menuIngredients(s) {
-  const set = new Set(['deg']);
-  for (const p of s.menu) { if (p.sauce) set.add(p.sauce); if (p.cheese) set.add(p.cheese); p.tops.forEach((t) => set.add(t)); }
+  const set = new Set(['potatis']);
+  for (const p of s.menu) needsOf(p).forEach((id) => set.add(id));
   return set;
 }
 // Fyll på allt menyn behöver till minst `goal` portioner – så långt kassan räcker
@@ -88,33 +90,30 @@ export function restockAll(s, goal = 20) {
   }
   return spent;
 }
-export const canBake = (stock, p) => stock.deg > 0 && (!p.sauce || stock[p.sauce] > 0) && (!p.cheese || stock[p.cheese] > 0) && p.tops.every((t) => stock[t] > 0);
+export const canCook = (stock, p) => needsOf(p).every((id) => stock[id] > 0);
 
 // ---------- menyn ----------
-export function setMenuPizza(s, slot, p) {
+// Disken: vänster sida bröd och biffar, höger sida ost, såser och grönsaker (i den ordningen)
+const KIND_ORDER = { brod: 0, biff: 1, ost: 2, sas: 3, top: 4 };
+export function benchIds(menu) {
+  const ids = [...new Set(menu.flatMap(needsOf))].sort((a, b) => KIND_ORDER[ING[a].kind] - KIND_ORDER[ING[b].kind] || INGREDIENTS.indexOf(ING[a]) - INGREDIENTS.indexOf(ING[b]));
+  const left = ids.filter((id) => ['brod', 'biff'].includes(ING[id].kind));
+  const right = ids.filter((id) => !['brod', 'biff'].includes(ING[id].kind));
+  return { left, right, ok: left.length <= BENCH_LEFT && right.length <= BENCH_RIGHT };
+}
+export function setMenuBurger(s, slot, p) {
   const key = recipeKey(p);
   const dup = s.menu.findIndex((q, i) => i !== slot && recipeKey(q) === key);
   if (dup >= 0) return 'dup';
-  // bänken rymmer åtta sorters pålägg (gourmetköpet ger fler att välja på, inte fler backar)
-  const tops = new Set(p.tops);
-  s.menu.forEach((q, i) => { if (i !== slot) q.tops.forEach((t) => tops.add(t)); });
-  if (tops.size > BENCH_TOPS) return 'bench';
-  const entry = { id: s.menu[slot]?.id || newId(), name: p.name, sauce: p.sauce, cheese: p.cheese, tops: [...p.tops], price: p.price };
+  // disken rymmer sju bröd/biffar och nio pålägg – fler sorter går inte att ha framme samtidigt
+  const next = s.menu.map((q, i) => (i === slot ? p : q));
+  if (slot >= s.menu.length) next.push(p);
+  if (!benchIds(next).ok) return 'bench';
+  const entry = { id: s.menu[slot]?.id || newId(), name: p.name, bun: p.bun, patty: p.patty, cheese: p.cheese, sauce: p.sauce, tops: [...p.tops], price: p.price };
   if (slot >= s.menu.length) s.menu.push(entry); else s.menu[slot] = entry;
   return 'ok';
 }
-// Påläggen på bänken i dag: de åtta vanliga på sina vanliga platser. Använder menyn gourmetpålägg tar de
-// platsen för vanliga pålägg som menyn inte använder (bakifrån), så att backarna står där de brukar.
-export function benchTops(s) {
-  const used = new Set(s.menu.flatMap((p) => p.tops));
-  const out = BASE_TOPS.slice(0, BENCH_TOPS);
-  for (const t of used) {
-    if (out.includes(t)) continue;
-    for (let i = out.length - 1; i >= 0; i--) if (!used.has(out[i]) && !ING[out[i]].gourmet) { out[i] = t; break; }
-  }
-  return out;
-}
-export function removeMenuPizza(s, slot) { if (s.menu.length > 1) s.menu.splice(slot, 1); }
+export function removeMenuBurger(s, slot) { if (s.menu.length > 1) s.menu.splice(slot, 1); }
 export const marginOf = (p) => p.price - costOf(p);
 
 // ---------- dagen ----------
@@ -141,7 +140,7 @@ export function endDay(s, res) {
   return row;
 }
 
-// Dagens betyg (1–5 stjärnor): andelen nöjda av alla som kom in och ville ha mat (fel pizza och gäster som
+// Dagens betyg (1–5 stjärnor): andelen nöjda av alla som kom in och ville ha mat (fel burgare och gäster som
 // gick hem drar ner; gäster som satt kvar vid stängning räknas inte). 5 stjärnor kräver minst 6 gäster.
 export function dayStars(r) {
   const all = r.guests + r.left + (r.wrong || 0);
@@ -166,44 +165,51 @@ export function upgradeStage(s) {
 }
 
 // ---------- personalen ----------
-// Tre sökande ur sparfilens frö (samma kort tills någon anställs). look = frö till makeLook.
-export function applicants(s) {
-  const rng = seedRng(s.seed + 977 * (s.staff.length + 1));
+// Två roller (Carl 2026-12-13): kocken steker och friterar, servitören bär ut och tar betalt. En av varje.
+// Tre sökande per roll ur sparfilens frö (samma kort tills någon anställs). look = frö till figuren.
+// Kocken: speed = snabbhet, friendly = noggrannhet. Servitören: speed = snabbhet, friendly = vänlighet.
+export const ROLES = ['kock', 'servitor'];
+const roleOf = (e) => (e.role === 'kassor' ? 'servitor' : e.role);
+export const hasRole = (s, role) => s.staff.some((e) => roleOf(e) === role);
+export const openRoles = (s) => ROLES.filter((r) => !hasRole(s, r));
+export function applicants(s, role = openRoles(s)[0] || 'servitor') {
+  const rng = seedRng(s.seed + 977 * (s.staff.length + 1) + (role === 'kock' ? 31337 : 0));
   const out = [];
   for (let i = 0; i < 3; i++) {
     const speed = 1 + Math.floor(rng() * 5), friendly = 1 + Math.floor(rng() * 5);
-    const wage = Math.round((90 + 14 * (speed + friendly) + rng() * 20) / 5) * 5;
-    // tre olika namn (förr kunde två kort heta Kalle, 12-13)
+    const wage = Math.round(((role === 'kock' ? 100 : 90) + 14 * (speed + friendly) + rng() * 20) / 5) * 5;
     let nameIx = Math.floor(rng() * 1e6);
-    for (let k = 0; k < 20 && out.some((o) => o.nameIx % FIRST_NAMES.length === nameIx % FIRST_NAMES.length); k++) nameIx = Math.floor(rng() * 1e6);
-    out.push({ id: 'a' + i, role: 'servitor', nameIx, lookSeed: Math.floor(rng() * 0x7fffffff), speed, friendly, wage });
+    const taken = (ix) => out.concat(s.staff).some((o) => o.nameIx % FIRST_NAMES.length === ix % FIRST_NAMES.length);
+    for (let k = 0; k < 20 && taken(nameIx); k++) nameIx = Math.floor(rng() * 1e6);
+    out.push({ id: 'a' + i, role, nameIx, lookSeed: Math.floor(rng() * 0x7fffffff), speed, friendly, wage });
   }
   return out;
 }
 export const weekWage = (wage) => wage * 7;
-// Första lokalen i varje pizzeria (Hålet i väggen) är alltid solo: där kan man inte anställa alls.
+// Första lokalen (Plåtvagnen) är alltid solo: där kan man inte anställa alls.
 export const hireLocked = (s) => !!stageOf(s).solo;
 export const hireUnlockStage = (s) => STAGES.find((st) => st.n > s.stage && !st.solo) || null;
-// Anställ-knappens två mätare: kassa mot 2 veckolöner (billigaste sökande) och snittet gäster.
-// Gäller först i en lokal där man får anställa (locked = solo-lokal, mätarna visas inte då).
-export function hireMeters(s) {
+// Anställ-mätarna: kassa mot 2 veckolöner (billigaste sökande till rollen) och snittet gäster.
+// full = både kock och servitör är anställda.
+export function hireMeters(s, role = openRoles(s)[0] || 'servitor') {
   const locked = hireLocked(s);
-  const apps = applicants(s);
+  const apps = applicants(s, role);
   const minWage = Math.min(...apps.map((a) => a.wage));
   const needCash = HIRE_RULE.weeks * weekWage(minWage);
   const recent = s.history.slice(-HIRE_RULE.days);
   const avg = recent.reduce((a, r) => a + r.guests, 0) / HIRE_RULE.days;
   return {
-    cash: s.cash, needCash, cashOk: s.cash >= needCash,
+    role, cash: s.cash, needCash, cashOk: s.cash >= needCash,
     avg, needAvg: HIRE_RULE.guestsAvg, avgOk: avg >= HIRE_RULE.guestsAvg,
     locked,
     open: !locked && s.cash >= needCash && avg >= HIRE_RULE.guestsAvg,
-    full: s.staff.some((e) => e.role === 'servitor'),
+    full: openRoles(s).length === 0,
+    roleFull: hasRole(s, role),
   };
 }
 export function hire(s, a) {
-  const m = hireMeters(s);
-  if (!m.open || m.full) return false;
+  const m = hireMeters(s, a.role);
+  if (!m.open || m.roleFull) return false;
   if (s.cash < HIRE_RULE.weeks * weekWage(a.wage)) return false;
   s.staff.push({ ...a, id: newId(), hiredDay: s.day });
   return true;

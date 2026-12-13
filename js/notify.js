@@ -1,5 +1,5 @@
 // Notiserna (Carls grundregler: notiser som får folk att komma tillbaka + push från vår egen server).
-// - Lokala notiser schemaläggs i telefonen när appen går i bakgrunden: «pizzerian väntar» nästa dag, påminnelse
+// - Lokala notiser schemaläggs i telefonen när appen går i bakgrunden: «burgarna väntar» nästa dag, påminnelse
 //   om sviten (dagar i rad) på kvällen, «du har råd att bygga om» och en sista efter 3 dagar.
 // - Pushkoden skickas till burgertycoon.8bitcat.io (server/), som skickar en «gästerna saknar dig»-push till den som
 //   inte öppnat spelet på 6 dagar (högst var 4:e dag, aldrig 21–08 i telefonens tid, inget efter 3 veckor).
@@ -45,11 +45,11 @@ export function plan(save, now = Date.now()) {
   const out = [];
   if (!save) return out;
   const ss = streak(now);
-  if (ss.today && ss.n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 18, 30), body: t('Håll sviten vid liv: {0} dagar i rad. Öppna pizzerian i kväll!', ss.n) });
-  out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: save.day > 1 ? t('Ugnen är varm. Dag {0} väntar på dig!', save.day) : t('Pizzerian väntar – gästerna är hungriga!') });
+  if (ss.today && ss.n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 18, 30), body: t('Håll sviten vid liv: {0} dagar i rad. Tänd stekhällen i kväll!', ss.n) });
+  out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: save.day > 1 ? t('Stekhällen är varm. Dag {0} väntar på dig!', save.day) : t('Burgarna väntar – gästerna är hungriga!') });
   const rd = stageReady(save);
   if (rd && rd.cashOk && rd.happyOk) out.push({ id: IDS.upgrade, prio: 2, t: now + 20 * H, body: t('Du har råd att bygga om till {0}!', t(rd.stage.name)) });
-  out.push({ id: IDS.back3, prio: 3, t: at(3, 17), body: t('Pizzerian väntar – gästerna är hungriga!') });
+  out.push({ id: IDS.back3, prio: 3, t: at(3, 17), body: t('Burgarna väntar – gästerna är hungriga!') });
   for (const n of out) { n.t = allowed(n.t); n.title = 'Burger Tycoon'; }
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), c = perDay.get(d) || 0; if (c < 2) { perDay.set(d, c + 1); keep.push(n); } }

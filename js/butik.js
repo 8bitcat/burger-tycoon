@@ -1,11 +1,11 @@
 // BUTIKEN: köpen i appen på en griffeltavla med sex receptlappar (samma formspråk som kvällsmenyn).
 // Öppnas från startskärmen, kvällsmenyn och designerns låsta gourmetpålägg. Ritas ovanpå scenen av main.js,
 // som också skickar klicken hit medan den är öppen. Priserna kommer från StoreKit (shop.js), reservpriset i USD.
-// Inget köp ger personal eller intäkter när appen är stängd; Hålet i väggen förblir solo.
+// Inget köp ger personal eller intäkter när appen är stängd; Plåtvagnen förblir solo.
 import { ui, btn, txt, wrap, fit, card, dim, chalkboard, ICONS, GOLD, INK, CHALK, CHALK_DIM, BIG, SMALL } from './ui.js';
-import { grid, gset, outlined, gCanvas, cached, ingIcon, spadeSprite } from './pizza-art.js';
+import { grid, gset, outlined, gCanvas, cached, ingIcon, burgerSprite } from './burger-art.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
-import { GOURMET_TOPS } from './data.js';
+import { GOURMET } from './data.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { play } from './sound.js';
 import { t, kr } from './i18n.js';
@@ -33,10 +33,10 @@ function drawIcon(ctx, k, cx, cy) {
   const coin = mapIcon('mynt', COINS, COIN_PAL);
   const at = (img, dx, dy) => ctx.drawImage(img, Math.round(cx + dx - img.width / 2), Math.round(cy + dy - img.height / 2));
   if (k === 'starter') {
-    at(spadeSprite({ sauce: 'tomat', cheese: 'mozzarella', tops: ['salami'], st: 3 }, true), -6, 0);
+    at(burgerSprite({ bun: 'sesam', patty: 'notbiff', pq: { a: 2, b: 2 }, cheese: 'cheddar', sauce: 'ketchup', tops: ['sallad', 'tomat'], closed: true }, 'B'), -6, 0);
     at(coin, 14, 3); at(coin, 18, -2); at(coin, 21, 4);
   } else if (k === 'gourmet') {
-    GOURMET_TOPS.forEach((id, i) => at(ingIcon(id), -19 + i * 13, (i & 1) ? 2 : -1));
+    GOURMET.forEach((id, i) => at(ingIcon(id), -19 + i * 13, (i & 1) ? 2 : -1));
   } else if (k === 'menu') {
     // en liten menytavla med «+2»
     ctx.fillStyle = INK; ctx.fillRect(cx - 15, cy - 9, 30, 19);

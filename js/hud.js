@@ -15,17 +15,17 @@ export function nextGoal(s) {
   };
   const m = hireMeters(s);
   if (!m.full) return {
-    title: t('Nästa: anställ en servitör'),
+    title: m.role === 'kock' ? t('Nästa: anställ en kock') : t('Nästa: anställ en servitör'),
     a: { icon: 'coin', have: m.cash, need: m.needCash, txt: `${Math.max(0, Math.round(m.cash))}/${m.needCash}` },
     b: { icon: 'slice', have: m.avg, need: m.needAvg, txt: `${m.avg.toFixed(1)}/${m.needAvg}` },
   };
-  return { title: t('Nästa: Trattorian (i en uppdatering)'), a: null, b: null };
+  return { title: t('Nästa: Drive-in (i en uppdatering)'), a: null, b: null };
 }
 const smile = () => ICONS.smile;
 export function drawHud(ctx, s, { clock = null } = {}) {
   ctx.fillStyle = INK; ctx.fillRect(0, 0, 384, HUD_H);
   ctx.fillStyle = '#7a1a22'; ctx.fillRect(0, HUD_H - 1, 384, 1);
-  // rutig kant (pizzerians duk) längst ner på remsan
+  // rutig kant (dinerns rutgolv) längst ner på remsan
   for (let x = 0; x < 384; x += 2) { ctx.fillStyle = (x >> 1) & 1 ? '#c9323a' : '#f1ebe0'; ctx.fillRect(x, HUD_H - 2, 2, 1); }
   const st = stageOf(s);
   txt(ctx, t(st.name), 4, 2, GOLD, { font: BIG, shadow: '#5a3a10' });

@@ -2,20 +2,20 @@
 // Ingen DOM här (Node-testerna läser filen också).
 import { ING, GROUPS, GROUP } from './data.js';
 
-// Pizzans smakprofil: summan av degen, såsen, osten och påläggen
+// Burgarens smakprofil: summan av brödet, biffen, osten, såsen och grönsakerna
 export function profileOf(p) {
   const P = [0, 0, 0, 0, 0];
   const add = (id) => ING[id].taste.forEach((v, i) => { P[i] += v; });
-  add('deg');
-  if (p.sauce) add(p.sauce);
+  add(p.bun); add(p.patty);
   if (p.cheese) add(p.cheese);
+  if (p.sauce) add(p.sauce);
   for (const t of p.tops) add(t);
   return P;
 }
-const sat = (v) => (Math.min(v, 4) - 1.5) / 2;
+const sat = (v) => (Math.min(v, 4.5) - 1.8) / 2.2;
 const has = (p, t) => p.tops.includes(t);
 
-// Betyg 1–5 (decimaltal) och skälen bakom, för en grupp. price = pizzans pris i kronor.
+// Betyg 1–5 (decimaltal) och skälen bakom, för en grupp. price = burgarens pris i kronor.
 export function rateFor(p, gid, price = p.price) {
   const g = GROUP[gid], P = profileOf(p), why = [];
   let s = 2.8;
@@ -23,18 +23,20 @@ export function rateFor(p, gid, price = p.price) {
   const n = p.tops.length;
   if (n === 0) { s += g.plain; if (g.plain < 0) why.push([0.5, 'trakig']); }
   if (n >= 4 && gid === 'barn') { s -= 0.4; why.push([0.4, 'formycket']); }
-  if (!p.cheese) { s -= 1.0; why.push([1.2, 'ingenost']); }
-  if (!p.sauce) { s -= 0.8; why.push([1.0, 'ingensas']); }
-  if (has(p, 'ananas') && has(p, 'kebab')) {
-    const d = { pensionarer: -1.2, familjer: -0.6, barn: -0.2, studenter: 0.3 }[gid];
-    s += d; if (d < 0) why.push([1.1, 'ananaskebab']);
+  if (!p.sauce) { s -= 0.9; why.push([1.1, 'ingensas']); }
+  if (!p.cheese && gid === 'barn') { s -= 0.3; why.push([0.5, 'ingenost']); }
+  if (gid === 'hantverkare' && p.patty === 'notbiff' && (has(p, 'bacon') || p.cheese)) { s += 0.3; }
+  if (gid === 'hantverkare' && p.patty === 'kyckling' && !has(p, 'bacon')) { s -= 0.3; why.push([0.5, 'liten']); }
+  if (has(p, 'ananas') && has(p, 'jalapeno')) {
+    const d = { familjer: -0.4, barn: -0.6, studenter: 0.4, hantverkare: -0.2 }[gid];
+    s += d; if (d < 0) why.push([1.0, 'ananasjala']);
   }
-  if (has(p, 'ananas') && has(p, 'oliver')) { s -= 0.6; why.push([0.8, 'ananasoliver']); }
-  if (gid === 'barn') for (const t of ['oliver', 'lok']) if (has(p, t)) { s -= 0.6; why.push([0.9, 'usch_' + t]); }
-  if (P[1] > 4.2) { s -= (P[1] - 4.2) * 0.6; why.push([0.8 + (P[1] - 4.2), 'salt']); }
-  if (P[3] > 4.6 && gid !== 'studenter') { s -= (P[3] - 4.6) * 0.5; why.push([0.7 + (P[3] - 4.6), 'fet']); }
+  if (p.patty === 'halloumi' && has(p, 'bacon')) { s -= 0.5; why.push([0.8, 'halloumibacon']); }
+  if (gid === 'barn') for (const t of ['jalapeno', 'rodlok', 'gurka']) if (has(p, t)) { s -= 0.5; why.push([0.9, 'usch_' + t]); }
+  if (P[1] > 4.6) { s -= (P[1] - 4.6) * 0.6; why.push([0.8 + (P[1] - 4.6), 'salt']); }
+  if (P[3] > 5 && gid !== 'hantverkare' && gid !== 'studenter') { s -= (P[3] - 5) * 0.5; why.push([0.7 + (P[3] - 5), 'fet']); }
   if (P[2] > 2 && g.like[2] < 0) why.push([0.6 + P[2] * 0.2, 'stark']);
-  if (P[4] > 3 && g.like[4] > 0.5) why.push([0.45, 'frasch']);
+  if (P[4] > 3 && g.like[4] > 0.4) why.push([0.45, 'frasch']);
   const delta = (price - g.budget) / g.budget;
   if (delta > 0) { s -= delta * 3.5; if (delta > 0.2) why.push([0.6 + delta * 2, 'dyr']); }
   else { s += Math.min(0.45, -delta * 1.0); if (delta < -0.2 && gid === 'studenter') why.push([0.5, 'billig']); }
@@ -56,25 +58,20 @@ export function commentFor(p, gid, price, rng = Math.random) {
   return 'k_nej';
 }
 
-// Namnförslag ur påläggen. Returnerar nycklar/namn; i18n.js översätter de generiska delarna.
-const CLASSIC = [
-  [['skinka', 'ananas'], 'Hawaii'], [['skinka', 'champinjoner'], 'Capricciosa'], [['skinka'], 'Vesuvio'],
-  [['kebab'], 'Kebabpizza'], [['salami'], 'Salamino'], [['champinjoner'], 'Funghi'], [['oliver'], 'Napoli'],
-  [['paprika', 'lok'], 'Ortolana'], [['salami', 'paprika'], 'Diavola'], [['ananas'], 'Tropicana'],
-];
+// Namnförslag ur innehållet. Returnerar nycklar/namn; i18n.js översätter de generiska delarna.
 export function nameIdeas(p) {
   const out = [];
-  const key = [...p.tops].sort().join(',');
-  for (const [tops, nm] of CLASSIC) if ([...tops].sort().join(',') === key) out.push(nm);
-  if (!p.tops.length && p.sauce === 'tomat' && p.cheese === 'mozzarella') out.push('Margherita');
-  if (!p.tops.length && p.sauce === 'tomat' && !p.cheese) out.push('Marinara');
-  if (p.sauce === 'vit') out.push('Bianca');
+  if (p.patty === 'kyckling') out.push('n_kyckling');
+  if (p.patty === 'halloumi') out.push('n_halloumi');
+  if (p.patty === 'wagyu') out.push('n_wagyu');
+  if (p.tops.includes('bacon') && p.cheese) out.push('n_baconcheese');
+  if (p.tops.includes('jalapeno') || p.sauce === 'chipotle') out.push('n_het');
+  if (p.tops.includes('ananas')) out.push('n_hawaii');
   if (p.sauce === 'bbq') out.push('n_bbq');
-  if (p.cheese === 'cheddar') out.push('n_cheddar');
-  if (p.tops.length >= 4) out.push('n_allt', 'Quattro');
-  if (p.tops.includes('kebab') && p.tops.includes('ananas')) out.push('n_vild');
-  const main = p.tops[0];
-  if (main) out.push('n_bagarens:' + main, 'n_hålets:' + main, 'n_heta:' + main);
-  out.push('n_special', 'n_favorit', 'n_nonnas');
+  if (p.tops.includes('stektlok') || p.tops.includes('karamell')) out.push('n_lok');
+  if (p.cheese === 'blamogel') out.push('n_blue');
+  if (p.tops.length >= 4) out.push('n_allt');
+  if (!p.tops.length && !p.cheese) out.push('n_enkel');
+  out.push('n_vagens', 'n_special', 'n_stekarens', 'n_lunch');
   return [...new Set(out)];
 }

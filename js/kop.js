@@ -7,7 +7,7 @@ export const KOP_KEY = 'burgertycoon.kop';
 // usd = reservpriset som visas tills StoreKit har svarat (StoreKit visar spelarens egen valuta)
 export const PRODUCTS = {
   starter: { once: true, usd: '$1.99', cash: 1500, name: 'Startpaketet', desc: '1 500 kr i kassan och en guldstekspade' },
-  gourmet: { once: true, usd: '$2.99', name: 'Gourmetlagret', desc: 'Wagyubiff, tryffelmajo, karamelliserad lök och blåmögelost' },
+  gourmet: { once: true, usd: '$2.99', name: 'Gourmetlagret', desc: 'Wagyu, tryffelmajo, karamellök och blåmögelost' },
   menu: { once: true, usd: '$1.99', name: 'Fler menyplatser', desc: '+2 burgare på menyn i varje lokal' },
   kassa1: { usd: '$1.99', cash: 1000, name: 'Liten kassapåse', desc: '1 000 kr i kassan' },
   kassa2: { usd: '$3.99', cash: 2500, name: 'Kassapåse', desc: '2 500 kr i kassan' },
