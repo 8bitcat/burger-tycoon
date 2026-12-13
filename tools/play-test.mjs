@@ -201,7 +201,7 @@ try {
     await tapId('tab:grossist', 2500);
     await tapId('tab:meny', 2500);
     await tapId('edit:1', 2500);
-    await tapId('page:gourmet', 2500);
+    await tapId('page:top', 2500);
     await tapId('page:bas', 1500);
     await tapId('cancel', 1500);
     await tapId('tab:lokal', 2500);

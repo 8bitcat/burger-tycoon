@@ -72,57 +72,57 @@ try {
   await tap('play');
   await page.waitForFunction(() => window.__pp?.scene?.name === 'day');
   const cash = await page.evaluate(() => window.__pp.G.save.cash);
-  check(cash === 800 + 13000, `nytt spel: kassa ${cash}`);
+  check(cash === 700 + 13000, `nytt spel: kassa ${cash}`);
   check((await kop()).cash === 0, 'väntande kassa nollad');
 
-  // 4. designern: gourmet + tryffel
+  // 4. designern: gourmetlagret (wagyu + karamelliserad lök)
   await page.evaluate(() => { const G = window.__pp.G; G.save.phase = 'evening'; G.goto('evening', { tab: 'meny' }); });
   await sleep(200);
   const slots = (await regions()).filter((r) => r.id.startsWith('new:') || r.id.startsWith('edit:')).length;
-  check(slots === 5, `Hålet i väggen med köpet: 5 menyplatser (${slots})`);
-  await shot('4-meny-halet');
+  check(slots === 5, `Plåtvagnen med köpet: 5 menyplatser (${slots})`);
+  await shot('4-meny-vagnen');
   await tap('newburger');
   await page.waitForFunction(() => window.__pp?.scene?.name === 'designer');
-  await tap('page:gourmet');
+  await tap('patty:wagyu');
+  await tap('page:top');
   await shot('5-designer-gourmet');
-  await tap('top:tryffel');
-  await tap('top:rucola');
-  const pz = await page.evaluate(() => window.__pp.scene._debug.pizza());
-  check(pz.tops.includes('tryffel') && pz.tops.includes('rucola'), 'tryffel och ruccola på pizzan');
+  await tap('top:karamell');
+  const bz = await page.evaluate(() => window.__pp.scene._debug.burger());
+  check(bz.patty === 'wagyu' && bz.tops.includes('karamell'), 'wagyu och karamelliserad lök på burgaren');
   await tap('save');
   await page.waitForFunction(() => window.__pp?.scene?.name === 'evening');
-  check(await page.evaluate(() => window.__pp.G.save.menu.some((p) => p.tops.includes('tryffel'))), 'gourmetpizzan sparad på menyn');
+  check(await page.evaluate(() => window.__pp.G.save.menu.some((p) => p.patty === 'wagyu')), 'gourmetburgaren sparad på menyn');
   await tap('tab:grossist');
   await shot('6-grossist-gourmet');
-  check((await regions()).some((r) => r.id === 'buy:tryffel'), 'grossisten säljer tryffel');
-  await tap('buy:tryffel'); await tap('buy:rucola');
+  check((await regions()).some((r) => r.id === 'buy:wagyu'), 'grossisten säljer wagyu');
+  await tap('buy:wagyu'); await tap('buy:karamell');
   await tap('next');
   await page.waitForFunction(() => window.__pp?.scene?.name === 'day');
   const bins = await page.evaluate(async () => (await import('/js/room.js')).BINS.map((b) => b.id));
-  check(bins.includes('tryffel') && bins.includes('rucola') && bins.length === 14, 'bänken har tryffel- och ruccolabackar: ' + bins.slice(6).join(','));
+  check(bins.includes('wagyu') && bins.includes('karamell'), 'disken har wagyu- och karamellöksbackar: ' + bins.join(','));
   await sleep(400);
-  await shot('7-dag-gourmetbankar');
+  await shot('7-dag-gourmetbackar');
 
-  // 5. Kvarterspizzerian: 7 platser
+  // 5. Hörndinern: 7 platser
   await page.evaluate(() => {
     const G = window.__pp.G, s = G.save;
     s.stage = 2; s.phase = 'evening';
-    const extra = [['Funghi', ['champinjoner']], ['Diavola', ['salami', 'paprika']], ['Capricciosa', ['skinka', 'champinjoner', 'oliver']], ['Fikonpizza', ['fikon', 'skinka']], ['Nduja', ['nduja', 'lok']]];
-    for (const [name, tops] of extra) if (s.menu.length < 7) s.menu.push({ id: 'x' + name, name, sauce: 'tomat', cheese: 'mozzarella', tops, price: 80 });
+    const extra = [['Kyckling', 'kyckling', 'dressing', ['sallad']], ['BBQ', 'notbiff', 'bbq', ['bacon']], ['Halloumi', 'halloumi', 'ketchup', ['tomat']], ['Hawaii', 'notbiff', 'bbq', ['ananas']], ['Het', 'notbiff', 'chipotle', ['jalapeno', 'rodlok']]];
+    for (const [name, patty, sauce, tops] of extra) if (s.menu.length < 7) s.menu.push({ id: 'x' + name, name, bun: 'brod', patty, cheese: 'cheddar', sauce, tops, price: 80 });
     for (const k in s.stock) s.stock[k] = 30;
     G.persist(); G.goto('evening', { tab: 'meny' });
   });
   await sleep(200);
   const n7 = (await regions()).filter((r) => r.id.startsWith('edit:')).length;
-  check(n7 === 7, `Kvarterspizzerian med köpet: 7 pizzor på menyn (${n7})`);
-  await shot('8-meny-kvarter-7');
-  const bench = await page.evaluate(async () => (await import('/js/state.js')).benchTops(window.__pp.G.save));
-  check(bench.length === 8 && new Set(bench).size === 8, 'bänken: 8 olika pålägg ' + bench.join(','));
-  const tooMany = await page.evaluate(async () => { const m = await import('/js/state.js'); return m.setMenuBurger(window.__pp.G.save, 0, { name: 'X', sauce: 'tomat', cheese: null, tops: ['kebab', 'ananas'], price: 80 }); });
-  check(tooMany === 'bench', `nionde sortens pålägg nekas (${tooMany})`);
+  check(n7 === 7, `Hörndinern med köpet: 7 burgare på menyn (${n7})`);
+  await shot('8-meny-diner-7');
+  const bench = await page.evaluate(async () => (await import('/js/state.js')).benchIds(window.__pp.G.save.menu));
+  check(bench.ok && new Set(bench.right).size === bench.right.length, 'disken: ' + bench.left.join(',') + ' | ' + bench.right.join(','));
+  const tooMany = await page.evaluate(async () => { const m = await import('/js/state.js'); return m.setMenuBurger(window.__pp.G.save, 0, { name: 'X', bun: 'brioche', patty: 'notbiff', cheese: 'gouda', sauce: 'dressing', tops: ['sallad', 'tomat', 'rodlok', 'gurka'], price: 80 }); });
+  check(tooMany === 'bench', `för många sorter på disken nekas (${tooMany})`);
   await page.evaluate(() => window.__pp.G.goto('day'));
   await sleep(500);
-  await shot('9-dag-kvarter-menytavla');
+  await shot('9-dag-diner-menytavla');
 
   // köpen överlever «Börja om»
   await page.evaluate(() => { window.__pp.G.save.day = 3; window.__pp.G.persist(); window.__pp.G.goto('start'); });
@@ -130,7 +130,7 @@ try {
   await page.waitForFunction(() => window.__pp?.scene?.name === 'day');
   const K2 = await kop();
   check(K2.own?.gourmet && K2.own?.menu && K2.own?.starter, 'köpen ligger kvar efter «Börja om»');
-  check(await page.evaluate(() => window.__pp.G.save.cash) === 800, 'nytt spel efter Börja om: 800 kr (kassapåsarna gavs bara en gång)');
+  check(await page.evaluate(() => window.__pp.G.save.cash) === 700, 'nytt spel efter Börja om: 700 kr (kassapåsarna gavs bara en gång)');
   check(errors.length === 0, 'inga konsolfel' + (errors.length ? ': ' + errors.slice(0, 5).join(' | ') : ''));
 } catch (e) {
   check(false, 'testet kraschade: ' + (e?.stack || e));
