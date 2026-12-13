@@ -6,7 +6,7 @@
 #          bash ios-linux/bygg.sh burgertycoon 1.0 --utan-uppladdning stannar vid den signerade ipa:n
 #   Utan version: app/package.json appVersion. --bygge tvingar byggnumret,
 #   --hoppa-over-windows återanvänder app/ios/App/App från förra körningen.
-# Från Windows (PowerShell):  wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/pizzeria/ios-linux/bygg.sh
+# Från Windows (PowerShell):  wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/burger-tycoon/ios-linux/bygg.sh
 # (Kopierat från mobilfabriken/ios-linux 2026-12-13, anpassat: en variant, tre plugins, ingen variant.mjs.)
 #   (från Git Bash: sätt MSYS_NO_PATHCONV=1 först, annars blir /mnt/d/… en Windows-sökväg)
 #

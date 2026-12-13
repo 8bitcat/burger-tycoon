@@ -10,38 +10,41 @@ Burger Tycoon: Fast Food
 
 **Subtitle**
 ```
-Baka pizza, driv en pizzeria
+Stek burgare, driv ditt diner
 ```
 
 **Promotional Text**
 ```
-Börja i ett sunkigt hål i väggen och baka varje pizza själv. Designa egna pizzor, håll gästerna nöjda och flytta till en riktig pizzeria med stenugn och servitör.
+Börja med en rostig matvagn vid landsvägen och stek varje biff själv. Vänd i rätt ögonblick, designa egna burgare och väx till ett riktigt diner.
 ```
 
 **Description**
 ```
-Burger Tycoon: Fast Food är ett mysigt pizzeriaspel i pixelgrafik. Du hyr ett sunkigt hål i väggen med en gammal elugn – och bakar varenda pizza själv.
+Burger Tycoon: Fast Food är ett mysigt matlagnings- och restaurangspel i pixelgrafik. Du börjar med Plåtvagnen – en rostig matvagn på en grusplan vid landsvägen – och lagar varenda burgare själv.
 
-BAKA STEG FÖR STEG
-Deg, sås, ost och pålägg, och sedan in i ugnen. Ta ut pizzan i det gyllene fönstret: för tidigt blir den blek, för sent bränd. Varje gäst visar sin pizza i en pratbubbla – på tallrik för att äta här eller i kartong för att ta med. Perfekta pizzor ger dricks.
+STEK SJÄLV
+Lägg biffen på stekhällen och vänd den i rätt ögonblick: båda sidorna ska bli gyllene. För tidigt blir den rå, för sent bränd. Sänk en korg pommes i frityren och lyft den när de är krispiga. Bygg sedan burgaren lager för lager – underbröd, sås, grönsaker, biff, ost och toppbröd.
 
-DESIGNA EGNA PIZZOR
-Välj sås, ost och upp till fem pålägg, döp pizzan och sätt priset. Smakprofilen visar hur söt, salt, het, mäktig och fräsch den är, och barn, studenter, familjer och pensionärer ger den var sitt betyg. Kör en provsmakning med tre gäster innan den hamnar på menyn.
+KLARA RUSNINGEN
+Varje gäst visar sin beställning i en pratbubbla: en burgare, kanske med pommes. Servera på bricka för att äta här eller inslaget i papper för att ta med. Snabb och perfekt mat ger dricks.
 
-DRIV PIZZERIAN PÅ KVÄLLEN
-Efter stängning ser du dagens gäster, dricks, kostnader, vinst och ett betyg i stjärnor. Köp råvaror hos grossisten, ändra menyn (upp till fem pizzor) och planera nästa dag.
+DESIGNA EGNA BURGARE
+Välj bröd, biff, ost, sås och upp till fyra pålägg, döp burgaren och sätt priset. Barn, studenter, hantverkare och familjer ger smaken var sitt betyg i stjärnor.
 
-FRÅN HÅL I VÄGGEN TILL KVARTERSPIZZERIA
-Alla börjar själva. Spara ihop pengar och tillräckligt många nöjda gäster för att flytta till Kvarterspizzerian: rutiga dukar, fyra bord och en stenugn med två platser. När kassan och gästerna räcker anställer du en servitör som serverar medan du bakar. Nästa mål syns alltid högst upp på skärmen.
+DRIV DINERN PÅ KVÄLLEN
+Efter stängning får du dagens kvitto: gäster, dricks, kostnader och vinst. Köp råvaror hos grossisten, ändra menyn och planera nästa dag. Kom tillbaka varje dag för dagens belöning och håll din svit vid liv.
 
-Köp i appen om du vill: Startpaketet, Gourmetpålägg, Fler menyplatser och kassapåsar. Allt i spelet går också att spela sig till. Inget konto och ingen reklam. På svenska och engelska.
+FRÅN MATVAGN TILL HÖRNDINER
+I Plåtvagnen jobbar du alltid ensam. Spara ihop pengar och tillräckligt många nöjda gäster för att flytta in i Hörndinern – rutigt golv, röda bås och neonskylt – och anställ din första kassör. Nästa mål syns alltid högst upp på skärmen.
+
+Köp i appen om du vill, alla engångsköp: Startpaketet, Gourmetlagret, Fler menyplatser och kassapåsar. Inga prenumerationer. Allt i spelet går också att spela sig till. Inget konto och ingen reklam. På svenska och engelska.
 
 Gjort av 8bitcat.
 ```
 
 **Keywords**
 ```
-bageri,laga mat,restaurang,kock,mat,kök,simulator,företag,kafé,retro,8-bit,ugn,butik,mys
+matlagning,restaurang,kock,mat,kök,grill,hamburgare,pommes,matvagn,snabbmat,simulator,företag,idle
 ```
 
 **Support URL**

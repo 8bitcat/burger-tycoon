@@ -1,6 +1,6 @@
 // Burger Tycoons köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
-// santa-surfer/app/tools/asc-iap.mjs. Priser i USD med USA som basland (Apple räknar om övriga länder), närmaste nivå
-// till kronpriserna i docs/SPELIDE.md §6. Alla länder utom Kina. Spelets sida: js/kop.js (PRODUCTS) + js/shop.js.
+// santa-surfer/app/tools/asc-iap.mjs. Priser i USD med USA som basland (Apple räknar om övriga länder), samma prisnivåer
+// som Pixel Pizza och tycoon-spelen (KONCEPT.md, Betalplan). Alla länder utom Kina. Spelets sida: js/kop.js (PRODUCTS) + js/shop.js.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
 // (köpen följer med 1.0 i samma reviewSubmission: node app/tools/asc-app.mjs skicka).
 //   node app/tools/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846572060';   // Burger Tycoon: Fast Food
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 2208×1242 (tools/iap-bild.mjs)
-const REVIEW = 'Open the shop with SHOP at the top of the start screen, or the SHOP tab in the evening menu (after the first day). Starter Pack: 1,500 kr in-game cash + a golden pizza peel (cosmetic). Gourmet Toppings: four extra toppings in the pizza designer (Menu > New pizza > Gourmet) and at the wholesaler. More Menu Slots: +2 pizzas on the menu in every location. Cash bags add in-game cash (kr) to the current game. Non-consumables can be restored with RESTORE PURCHASES at the bottom of the shop. No account needed.';
+const REVIEW = 'Open the shop with SHOP at the top of the start screen, or the SHOP tab in the evening menu (after the first day). Starter Pack: 1,500 kr in-game cash + a golden spatula (cosmetic). Gourmet Pantry: four extra ingredients (wagyu patty, truffle mayo, caramelised onion, blue cheese) in the burger designer and at the wholesaler. More Menu Slots: +2 burgers on the menu in every location. Cash bags add in-game cash (kr) to the current game. Non-consumables can be restored with RESTORE PURCHASES at the bottom of the shop. No account needed.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -44,17 +44,17 @@ const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; thr
 const PFX = 'io.eightbitcat.burgertycoon.';
 const PRODUKTER = [
   { sku: PFX + 'starter', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
-    'en-US': ['Starter Pack', '1,500 kr cash and a golden pizza peel'], sv: ['Startpaketet', '1 500 kr i kassan och en guldspade'] } },
+    'en-US': ['Starter Pack', '1,500 kr cash and a golden spatula'], sv: ['Startpaketet', '1 500 kr i kassan och en guldstekspade'] } },
   { sku: PFX + 'gourmet', typ: 'NON_CONSUMABLE', usd: 2.99, loc: {
-    'en-US': ['Gourmet Toppings', 'Truffle, nduja, arugula and figs'], sv: ['Gourmetpålägg', 'Tryffel, nduja, ruccola och fikon'] } },
+    'en-US': ['Gourmet Pantry', 'Wagyu, truffle mayo, onion jam, blue cheese'], sv: ['Gourmetlagret', 'Wagyu, tryffelmajo, karamellök, blåmögelost'] } },
   { sku: PFX + 'menu', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
-    'en-US': ['More Menu Slots', '+2 pizzas on the menu in every location'], sv: ['Fler menyplatser', '+2 pizzor på menyn i varje lokal'] } },
+    'en-US': ['More Menu Slots', '+2 burgers on the menu in every location'], sv: ['Fler menyplatser', '+2 burgare på menyn i varje lokal'] } },
   { sku: PFX + 'kassa1', typ: 'CONSUMABLE', usd: 1.99, loc: {
-    'en-US': ['Small Cash Bag', '1,000 kr in your pizzeria cash'], sv: ['Liten kassapåse', '1 000 kr i pizzerians kassa'] } },
+    'en-US': ['Small Cash Bag', '1,000 kr in your cash register'], sv: ['Liten kassapåse', '1 000 kr i kassan'] } },
   { sku: PFX + 'kassa2', typ: 'CONSUMABLE', usd: 3.99, loc: {
-    'en-US': ['Cash Bag', '2,500 kr in your pizzeria cash'], sv: ['Kassapåse', '2 500 kr i pizzerians kassa'] } },
+    'en-US': ['Cash Bag', '2,500 kr in your cash register'], sv: ['Kassapåse', '2 500 kr i kassan'] } },
   { sku: PFX + 'kassa3', typ: 'CONSUMABLE', usd: 9.99, loc: {
-    'en-US': ['Cash Safe', '8,000 kr in your pizzeria cash'], sv: ['Kassaskåpet', '8 000 kr i pizzerians kassa'] } },
+    'en-US': ['Cash Safe', '8,000 kr in your cash register'], sv: ['Kassaskåpet', '8 000 kr i kassan'] } },
 ];
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
