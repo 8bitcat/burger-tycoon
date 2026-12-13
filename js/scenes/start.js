@@ -1,10 +1,11 @@
-// STARTSKÄRMEN: kvällsgatan utanför dinern – randig markis, varmt sken från stekhällen, neonskylt med
-// Benny Bun. Spela / Fortsätt, dagens gåva med sviten, butiken, Fler spel och språkval (svenska/engelska).
-import { Pix, BIG, SMALL, ctxText, mix, mul, hash, bayer } from '../core/floor-pix.js';
+// STARTSKÄRMEN: kvällsgatan snett uppifrån (gata.js, som Pixel Pizza 0.2.1) – burgarhålet med lucka, stekare,
+// kö och en pyttliten uteservering, folk på stan och bilar. Neonskylten med Benny Bun står på taket.
+// Spela / Fortsätt, dagens gåva med sviten, butiken, Fler spel och språkval (svenska/engelska).
+import { BIG, SMALL, ctxText } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, wrap, dim, chalkboard, card, ICONS, GOLD, INK, CHALK, CHALK_DIM, bennySprite, grid, gset, outlined, gCanvas } from '../ui.js';
-import { burgerSprite, cached, friesBox } from '../burger-art.js';
+import { burgerSprite, cached } from '../burger-art.js';
+import { makeStreet } from './gata.js';
 import { gift, claim, CARDS, bonusPct } from '../gava.js';
-import { drawPerson } from '../core/people.js';
 import { COOK_LOOK } from './day.js';
 import { play, isMuted, setMuted, music } from '../sound.js';
 import { t, kr, LANG, setLang } from '../i18n.js';
@@ -46,75 +47,6 @@ function moreIcon(id) {
 }
 const storeUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=burgertycoon-flerspel&mt=8`;
 
-function paintStreet() {
-  return cached('start-gata', () => {
-    const P = new Pix(384, 216);
-    // kvällshimmel med dither och stjärnor
-    for (let y = 0; y < 120; y++) for (let x = 0; x < 384; x++) {
-      let c = mix(0x14183a, 0x6a3a6a, y / 120 + (bayer(x, y) - 0.5) * 0.12);
-      if (hash(x, y, 3) > 0.993 && y < 80) c = hash(x, y, 4) < 0.5 ? 0xfff6d8 : 0xb8c8f0;
-      P.px(x, y, c);
-    }
-    // stadssiluett bakom
-    for (let x = 0; x < 384; x++) {
-      const h = 40 + Math.round(hash(x >> 4, 0, 9) * 34);
-      for (let y = 120 - h; y < 120; y++) {
-        let c = 0x221a34;
-        if (((x & 7) === 3 || (x & 7) === 4) && ((y & 7) === 2 || (y & 7) === 3) && hash(x >> 3, y >> 3, 11) < 0.3) c = 0xf0c060;
-        P.px(x, y, c);
-      }
-    }
-    // huset: tegelfasad
-    for (let y = 40; y < 184; y++) for (let x = 40; x < 344; x++) {
-      const row = ((y - 40) / 5) | 0, ly = (y - 40) % 5, off = row & 1 ? 6 : 0, lx = (x - 40 + off) % 12, bx = ((x - 40 + off) / 12) | 0;
-      let c;
-      if (ly === 4 || lx === 11) c = 0x4a3a40;
-      else { c = [0x8e3a26, 0x7e3220, 0x9a4028, 0x6e2a1c][(hash(bx, row, 81) * 4) | 0]; if (ly === 0) c = mix(c, 0xffd0b0, 0.1); }
-      c = mul(c, 0.62 + (y - 40) / 144 * 0.2);
-      P.px(x, y, c);
-    }
-    P.rect(36, 36, 312, 5, 0x3a2a30); P.hl(36, 36, 312, 0x6a5a60);
-    // fönstret (varmt ljus inifrån, en stekhäll med biffar och en disk)
-    const wx = 70, wy = 104, ww = 150, wh = 64;
-    for (let y = wy; y < wy + wh; y++) for (let x = wx; x < wx + ww; x++) {
-      let c = mix(0xffd890, 0xf0a050, (y - wy) / wh + (bayer(x, y) - 0.5) * 0.15);
-      const g = Math.hypot((x - 110) / 40, (y - 140) / 26);
-      if (g < 1) c = mix(c, 0xff8a3a, (1 - g) * 0.5);
-      P.px(x, y, c);
-    }
-    P.rect(84, 140, 56, 14, 0x9aa4ae); P.hl(84, 140, 56, 0xdde3e9); P.rect(86, 136, 52, 4, 0x2a2a30);   // stekhällen
-    for (let i = 0; i < 4; i++) { P.rect(89 + i * 12, 133, 9, 3, 0x6a3418); P.hl(89 + i * 12, 133, 9, 0x9a5a30); }  // biffarna
-    P.rect(178, 128, 30, 18, 0xc0c6ce); P.rect(180, 130, 26, 10, 0x3a2a18); P.hl(180, 134, 26, 0xffcc40);           // frityren
-    P.rect(70, 154, 150, 14, 0x6a4a3a); P.hl(70, 154, 150, 0x9a7a5a);    // disken
-    P.box(wx - 2, wy - 2, ww + 4, wh + 4, 0x2a1a14); P.box(wx - 1, wy - 1, ww + 2, wh + 2, 0x5a3a2a);
-    P.vl(wx + 75, wy, wh, 0x2a1a14);
-    // dörren
-    P.rect(240, 100, 44, 84, 0x3a2418); P.rect(244, 104, 36, 46, 0xf0b060); P.box(244, 104, 36, 46, 0x2a1a10); P.vl(262, 104, 46, 0x2a1a10);
-    P.rect(274, 146, 3, 6, 0xd8b24a);
-    // markisen, röd och vit
-    for (let y = 84; y < 100; y++) for (let x = 56; x < 300; x++) {
-      const k = (y - 84) / 16, sx = x + Math.round(k * 0);
-      let c = ((sx - 56) / 12 | 0) & 1 ? 0xf4ece0 : 0xc8302a;
-      c = mul(c, 0.72 + k * 0.3);
-      P.px(x, y, c);
-    }
-    for (let x = 56; x < 300; x++) { const sc = ((x - 56) % 12) < 6 ? 2 : 0; for (let y = 100; y < 102 + sc; y++) P.px(x, y, (((x - 56) / 12 | 0) & 1 ? 0xd8d0c4 : 0x9a2420)); }
-    // trottoaren och gatan
-    for (let y = 184; y < 216; y++) for (let x = 0; x < 384; x++) {
-      let c = y < 196 ? mix(0x5a5660, 0x4a4650, ((x >> 4) + (y > 190 ? 1 : 0)) & 1 ? 0.3 : 0) : mix(0x2a2a32, 0x24242c, hash(x, y, 5));
-      if (y === 184) c = 0x8a8690; else if (y === 196) c = 0x9a96a0;
-      if (y > 196 && hash(x, y, 7) < 0.02) c = 0x3a3a44;
-      P.px(x, y, c);
-    }
-    // ljuspöl från fönstret på trottoaren
-    P.ell(150, 190, 90, 8, 0xffc070, 0.22, 4);
-    // gatlykta
-    P.rect(352, 90, 3, 106, 0x2a2a32); P.rect(346, 84, 15, 6, 0x3a3a44); P.rect(348, 90, 11, 3, 0xfff0b0);
-    P.ell(353, 120, 24, 40, 0xffe8a0, 0.12, 4);
-    return P.flush();
-  });
-}
-
 // sviten: en liten låga i spelets pixelstil
 const flame = () => cached('flamma', () => {
   const rows = ['..a...', '.ab.a.', '.abba.', 'abbcba', 'abccba', '.bccb.'], pal = { a: 0xd8392c, b: 0xf08a2a, c: 0xffd23f };
@@ -139,6 +71,7 @@ const mysteryBox = () => cached('lada', () => {
 export function makeStart(G) {
   music('kvall');
   let tm = 0, confirmNew = 0, more = false;
+  const street = makeStreet(COOK_LOOK);
   function drawMore(ctx) {
     dim(ctx, 0.6);
     ui.add('moreblock', 0, 0, 384, 216);   // inget under rutan går att trycka på
@@ -209,24 +142,25 @@ export function makeStart(G) {
   let gopen = false, got = null, gotT = 0;
   return {
     name: 'start',
-    update(dt) { tm += dt; gotT += dt; if (confirmNew > 0) confirmNew -= dt; },
+    update(dt) { tm += dt; gotT += dt; street.update(Math.min(dt, 0.1)); if (confirmNew > 0) confirmNew -= dt; },
     draw(ctx) {
-      ctx.drawImage(paintStreet(), 0, 0);
-      // neonskylten: BURGER TYCOON (BIG i 3×, heltalsskala) – flimrar lite
+      street.draw(ctx);
+      // neonskylten på taket: BURGER (BIG i 3×, heltalsskala) – flimrar lite. Skyltburgaren till vänster och
+      // Benny Bun till höger står på samma stag.
       const flick = Math.sin(tm * 13) > 0.97 ? 0.4 : 1;
-      const title = 'BURGER', w3 = tw(title, BIG) * 3;
+      const title = 'BURGER', w3 = tw(title, BIG) * 3, bx = 192 - (w3 >> 1) - 8, bw = w3 + 16;
+      ctx.fillStyle = '#2a2a32'; for (const lx of [bx + 14, bx + bw - 16]) ctx.fillRect(lx, 36, 2, 6);   // stagen ner till taket
+      ctx.fillStyle = '#17151a'; ctx.fillRect(bx, 4, bw, 33);
+      ctx.fillStyle = '#3a3440'; ctx.fillRect(bx, 4, bw, 1); ctx.fillRect(bx, 36, bw, 1);
       ctx.globalAlpha = flick;
-      ctx.fillStyle = '#17151a'; ctx.fillRect(192 - (w3 >> 1) - 8, 46, w3 + 16, 33);
-      txt(ctx, 'TYCOON  ·  FAST FOOD', 192, 49, '#8ad8ff', { align: 'center' });
-      // skylten: BIG-typsnittet i exakt 3× (heltalsskala), skugga + neonrött
-      ctxText(ctx, BIG, title, 192 - (w3 >> 1) + 1, 58, '#5a1014', 3);
-      ctxText(ctx, BIG, title, 192 - (w3 >> 1), 57, '#ff5a4a', 3);
+      txt(ctx, 'TYCOON  ·  FAST FOOD', 192, 7, '#8ad8ff', { align: 'center' });
+      ctxText(ctx, BIG, title, 192 - (w3 >> 1) + 1, 16, '#5a1014', 3);
+      ctxText(ctx, BIG, title, 192 - (w3 >> 1), 15, '#ff5a4a', 3);
       ctx.globalAlpha = 1;
-      const sp = burgerSprite(hero, 'D');
-      ctx.drawImage(sp, 76 - (sp.width >> 1), 80 - sp.height + Math.round(Math.sin(tm * 2) * 1));   // skyltburgaren på fasaden, Benny till höger
-      const bn = bennySprite();   // maskoten på markisen
-      ctx.drawImage(bn, 300 - (bn.width >> 1), 82 - bn.height + (Math.sin(tm * 3) > 0.6 ? -1 : 0));
-      drawPerson(ctx, 262, 183, COOK_LOOK, 'down', Math.sin(tm * 2) > 0.9 ? 4 : 0);
+      const sp = burgerSprite(hero, 'L');
+      ctx.drawImage(sp, bx - 4 - sp.width, 34 - sp.height + Math.round(Math.sin(tm * 2) * 1));
+      const bn = bennySprite();
+      ctx.drawImage(bn, bx + bw + 3, 36 - bn.height + (Math.sin(tm * 3) > 0.6 ? -1 : 0));
       // knapparna
       const has = G.hasSave();
       // knapparna står på trottoaren framför pizzerian, så att skyltfönstret syns helt
@@ -240,9 +174,10 @@ export function makeStart(G) {
       btn(ctx, 'butik', 90, 6, 48, 14, t('Butik'), { style: 'paper', font: SMALL, icon: ICONS.coin });
       if (has) {
         const g = gift();
-        btn(ctx, 'gava', 142, 6, 62, 14, t('Dagens gåva'), { style: g.ready ? 'tomato' : 'paper', font: SMALL });
-        if (g.ready && (tm * 2 | 0) % 2 === 0) { ctx.fillStyle = INK; ctx.fillRect(200, 4, 6, 6); ctx.fillStyle = '#ffd23f'; ctx.fillRect(201, 5, 4, 4); }   // pricken
-        if (g.run > 0) { ctx.drawImage(flame(), 210, 7); txt(ctx, String(g.run), 219, 9, '#ffd23f', { font: BIG }); }
+        // högra hörnet, så att neonskylten på taket står fri; sviten med lågan under knappen
+        btn(ctx, 'gava', 316, 6, 62, 14, t('Dagens gåva'), { style: g.ready ? 'tomato' : 'paper', font: SMALL });
+        if (g.ready && (tm * 2 | 0) % 2 === 0) { ctx.fillStyle = INK; ctx.fillRect(374, 4, 6, 6); ctx.fillStyle = '#ffd23f'; ctx.fillRect(375, 5, 4, 4); }   // pricken
+        if (g.run > 0) { ctx.drawImage(flame(), 318, 23); txt(ctx, String(g.run), 327, 25, '#ffd23f', { font: BIG }); }
       }
       if (more) drawMore(ctx);
       if (gopen) drawGift(ctx);
