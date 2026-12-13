@@ -105,11 +105,19 @@ export function startNotify(G) {
     if (!N.days.includes(k)) { N.days.push(k); if (N.days.length > 60) N.days.splice(0, N.days.length - 60); persistN(); }
     if (row?.profit > 0 && !N.asked) setTimeout(() => askOnce(), 1500);
   };
+  // vänkoden skapad: pushkoden till vänservern, och frågan om notiser om den inte ställts (online-pushen kräver den)
+  G.pushTill = () => { if (N.token) G.V?.token(N.token); else if (!N.asked) askOnce(); else registerPush(); };
+  if (N.token) setTimeout(() => G.V?.token(N.token), 0);
   const ln = LN(), pn = PN();
   if (ln) ln.addListener?.('localNotificationActionPerformed', () => st8('notis_oppnad'));
   if (pn) {
-    pn.addListener?.('registration', (tok) => { if (tok?.value) { N.token = tok.value; persistN(); tellServer(); } });
-    pn.addListener?.('pushNotificationActionPerformed', () => st8('notis_oppnad'));
+    pn.addListener?.('registration', (tok) => { if (tok?.value) { N.token = tok.value; persistN(); tellServer(); G.V?.token(tok.value); } });
+    // vänpushen (server/src/vanner.js): { typ: 'online' | 'fraga', kod } → flerspelarsidan
+    pn.addListener?.('pushNotificationActionPerformed', (a) => {
+      st8('notis_oppnad');
+      const d = a?.notification?.data || {};
+      if ((d.typ === 'online' || d.typ === 'fraga') && G.scene?.name !== 'day') setTimeout(() => G.goto('flerspelare'), 300);
+    });
     if (N.asked) registerPush();
   }
   if (!ln && !pn) return;

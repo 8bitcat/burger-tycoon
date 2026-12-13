@@ -165,7 +165,9 @@ export function makeStart(G) {
       const has = G.hasSave();
       // knapparna står på trottoaren framför pizzerian, så att skyltfönstret syns helt
       btn(ctx, 'play', 64, 187, 132, 24, has ? t('Fortsätt') : t('Spela'), { style: 'tomato', font: BIG, icon: ICONS.arrow, sub: has ? t('Dag {0}', G.save?.day ?? 1) : null });
-      if (has) btn(ctx, 'new', 204, 192, 84, 15, confirmNew > 0 ? t('Säker? Tryck igen') : t('Börja om'), { style: 'paper', font: SMALL });
+      // spela ihop (vänner, besök och öppna ställen: js/scenes/flerspelare.js)
+      btn(ctx, 'flerspelare', 204, 187, 84, 12, t('Spela ihop'), { style: 'basil', font: SMALL, icon: ICONS.person });
+      if (has) btn(ctx, 'new', 204, 201, 84, 12, confirmNew > 0 ? t('Säker? Tryck igen') : t('Börja om'), { style: 'paper', font: SMALL });
       btn(ctx, 'lang:sv', 300, 200, 36, 13, 'SVENSKA', { style: 'paper', font: SMALL, sel: LANG === 'sv' });
       btn(ctx, 'lang:en', 340, 200, 38, 13, 'ENGLISH', { style: 'paper', font: SMALL, sel: LANG === 'en' });
       txt(ctx, VERSION, 6, 206, '#8a8690');
@@ -198,6 +200,7 @@ export function makeStart(G) {
         return;
       }
       if (r.id === 'more') { more = true; play('click'); G.st8?.('fler_spel'); return; }
+      if (r.id === 'flerspelare') { play('click'); G.st8?.('flerspelare'); G.goto('flerspelare'); return; }
       if (r.id === 'ljud') { setMuted(!isMuted()); play('click'); return; }
       if (r.id === 'butik') { G.openShop?.('start'); return; }
       if (r.id === 'play') { play('click'); G.startGame(); }

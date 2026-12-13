@@ -17,6 +17,7 @@ SPELNAMN = "Burger Tycoon"              # rubrik och {spel} i vänpusharna (src/
 STANDARDNAMN = "Stekare"                # namnet när appen inte skickat något
 DEMO = "1"                              # demovännen för Apples granskning (src/demo.js); "0" stänger av
 DEMO_KOD = "BRGRDEMA"
+DEMO_STALLE = "Plåtvagnen"
 
 [triggers]
 crons = []

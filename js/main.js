@@ -1,7 +1,7 @@
 // Burger Tycoon – start. Canvas i 384×216 spelpixlar, förstorad med ett HELTAL i enhetens egna
 // pixlar (aldrig bråkskala, aldrig suddigt). Det som blir över runt bilden får en mörk pixelram.
 // Scenerna: start → dagen (serveringen) → kvällsmenyn ⇄ designern → dagen …
-import { load, save, newGame, wipe } from './state.js';
+import { load, save, newGame, wipe, stageOf } from './state.js';
 import { ui } from './ui.js';
 import { unlockAudio, play } from './sound.js';
 import { makeStart } from './scenes/start.js';
@@ -14,7 +14,10 @@ import { happyMoment } from './rate.js';
 import { bindSave, claimPendingCash } from './kop.js';
 import { startShop } from './shop.js';
 import { makeButik } from './butik.js';
-import { startNotify } from './notify.js';
+import { startNotify, SERVER } from './notify.js';
+import { makeVanner } from './vanner.js';
+import { makeFlerspelare } from './scenes/flerspelare.js';
+import { LANG } from './i18n.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s (på webben gör den ingenting)
 
@@ -63,8 +66,13 @@ const G = {
   },
   goto(name, opts = {}) {
     ui.release();
-    if (name === 'day' && G.save) { G.save.phase = 'day'; G.persist(); }
-    G.scene = name === 'start' ? makeStart(G) : name === 'day' ? makeDay(G) : name === 'evening' ? makeEvening(G, opts) : makeDesigner(G, opts);
+    const prev = G.scene;
+    // besök hos en vän (besok) och demovännen (demo) körs på värdens sparfil: den egna rörs inte
+    if (name === 'day' && G.save && !opts.besok && !opts.demo) { G.save.phase = 'day'; G.persist(); }
+    G.scene = name === 'start' ? makeStart(G) : name === 'day' ? makeDay(G, opts) : name === 'evening' ? makeEvening(G, opts)
+      : name === 'flerspelare' ? makeFlerspelare(G, opts) : makeDesigner(G, opts);
+    prev?.leave?.();
+    if ((prev?.name === 'day') !== (G.scene?.name === 'day')) G.V?.nu();   // dagen öppnar/stänger: vännerna ser det genast
     window.__pp.scene = G.scene;
   },
   // namnfältet: ett dolt <input> tar emot tangentbordet (även telefonens), texten ritas i canvas
@@ -89,8 +97,11 @@ G.shop = makeButik(G);
 G.openShop = (src) => G.shop.show(src);
 G.onPurchase = (k) => { G.scene?.onPurchase?.(k); };
 startShop((k) => G.onPurchase(k));
+// vänner och besök (js/vanner.js, server/src/vanner.js + rum.js): stället räknas som öppet medan den egna dagen pågår
+G.V = makeVanner({ server: SERVER, key: 'burgertycoon.van', lang: () => LANG });
+G.V.narvaro(() => (G.scene?.name === 'day' && !G.scene.besok && G.save ? { stalle: stageOf(G.save).name, steg: G.save.stage || 1, dag: G.save.day || 1 } : null));
 startNotify(G);
-window.__pp = { G, get speed() { return G.speed; }, set speed(v) { G.speed = v; }, toClient, scene: null };
+window.__pp = { G, ui, get speed() { return G.speed; }, set speed(v) { G.speed = v; }, toClient, scene: null };
 
 // spelpixel → CSS-pixel i fönstret (testerna klickar med den)
 function toClient(x, y) { return [(offX + (x + 0.5) * scale) / dpr, (offY + (y + 0.5) * scale) / dpr]; }
