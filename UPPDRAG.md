@@ -1,0 +1,5 @@
+# Burger Tycoon
+
+Carl, från Kontrolltornet 2026-12-13 20:49:
+
+Bygg Burger Tycoon: Fast Food som ett eget spel enligt våra iOS-regler, hela vägen till TestFlight och inskick. Namnet är redan reserverat i App Store Connect (appen «Burger Tycoon: Fast Food», version 1.0 tom) – använd den appen, skapa ingen ny. Det står i tornet: «Hamburgerspelet görs efter Pixel Pizza, på samma tycoonmotor.» Pixel Pizza ligger i D:\GamesProjects\pizzeria (inskickat 13 dec, bygge 3) – läs dess BESLUT.md, docs\SPELIDE.md och koden, och bygg på samma motor, men med ett eget hamburgerkoncept, egna figurer och egen grafik. Det finns redan en session som heter «Burger tycoon och pizzeria tycoon»; läs vad den har skrivit innan du börjar. Börja med att skriva KONCEPT.md (pitch, kärnloop, vad som skiljer det från Pixel Pizza, betalplan med samma prisnivåer som tycoon-spelen), och skriv fas/fasText så att tornet visar var spelet är. Läs D:\GamesProjects\APPSTORE-AUTOMATION.md och D:\GamesProjects\studio\STUDIO.md först.
