@@ -1,1 +1,6 @@
-{"version":"0.1.0","title":"första bygget","zip":"app-paket/burgertycoon-0.1.0.zip","sha256":""}
+{
+  "version": "1.0.0",
+  "title": "Första versionen: Plåtvagnen, Hörndinern, kock och servitör, dagens gåva",
+  "zip": "app-paket/burgertycoon-1.0.0.zip",
+  "sha256": "2865f7bded87e595ec34f99f3269399bf00fd9dfdec6963c85f78472c5a5fa39"
+}
