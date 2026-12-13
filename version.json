@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "title": "Första versionen: Plåtvagnen, Hörndinern, kock och servitör, dagens gåva",
-  "zip": "app-paket/burgertycoon-1.0.0.zip",
-  "sha256": "2865f7bded87e595ec34f99f3269399bf00fd9dfdec6963c85f78472c5a5fa39"
+  "version": "1.0.1",
+  "title": "Guiden första dagen, receptkortet på menytavlan och kvällsgatan på startskärmen",
+  "zip": "app-paket/burgertycoon-1.0.1.zip",
+  "sha256": "2b6712cd8a4b904d247a9dec4d5aec5d1f63bc339a8ca1cc011c67f24611f406"
 }
