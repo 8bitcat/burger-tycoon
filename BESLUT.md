@@ -18,3 +18,8 @@
 - 2026-12-13 · Burger Tycoon: Gourmetlagrets korta text i App Store är «Wagyu, truffle mayo, onion jam, blue cheese» / «Wagyu, tryffelmajo, karamellök, blåmögelost» (Apples gräns på 45 tecken).
 - 2026-12-13 · Burger Tycoon: Games → Simulation/Casual, 4+, gratis, 174 länder utan Kina, AFTER_APPROVAL; App Privacy som Pixel Pizza (DEVICE_ID analys + appfunktion, PRODUCT_INTERACTION analys, inte kopplat, ingen spårning).
 - 2026-12-13 · Burger Tycoon: köpen ligger utan granskningsbild (MISSING_METADATA) tills spelet är ritat; bilden görs senare med tools/iap-bild.mjs.
+- 2026-12-13 · Bygge 1.0 (1) gjort hemma (xtool/WSL, byggkön job-000015), VALID; inskickskoll 0 fel, 1 varning (iPad i UIDeviceFamily – iPad 13"-bilder finns).
+- 2026-12-13 · Webbversion/OTA 1.0.0 släppt (tools/slapp.mjs) samtidigt med bygget, så att appen och Pages har samma kod.
+- 2026-12-13 · Inskickat 1.0 med bygge 1 och de sex köpen i samma reviewSubmission (16a3e01e-c196-4116-8d40-4a2162ae5a07), AFTER_APPROVAL, Kina avstängd. Granskningsfilm uppladdad (dag 1 + kvällen + designern + butiken).
+- 2026-12-13 · Ljudet i bygge 1 är syntljud ur koden (inget stock- eller molnljud); granskningsnot 7 säger det. AI-ljudet (GPU-kön job-000011) slås på med config.AUDIO_FILES = true och släpps med OTA.
+- 2026-12-13 · Ny startskärm som i Pixel Pizza 0.2.1 (kvällsgata snett uppifrån) görs av sessionen «Hamburgarspel likt Pizzeria Tycon» på Carls begäran; den kommer med OTA 1.0.1 och skickas inte in på nytt.
