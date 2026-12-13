@@ -1,11 +1,14 @@
-// Burger Tycoon – servern (Cloudflare Worker + en SQLite-Durable Object + en cron, gratisnivån).
+// Burger Tycoon – servern (Cloudflare Worker + en SQLite-Durable Object med ett larm varje timme, gratisnivån).
+// Inget cron: kontots gratisnivå har max 5 cron-utlösare och de var slut (2026-12-13), så Hubben väcker sig själv
+// med ett Durable Object-larm (storage.setAlarm) en gång i timmen, sju minuter över.
 // Den gör en sak: kommer-tillbaka-push. Spelet (js/notify.js) skickar telefonens pushkod hit vid start och varje
-// gång appen kommer fram. Har en telefon inte hörts av på 6 dagar skickas «Gästerna saknar dina pizzor» – högst
+// gång appen kommer fram. Har en telefon inte hörts av på 6 dagar skickas «Gästerna väntar på dina burgare» – högst
 // var 4:e dag, bara 17–19 i telefonens egen tid (aldrig 21–08), och inget alls efter 3 veckor. Inget konto, inget
 // namn: bara pushkoden, språket, tidszonen och när appen senast öppnades.
 //
 //   POST /token {token, lang, tz}          → sparar/uppdaterar koden (tz = getTimezoneOffset i minuter), sedd = nu
 //   POST /av {token}                       → tar bort koden (spelaren stängde av notiserna)
+//   POST /test/larm {nyckel}               → när Hubbens nästa timlarm går (ersätter cron)
 //   POST /test/plan {nyckel, nu?}          → vilka koder cronen skulle skicka till vid tiden `nu` (skickar inget)
 //   POST /test/skicka {nyckel, token}      → skickar en push till en kod och svarar med Apples svar
 //   POST /test/stada {nyckel, tokens:[]}   → tar bort testkoder
@@ -20,8 +23,8 @@ const H = 3600e3, DAG = 24 * H;
 const TYST = 6 * DAG, MELLAN = 4 * DAG, SLUTA = 21 * DAG;
 
 const TEXT = {
-  sv: 'Gästerna saknar dina pizzor. Kom och baka en dag till! 🍕',
-  en: 'The guests miss your pizzas. Come back and bake another day! 🍕',
+  sv: 'Gästerna väntar på dina burgare. Stekhällen är varm – kom och öppna en dag till! 🍔',
+  en: 'The guests are waiting for your burgers. The griddle is hot – come back and open another day! 🍔',
 };
 // telefonens lokala timme: tz = Date.getTimezoneOffset() (minuter, UTC − lokal)
 const lokalTimme = (nu, tz) => new Date(nu - (tz || 0) * 60000).getUTCHours();
@@ -58,8 +61,8 @@ async function skickaPush(env, token, body) {
 const borta = (r) => r.status === 410 || /BadDeviceToken|DeviceTokenNotForTopic|Unregistered/.test(r.reason || '');
 
 const hubOf = (env) => env.HUB.get(env.HUB.idFromName('hub'));
-async function tillbaka(env, nu = Date.now()) {
-  const hub = hubOf(env);
+// hub = Hubben själv (från larmet) eller en stub (samma metoder)
+async function tillbaka(env, hub, nu = Date.now()) {
   const lista = await hub.plan(nu);
   const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, TEXT[p.lang] || TEXT.en).catch((e) => ({ status: 0, reason: String(e) }))));
   await hub.skickat(lista.filter((p, i) => res[i].status === 200).map((p) => p.token), nu);
@@ -80,6 +83,7 @@ export default {
     const hub = hubOf(env);
     if (url.pathname.startsWith('/test/')) {
       if (!env.TEST_NYCKEL || String(d.nyckel || '') !== env.TEST_NYCKEL) return svar({ ok: false, fel: 'fel nyckel' }, 403);
+      if (url.pathname === '/test/larm') return svar({ ok: true, larm: await hub.larmTid() });
       if (url.pathname === '/test/plan') return svar({ ok: true, plan: (await hub.plan(+d.nu || Date.now())).map((p) => p.token) });
       if (url.pathname === '/test/skicka') {
         const tok = String(d.token || '');
@@ -100,8 +104,9 @@ export default {
     if (url.pathname === '/av') { await hub.glom([token]); return svar({ ok: true }); }
     return svar({ ok: false, fel: 'okänd adress' }, 404);
   },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(tillbaka(env, ev.scheduledTime || Date.now())); },
 };
+// nästa hela timme + 7 minuter
+const nastaLarm = (nu = Date.now()) => Math.floor(nu / H) * H + H + 7 * 60e3;
 
 // ---------- Hubben: pushkoderna i SQLite ----------
 // koder  token, lang, tz (minuter), sedd (ms, senast appen öppnades), skickat (ms, senaste kom-tillbaka-push)
@@ -109,9 +114,15 @@ export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    ctx.blockConcurrencyWhile(async () => { if ((await ctx.storage.getAlarm()) == null) await ctx.storage.setAlarm(nastaLarm()); });
     this.sql.exec(`CREATE TABLE IF NOT EXISTS koder (token TEXT PRIMARY KEY, lang TEXT NOT NULL, tz INTEGER NOT NULL, sedd INTEGER NOT NULL, skickat INTEGER);
       CREATE INDEX IF NOT EXISTS koder_sedd ON koder (sedd);`);
   }
+  // larmet ersätter cronen: kom-tillbaka-push en gång i timmen, sedan nästa larm
+  async alarm() {
+    try { await tillbaka(this.env, this); } finally { await this.ctx.storage.setAlarm(nastaLarm()); }
+  }
+  async larmTid() { const t = await this.ctx.storage.getAlarm(); return t ? new Date(t).toISOString() : null; }
   antal() { return this.sql.exec('SELECT COUNT(*) AS n FROM koder').one().n; }
   spara(token, lang, tz, nu) {
     this.sql.exec(`INSERT INTO koder (token, lang, tz, sedd) VALUES (?, ?, ?, ?)

@@ -1,5 +1,6 @@
 # Burger Tycoon – servern: tar emot telefonernas pushkoder och skickar «gästerna saknar dig»-push till den som inte
-# öppnat spelet på länge (cron varje timme). Gratisnivån: Worker + en SQLite-Durable Object + en cron.
+# öppnat spelet på länge (Hubbens larm varje timme). Gratisnivån: Worker + en SQLite-Durable Object. Ingen cron:
+# kontot har gratisnivåns max 5 cron-utlösare och de är slut (2026-12-13), så Durable Object-larmet tar cronens plats.
 # Driftsätt: bash tools/server-deploy.sh  (första gången med --secrets). Kontraktet står överst i src/index.js.
 # Hemligheter: APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J), TEST_NYCKEL = nyckeln för /test/*.
 name = "burgertycoon"
@@ -14,7 +15,7 @@ TOPIC = "io.eightbitcat.burgertycoon"
 APNS_KEY_ID = "LSUKCX663J"
 
 [triggers]
-crons = ["7 * * * *"]
+crons = []
 
 # Hub: EN Durable Object för pushkoderna (SQLite).
 [[durable_objects.bindings]]

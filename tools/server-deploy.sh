@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Driftsätter Burger Tycoons server (server/) på Cloudflare: Worker + Durable Object (Hub = pushkoderna) + cron
+# Driftsätter Burger Tycoons server (server/) på Cloudflare: Worker + Durable Object (Hub = pushkoderna,
+# med ett timlarm i stället för cron: kontots 5 gratis cron-utlösare är slut)
 # + egen domän burgertycoon.8bitcat.io. Kör i Git Bash. (Samma upplägg som Santa Surfers skript.)
 #   bash tools/server-deploy.sh            # ny kod
 #   bash tools/server-deploy.sh --secrets  # första gången: APNS_KEY (Apples .p8) och TEST_NYCKEL (för server/test.mjs)

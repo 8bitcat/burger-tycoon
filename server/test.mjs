@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 
-const URL = process.env.PP_SERVER || 'https://burgertycoon.8bitcat.io';
+const URL = process.env.BT_SERVER || 'https://burgertycoon.8bitcat.io';
 const nyckel = fs.readFileSync('C:/Users/palss/.secrets/burgertycoon-test.txt', 'utf8').trim();
 const post = async (p, body) => { const r = await fetch(URL + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, ...(await r.json()) }; };
 let fel = 0;
@@ -22,6 +22,8 @@ check((await post('/test/plan', { nyckel, nu: Date.now() })).plan.includes(tok) 
 check((await post('/test/plan', { nyckel, nu: vid(17) })).plan.includes(tok), 'tyst i 7 dagar, 17:30 hos telefonen: push');
 check(!(await post('/test/plan', { nyckel, nu: vid(22) })).plan.includes(tok), 'tyst i 7 dagar, 22:30: ingen push (natt)');
 check(!(await post('/test/plan', { nyckel, nu: vid(17) + 20 * 864e5 })).plan.includes(tok), 'tyst i 27 dagar: ingen push');
+const larm = (await post('/test/larm', { nyckel })).larm;
+check(larm && Date.parse(larm) > Date.now() && Date.parse(larm) - Date.now() <= 3600e3 + 8 * 60e3, `timlarmet är satt (${larm})`);
 check((await post('/test/plan', { nyckel: 'fel', nu: vid(17) })).status === 403, 'fel testnyckel nekas');
 const a = (await post('/test/skicka', { nyckel, token: tok })).apple;
 check(a.status === 400 && a.reason === 'BadDeviceToken', `Apple godtar JWT:n (svar ${a.status} ${a.reason})`);
