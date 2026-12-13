@@ -220,6 +220,10 @@ export const EN = {
   'Lås upp i butiken': 'Unlock in the shop',
   'Menyn får ha högst {0} sorters pålägg': 'The menu can use at most {0} kinds of toppings',
   'Fler menyplatser i butiken': 'More menu slots in the shop',
+  '+ Menyplats': '+ Menu slot',
+  '{0} av {1}': '{0} of {1}',
+  'Ny menyplats! {0} av {1}': 'New menu slot! {0} of {1}',
+  'Menyn är full - köp en plats till eller tryck på en burgare för att byta ut den': 'The menu is full - buy another slot or tap a burger to replace it',
   'Sju platser på menyn.': 'Seven slots on the menu.',
   // notiserna (js/notify.js)
   'Pizzerian väntar – gästerna är hungriga!': 'Your pizzeria is waiting – the guests are hungry!',

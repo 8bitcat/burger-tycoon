@@ -11,7 +11,7 @@ import {
   sideState, pattyQuality,
 } from '../burger-art.js';
 import {
-  FW, FH, WALL_B, MENU, GRS, GR_TOP, GR_FRONT, FRS, FR_OIL, FR_RAIL, WARM, PASS, ISL, WS, STAND_Y, BINS, AISLE_Y, TABLES_ALL, TAKE, SIGN,
+  FW, FH, WALL_B, MENU, menuH, menuIndexAt, GRS, GR_TOP, GR_FRONT, FRS, FR_OIL, FR_RAIL, WARM, PASS, ISL, WS, STAND_Y, BINS, AISLE_Y, TABLES_ALL, TAKE, SIGN,
   paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, lampGlow, drawLights,
 } from '../room.js';
 import { ING, GROUPS, GROUP, DAY_SECONDS, OPEN_H, CLOSE_H, MAX_TOPS, FRY_BATCH, WARM_MAX, recipeKey, needsOf } from '../data.js';
@@ -21,7 +21,7 @@ import { owns } from '../kop.js';
 import { drawHud } from '../hud.js';
 import { play, loop, music } from '../sound.js';
 import { t, kr } from '../i18n.js';
-import { txt, btn, dim, chalkboard, wrap, GOLD, CHALK, CHALK_DIM } from '../ui.js';
+import { txt, btn, dim, chalkboard, wrap, fit, GOLD, CHALK, CHALK_DIM } from '../ui.js';
 
 const BUBBLE_W = 32, BUBBLE_H = 23, SIDE_BUBBLE_Y = 30;
 const LAST_ORDER = 20;   // sekunder före stängning då dörren slutar släppa in nya gäster
@@ -725,8 +725,8 @@ export function makeDay(G) {
   };
 
   // ---------- guiden och receptkortet ----------
-  const menuPitch = menu.length > 5 ? 6 : 8, menuHt = menu.length > 5 ? 57 : MENU.h;   // som paintMenu i room.js
-  const onMenu = (x, y) => x >= MENU.x && x < MENU.x + MENU.w && y >= MENU.y && y < MENU.y + menuHt;
+  const menuHt = menuH(menu);   // samma som paintMenu i room.js (två spalter när fler än 6 burgare)
+  const onMenu = (x, y) => menuIndexAt(menu, x, y) >= 0;
   function spawnTut(now) { const q = tutQ[tutServed]; if (!q) return; const k = spawn(now, q.wish, q.take, q.fries); if (k) k.tut = true; else tutNext = 1; }
   function endTut(skipped) {
     if (!tut) return;
@@ -877,7 +877,8 @@ export function makeDay(G) {
   // receptkortet: alla burgarna på menyn och vad som finns i dem
   function drawCard(ctx) {
     dim(ctx, 0.6);
-    const rowH = menu.length > 5 ? 17 : 22, w = 300, h = 44 + menu.length * rowH + 18, x = (FW - w) >> 1, y = Math.max(20, (FH - h) >> 1);
+    // fler än 8 burgare (köpta menyplatser, upp till 12): en rad per burgare, pålägget på samma rad
+    const tight = menu.length > 8, rowH = tight ? 12 : menu.length > 5 ? 17 : 22, w = 300, h = 44 + menu.length * rowH + 18, x = (FW - w) >> 1, y = Math.max(tight ? 4 : 20, (FH - h) >> 1);
     ctx.drawImage(chalkboard(w, h), x, y);
     txt(ctx, card.intro ? t('Välkommen! Så här gör du menyns burgare') : t('Menyn: vad som finns i burgarna'), x + 10, y + 9, GOLD, { font: BIG });
     txt(ctx, t('Bröd, biff (vänd när den är gyllene), ost, sås och pålägg. Pommes ur frityren.'), x + 10, y + 21, CHALK_DIM);
@@ -886,9 +887,10 @@ export function makeDay(G) {
       if (i === card.sel) { ctx.fillStyle = 'rgba(255,210,63,.12)'; ctx.fillRect(x + 6, ry - 2, w - 12, rowH - 1); }
       const sp = burgerSprite(perfect(m), rowH > 17 ? 'B' : 'T');
       ctx.drawImage(sp, x + 26 - (sp.width >> 1), ry + ((rowH - 4 - sp.height) >> 1));
-      txt(ctx, `${i + 1}  ${t(m.name).toUpperCase()}`, x + 40, ry + 1, GOLD);
+      txt(ctx, tight ? fit(`${i + 1}  ${t(m.name).toUpperCase()}`, 84) : `${i + 1}  ${t(m.name).toUpperCase()}`, x + 40, ry + 1, GOLD);
       txt(ctx, kr(m.price), x + w - 12 - textW(SMALL, kr(m.price)), ry + 1, GOLD);
       const parts = needsOf(m).map((id) => binName(id));
+      if (tight) { txt(ctx, fit(parts.join(' + '), w - 172), x + 128, ry + 1, CHALK); return; }
       wrap(parts.join(' + '), w - 56).slice(0, rowH > 17 ? 2 : 1).forEach((l, j) => txt(ctx, l, x + 40, ry + 9 + j * 7, CHALK));
     });
     txt(ctx, card.intro ? t('Äter här = bricka · Ta med = påse · Tryck för att börja') : t('Äter här = bricka · Ta med = påse · Tryck för att stänga'), x + (w >> 1), y + h - 14, CHALK_DIM, { align: 'center' });
@@ -980,7 +982,7 @@ export function makeDay(G) {
     down(x, y) {
       if (card) { card = null; play('click'); return; }
       if (closing) return;
-      if (onMenu(x, y)) { card = { sel: Math.max(0, Math.min(menu.length - 1, Math.floor((y - MENU.y - 12) / menuPitch))) }; hover = null; play('click'); return; }
+      if (onMenu(x, y)) { card = { sel: menuIndexAt(menu, x, y) }; hover = null; play('click'); return; }
       const k = customerAt(x, y);
       if (k) { serveWalk(k); return; }
       const sn = stationAt(x, y);

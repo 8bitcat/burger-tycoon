@@ -57,9 +57,24 @@ export const SIGN = { x: 244, y: 208 };
 export const MENU = { x: 279, y: 24, w: 102, h: 52 };
 export const grill = (stage) => GRS[stage >= 2 ? 1 : 0];
 export const fryer = (stage) => FRS[stage >= 2 ? 1 : 0];
-// fler än fem rätter: tätare rader och en lite längre tavla
-const menuPitch = (menu) => (menu.length > 5 ? 6 : 8);
-const menuH = (menu) => (menu.length > 5 ? 57 : MENU.h);
+// fler än fem rätter: tätare rader och en lite längre tavla; fler än sex (köpta menyplatser, upp till 12): två
+// spalter med bild och pris, utan namn (namnen står på receptkortet)
+export const menuCols = (menu) => (menu.length > 6 ? 2 : 1);
+export const menuPitch = (menu) => (menu.length > 6 ? 7 : menu.length > 5 ? 6 : 8);
+export const menuH = (menu) => (menu.length > 5 ? 57 : MENU.h);
+export function menuCell(menu, i) {
+  const cols = menuCols(menu), rows = Math.ceil(menu.length / cols), col = (i / rows) | 0, row = i % rows;
+  const cw = cols === 2 ? (MENU.w - 6) >> 1 : MENU.w;
+  return { x: MENU.x + (cols === 2 ? 3 + col * cw : 0), y: MENU.y + 12 + row * menuPitch(menu), w: cw };
+}
+// vilken rätt på tavlan som är tryckt (-1 = ingen), för receptkortet i day.js
+export function menuIndexAt(menu, x, y) {
+  if (x < MENU.x || x >= MENU.x + MENU.w || y < MENU.y || y >= MENU.y + menuH(menu)) return -1;
+  const cols = menuCols(menu), rows = Math.ceil(menu.length / cols);
+  const row = Math.max(0, Math.min(rows - 1, Math.floor((y - MENU.y - 12) / menuPitch(menu))));
+  const col = cols === 2 ? (x - MENU.x < MENU.w >> 1 ? 0 : 1) : 0;
+  return Math.min(menu.length - 1, col * rows + row);
+}
 
 // Backarna i bänken. setBench(left, right): left = bröd och biffar (från x 120 åt vänster, steg 12),
 // right = ost, såser och grönsaker (från x 160 åt höger, steg 11). Tar också en enda lista (delas då
@@ -293,9 +308,9 @@ export function paintRoom(stage, menu = []) {
     let sp = null;
     try { sp = BA.burgerSprite && BA.perfect ? BA.burgerSprite(BA.perfect(r), 'M') : null; } catch { sp = null; }
     if (!sp) return;
-    const ry = MENU.y + 12 + i * pitch;
-    c2.save(); c2.beginPath(); c2.rect(MENU.x + 3, ry - 3, 12, pitch + 1); c2.clip();
-    c2.drawImage(sp, MENU.x + 9 - (sp.width >> 1), ry + 2 - (sp.height >> 1));
+    const { x: cx0, y: ry } = menuCell(menu, i), ix = menuCols(menu) === 2 ? cx0 + 1 : MENU.x + 3;
+    c2.save(); c2.beginPath(); c2.rect(ix, ry - 3, 12, pitch + 1); c2.clip();
+    c2.drawImage(sp, ix + 6 - (sp.width >> 1), ry + 2 - (sp.height >> 1));
     c2.restore();
   });
   return cv;
@@ -833,11 +848,18 @@ function paintMenu(P, s2, menu) {
   const ttl = t('Meny'), mw = textW(SMALL, ttl);
   text(P, SMALL, ttl, x + (w >> 1) - (mw >> 1), y + 4, title);
   if (!s2) for (let xx = x + (w >> 1) - (mw >> 1) - 2; xx < x + (w >> 1) + (mw >> 1) + 3; xx++) P.px(xx, y + 10, 0xc8302a);
+  const two = menuCols(menu) === 2;
+  if (two) for (let yy = y + 13; yy < y + h - 4; yy++) P.px(x + (w >> 1), yy, s2 ? 0x3a3944 : 0xc8b490);   // mittlinjen
   menu.forEach((r, i) => {
+    const pr = kr(r.price), pw = textW(SMALL, pr);
+    if (two) {   // bild, nummer och pris i en halv rad
+      const c = menuCell(menu, i);
+      text(P, SMALL, String(i + 1), c.x + 14, c.y, num);
+      text(P, SMALL, pr, c.x + c.w - 2 - pw, c.y, price);
+      return;
+    }
     const ry = y + 12 + i * pitch;
     text(P, SMALL, String(i + 1), x + 16, ry, num);
-    const pr = kr(r.price);
-    const pw = textW(SMALL, pr);
     let nm = t(String(r.name || '')).toUpperCase();
     while (textW(SMALL, nm) > w - 30 - pw && nm.length > 2) nm = nm.slice(0, -1);
     text(P, SMALL, nm, x + 22, ry, ink);

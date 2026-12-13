@@ -73,6 +73,10 @@ export const STAGES = [
   { n: 2, id: 'dinern', name: 'Hörndinern', tables: 4, grill: 4, fry: 2, rent: 300, menuSlots: 5, patience: 6,
     ok: [4, 4], burn: 6, cost: 2500, needHappy: 60 },
 ];
+// Menyplatserna (Carl 2026-12-13): lokalen ger 3 eller 5, köpet «Fler menyplatser» +2, och resten köps för kassan i
+// kvällsmenyn – de två första för 2 500 kr styck, sedan dyrare. Köpta platser följer med till nästa lokal. Högst 12.
+export const MENU_MAX = 12;
+export const SLOT_PRICES = [2500, 2500, 4000, 6000, 8000, 10000, 12500, 15000, 20000];
 // Det som kommer i uppdateringar (visas med lås i progressionen)
 export const FUTURE_STAGES = [
   { id: 'drivein', name: 'Drive-in', need: 'Hörndinern + 2 anställda' },

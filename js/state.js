@@ -3,7 +3,6 @@
 // sparfiler kan uppgraderas i migrate().
 import { FIRST_NAMES } from './core/people.js';
 import { START, STAGES, HIRE_RULE, ING, INGREDIENTS, PACK, BENCH_LEFT, BENCH_RIGHT, costOf, recipeKey, needsOf } from './data.js';
-import { owns } from './kop.js';
 
 export const SAVE_KEY = 'burgertycoon.save';
 export const SAVE_V = 1;
@@ -65,9 +64,7 @@ export function wipe() { try { localStorage.removeItem(SAVE_KEY); } catch { /* i
 
 export const stageOf = (s) => STAGES[Math.min(STAGES.length, s.stage) - 1];
 export const nextStage = (s) => STAGES[s.stage] || null;
-// köpet «Fler menyplatser»: +2 i varje lokal
-export const menuSlots = (s) => stageOf(s).menuSlots + (owns('menu') ? 2 : 0);
-export const MENU_BONUS = 2;
+// menyplatserna (lokalen + köpet «Fler menyplatser» + köpta för kassan, högst 12) räknas i menyplats.js
 
 // ---------- grossisten ----------
 export const packPrice = (id) => ING[id].cost * PACK;
