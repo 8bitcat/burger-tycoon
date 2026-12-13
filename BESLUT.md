@@ -13,3 +13,10 @@
 - 2026-12-13 · Push gjorde den gamla App Store-profilen ogiltig; nya profiler får datum och klockslag i namnet, så att namnet inte krockar.
 - 2026-12-13 · Bygge 3 (VALID) kopplat till 1.0 och finns i TestFlight-gruppen Intern (alla byggen). iPad är kvar (UIDeviceFamily [1, 2]); iPad 13"-bilderna finns.
 - 2026-12-13 · Inskickat 1.0 med bygge 3 och de sex köpen i samma reviewSubmission (3b7dbeb0-2d07-4073-91fb-9f4f4297f313), AFTER_APPROVAL, Kina avstängd.
+- 2026-12-13 · Burger Tycoon: ikonen är en egen pixelburgare (sesambröd, dubbel biff, cheddar) framför en röd neonring på turkos dinervägg, utan text; den ritas i Node utan spelets js/.
+- 2026-12-13 · Burger Tycoon: servern burgertycoon.8bitcat.io väcks av ett Durable Object-larm varje timme i stället för cron, eftersom kontots fem gratis cron-utlösare var slut (betald plan vore en ny kostnad).
+- 2026-12-13 · Burger Tycoon: lokala grenen döptes om från master till main (som Pixel Pizza); GitHub Pages från main, roten.
+- 2026-12-13 · Burger Tycoon: undertitel «Diner cooking & restaurant sim» (en) och «Stek burgare, driv ditt diner» (sv); nyckelorden siktar på idle, grill, food truck, fries, hamburger.
+- 2026-12-13 · Burger Tycoon: Gourmetlagrets korta text i App Store är «Wagyu, truffle mayo, onion jam, blue cheese» / «Wagyu, tryffelmajo, karamellök, blåmögelost» (Apples gräns på 45 tecken).
+- 2026-12-13 · Burger Tycoon: Games → Simulation/Casual, 4+, gratis, 174 länder utan Kina, AFTER_APPROVAL; App Privacy som Pixel Pizza (DEVICE_ID analys + appfunktion, PRODUCT_INTERACTION analys, inte kopplat, ingen spårning).
+- 2026-12-13 · Burger Tycoon: köpen ligger utan granskningsbild (MISSING_METADATA) tills spelet är ritat; bilden görs senare med tools/iap-bild.mjs.
