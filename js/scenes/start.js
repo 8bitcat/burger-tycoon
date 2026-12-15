@@ -2,9 +2,10 @@
 // kö och en pyttliten uteservering, folk på stan och bilar. Neonskylten med Benny Bun står på taket.
 // Spela / Fortsätt, dagens gåva med sviten, butiken, Fler spel och språkval (15 språk, tavlan langs).
 import { BIG, SMALL, ctxText } from '../core/floor-pix.js';
-import { ui, btn, txt, tw, wrap, dim, chalkboard, card, ICONS, GOLD, INK, CHALK, CHALK_DIM, bennySprite, grid, gset, outlined, gCanvas } from '../ui.js';
+import { ui, btn, txt, tw, wrap, fit, dim, chalkboard, card, ICONS, GOLD, INK, CHALK, CHALK_DIM, bennySprite, grid, gset, outlined, gCanvas } from '../ui.js';
 import { burgerSprite, cached } from '../burger-art.js';
 import { makeStreet } from './gata.js';
+import { aktiv as vinterAktiv, dagarKvar, mal as vinterMal, gavaTagen, utmaningTagen, taGava, ht, GAVA_KR, PRIS_KR } from '../handelse.js';
 import { gift, claim, CARDS, bonusPct } from '../gava.js';
 import { COOK_LOOK } from './day.js';
 import { play, isMuted, setMuted, music } from '../sound.js';
@@ -73,6 +74,12 @@ function ikonFor(a) {
   return ic || null;
 }
 
+// snöflingan till Vinterrushens knapp och tavla (7×7)
+const flake = () => cached('snoflinga', () => {
+  const rows = ['...a...', '.a.a.a.', '..aba..', 'aabbbaa', '..aba..', '.a.a.a.', '...a...'], pal = { a: 0xeef4ff, b: 0x8ad8ff };
+  const G = grid(7, 7); rows.forEach((r, y) => { for (let x = 0; x < 7; x++) if (r[x] !== '.') gset(G, x, y, pal[r[x]]); });
+  return gCanvas(outlined(G));
+});
 // sviten: en liten låga i spelets pixelstil
 const flame = () => cached('flamma', () => {
   const rows = ['..a...', '.ab.a.', '.abba.', 'abbcba', 'abccba', '.bccb.'], pal = { a: 0xd8392c, b: 0xf08a2a, c: 0xffd23f };
@@ -96,9 +103,10 @@ const mysteryBox = () => cached('lada', () => {
 
 export function makeStart(G) {
   music('kvall');
-  let tm = 0, confirmNew = 0, more = false, morePage = 0, moreMsg = '', moreMsgT = 0, langs = false;
+  let tm = 0, confirmNew = 0, more = false, morePage = 0, moreMsg = '', moreMsgT = 0, langs = false, vopen = false, vMsgT = 0;
+  const vinter = vinterAktiv();   // Vinterrushen pågår (js/handelse.js): snö, julbelysning och knappen
   const openMore = () => { more = true; morePage = 0; moreMsgT = 0; hamtaFlerSpel(); };
-  const street = makeStreet(COOK_LOOK);
+  const street = makeStreet(COOK_LOOK, { vinter });
   function drawMore(ctx) {
     dim(ctx, 0.6);
     ui.add('moreblock', 0, 0, 384, 216);   // inget under rutan går att trycka på
@@ -133,6 +141,39 @@ export function makeStart(G) {
   }
 
   // språktavlan: alla 15 språk på egna namn, tre spalter. Ett tryck byter och laddar om.
+  // Vinterrushens tavla: dagar kvar, dagens vintergåva och dagens utmaning
+  function drawVinter(ctx) {
+    dim(ctx, 0.6);
+    ui.add('vinterblock', 0, 0, 384, 216);
+    const x = 62, y = 22, w = 260, h = 172, s = G.hasSave() ? G.save : null;
+    ctx.drawImage(chalkboard(w, h), x, y);
+    for (let i = 0; i < 16; i++) {   // snö som faller över tavlan
+      const fx = x + 6 + ((i * 47) % (w - 12)), fy = y + 4 + ((i * 31 + tm * 12) % (h - 8));
+      ctx.fillStyle = 'rgba(244,246,251,.55)'; ctx.fillRect(Math.round(fx + Math.sin(tm + i) * 2), Math.round(fy), 1, 1);
+    }
+    ctx.drawImage(flake(), x + 10, y + 9);
+    txt(ctx, ht('namn'), x + 22, y + 9, GOLD, { font: BIG });
+    btn(ctx, 'closevinter', x + w - 22, y + 7, 14, 13, '', { style: 'paper', icon: ICONS.cross });
+    const kvar = dagarKvar();
+    txt(ctx, kvar <= 1 ? ht('sista') : ht('kvar', kvar), x + 10, y + 22, '#8ad8ff');
+    // dagens vintergåva
+    const gy = y + 36;
+    card(ctx, x + 10, gy, w - 20, 50, { tape: false, line: false, tint: 0xfbf6ea });
+    ctx.drawImage(mysteryBox(), x + 18, gy + 10);
+    txt(ctx, ht('gava'), x + 40, gy + 6, '#9e1b22', { font: BIG });
+    if (!s) txt(ctx, ht('spela'), x + 40, gy + 20, '#6a6050');
+    else if (gavaTagen(s)) { ctx.drawImage(ICONS.check, x + 40, gy + 21); txt(ctx, ht('tagen'), x + 50, gy + 20, '#1d5a2c'); }
+    else btn(ctx, 'vgava', x + 40, gy + 19, 120, 18, ht('ta', kr(GAVA_KR)), { style: 'tomato', font: SMALL, icon: ICONS.coin });
+    if (vMsgT > 0) txt(ctx, '+' + kr(GAVA_KR), x + w - 18, gy + 24, '#2f8f46', { font: BIG, align: 'right' });
+    // dagens utmaning
+    const uy = gy + 58;
+    card(ctx, x + 10, uy, w - 20, 62, { tape: false, line: false, tint: 0xfbf6ea });
+    ctx.drawImage(ICONS.smile, x + 20, uy + 8);
+    txt(ctx, ht('utm'), x + 40, uy + 6, '#9e1b22', { font: BIG });
+    wrap(ht('utmText', vinterMal(s)), w - 60).slice(0, 2).forEach((l, i) => txt(ctx, l, x + 40, uy + 20 + i * 8, INK));
+    txt(ctx, ht('pris', kr(PRIS_KR)), x + 40, uy + 38, '#6a6050');
+    if (s && utmaningTagen(s)) { ctx.drawImage(ICONS.check, x + 40, uy + 49); txt(ctx, ht('klar'), x + 50, uy + 48, '#1d5a2c'); }
+  }
   function drawLangs(ctx) {
     dim(ctx, 0.6);
     ui.add('langblock', 0, 0, 384, 216);
@@ -193,7 +234,7 @@ export function makeStart(G) {
   let gopen = false, got = null, gotT = 0;
   return {
     name: 'start',
-    update(dt) { tm += dt; gotT += dt; if (moreMsgT > 0) moreMsgT -= dt; street.update(Math.min(dt, 0.1)); if (confirmNew > 0) confirmNew -= dt; },
+    update(dt) { tm += dt; if (vMsgT > 0) vMsgT -= dt; gotT += dt; if (moreMsgT > 0) moreMsgT -= dt; street.update(Math.min(dt, 0.1)); if (confirmNew > 0) confirmNew -= dt; },
     draw(ctx) {
       street.draw(ctx);
       // neonskylten på taket: BURGER (BIG i 3×, heltalsskala) – flimrar lite. Skyltburgaren till vänster och
@@ -220,6 +261,11 @@ export function makeStart(G) {
       btn(ctx, 'flerspelare', 204, 187, 84, 12, t('Spela ihop'), { style: 'basil', font: SMALL, icon: ICONS.person });
       if (has) btn(ctx, 'new', 204, 201, 84, 12, confirmNew > 0 ? t('Säker? Tryck igen') : t('Börja om'), { style: 'paper', font: SMALL });
       btn(ctx, 'langs', 300, 200, 78, 13, langName().toUpperCase(), { style: 'paper', font: SMALL, icon: ICONS.globe });
+      if (vinter) {
+        // Vinterrushen: knappen ovanför språkknappen, pricken när dagens vintergåva väntar
+        btn(ctx, 'vinter', 300, 185, 78, 13, fit(ht('namn'), 64), { style: 'basil', font: SMALL, icon: flake() });
+        if (has && !gavaTagen(G.save) && (tm * 2 | 0) % 2 === 0) { ctx.fillStyle = INK; ctx.fillRect(374, 183, 6, 6); ctx.fillStyle = '#ffd23f'; ctx.fillRect(375, 184, 4, 4); }
+      }
       txt(ctx, VERSION, 6, 206, '#8a8690');
       btn(ctx, 'more', 6, 6, 58, 14, t('Fler spel'), { style: 'paper', font: SMALL });
       btn(ctx, 'ljud', 68, 6, 18, 14, '', { style: 'paper', icon: isMuted() ? ICONS.soundOff : ICONS.sound });
@@ -234,8 +280,18 @@ export function makeStart(G) {
       if (more) drawMore(ctx);
       if (gopen) drawGift(ctx);
       if (langs) drawLangs(ctx);
+      if (vopen) drawVinter(ctx);
     },
     click(r) {
+      if (vopen) {
+        if (r.id === 'closevinter') { vopen = false; play('click'); }
+        else if (r.id === 'vgava') {
+          const n = taGava(G.save);
+          if (n) { G.persist?.(); play('cash'); play('fanfare', { delay: 0.15 }); vMsgT = 2.5; G.st8?.('handelse_gava'); }
+        }
+        return;
+      }
+      if (r.id === 'vinter') { vopen = true; play('click'); G.st8?.('handelse_oppnad'); return; }
       if (langs) {
         if (r.id === 'closelangs') { langs = false; play('click'); }
         else if (r.id.startsWith('lang:')) { const l = r.id.slice(5); play('click'); if (l !== LANG) { G.st8?.('sprak_' + l); setLang(l); } else langs = false; }
@@ -271,7 +327,7 @@ export function makeStart(G) {
         else { confirmNew = 2.5; play('tap'); }
       }
     },
-    key(code) { if (langs) { if (code === 'Escape') langs = false; return; } if (gopen) { if (code === 'Escape') gopen = false; return; } if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
-    _debug: { openMore, moreList: () => moreList, dela: () => delaSpelet(t('Stek burgare och driv ditt eget diner i Burger Tycoon!')), closeMore() { more = false; }, openLangs() { langs = true; }, closeLangs() { langs = false; }, openGift() { gopen = true; got = null; }, closeGift() { gopen = false; }, muted: () => isMuted() },
+    key(code) { if (vopen) { if (code === 'Escape') vopen = false; return; } if (langs) { if (code === 'Escape') langs = false; return; } if (gopen) { if (code === 'Escape') gopen = false; return; } if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
+    _debug: { openMore, moreList: () => moreList, dela: () => delaSpelet(t('Stek burgare och driv ditt eget diner i Burger Tycoon!')), closeMore() { more = false; }, openLangs() { langs = true; }, closeLangs() { langs = false; }, openVinter() { vopen = true; }, closeVinter() { vopen = false; }, vinter: () => ({ aktiv: vinter, open: vopen, snow: street._debug.flakes.length }), openGift() { gopen = true; got = null; }, closeGift() { gopen = false; }, muted: () => isMuted() },
   };
 }

@@ -220,6 +220,59 @@ const LIGHTS = (() => {
   return pts;
 })();
 
+// ---------- Vinterrushen (js/handelse.js): snö på tak, listor och fönsterbleck, istappar och julbelysning ----------
+// Ett genomskinligt lager ovanpå bakgrunden (cachas). Snöflingorna och lamporna ritas per bildruta i draw().
+const FACADES = [0, 96, 150, 236, 320, 384];
+const SNO = 0xf4f6fb, SNO2 = 0xd8e0ee, SNO3 = 0xb4c2d8;
+function paintVinter() {
+  return cached('gata-vinter', () => {
+    const P = new Pix(W, H);
+    // taken: mest snö, lite av taket syns igenom, mörkare längre bort
+    const ROOFS = [[0, 96, 12], [96, 150, 16], [150, 236, 14], [236, 320, 10], [320, 384, 14]];
+    for (const [x0, x1, top] of ROOFS) {
+      const y0 = ROOF0 + (top - 12);
+      // ett jämnt snötäcke med vågig nederkant (taket syns närmast taklisten); längre bort är snön mörkare
+      for (let x = x0; x < x1; x++) {
+        const kant = CORN - 4 - Math.round(hash(x >> 3, 9, 91) * 4 + Math.sin(x * 0.45) * 1.2);
+        for (let y = y0; y < kant; y++) { const k = (y - y0) / (CORN - y0); P.px(x, y, y === kant - 1 ? SNO2 : mul(SNO, 0.7 + k * 0.3)); }
+      }
+    }
+    for (const [cx, cy] of [[24, 20], [128, 22], [262, 18], [350, 22]]) { P.hl(cx - 1, cy - 3, 10, SNO); P.hl(cx, cy - 4, 8, SNO); P.hl(cx - 1, cy - 2, 10, SNO2); }
+    P.hl(VENT.x - 6, VENT.y - 1, 13, SNO); P.hl(VENT.x - 5, VENT.y - 2, 11, SNO);
+    // taklisten och gördelbandet: en snövall med blå skugga, istappar under taklisten
+    for (let x = 0; x < W; x++) {
+      P.px(x, CORN - 1, SNO); P.px(x, CORN, hash(x, 1, 92) < 0.5 ? SNO : SNO2);
+      P.px(x, BAND - 1, hash(x >> 1, 2, 93) < 0.7 ? SNO : SNO2); P.px(x, BAND, SNO2);
+      const h = hash(x, 3, 94);
+      if (h < 0.13) { const n = 1 + ((h * 30) | 0) % 3; for (let j = 0; j < n; j++) P.px(x, CORN + 4 + j, j === n - 1 ? SNO3 : 0xe4eef8); }
+    }
+    // fönsterblecken (samma fönster som paintStreet)
+    for (const [x0, x1] of [[0, 96], [96, 150], [150, 236], [236, 320], [320, 384]]) {
+      const n = Math.max(1, Math.round((x1 - x0) / 30)), step = (x1 - x0) / n;
+      for (let i = 0; i < n; i++) { const x = Math.round(x0 + step * i + step / 2 - 7); P.hl(x - 1, 50, 16, SNO); P.hl(x - 1, 72, 16, SNO); P.hl(x, 73, 14, SNO2); }
+    }
+    // markisen över luckan och snödrivor längs husväggen och trottoarkanten
+    for (let x = 154; x < 210; x++) { P.px(x, 85, SNO); if (hash(x, 4, 95) < 0.6) P.px(x, 86, SNO2); }
+    for (let x = 0; x < W; x++) {
+      if (x > 150 && x < 214) continue;                                 // köns plats framför luckan är skottad
+      const a = hash(x >> 2, 5, 96);
+      if (a < 0.7) { P.px(x, WALL + 1, SNO, 0.9); if (a < 0.45) P.px(x, WALL + 2, SNO2, 0.85); }
+    }
+    for (let x = 0; x < W; x++) { const a = hash(x >> 2, 6, 97); if (a < 0.6) { P.px(x, CURB - 1, SNO, 0.85); if (a < 0.3) P.px(x, CURB - 2, SNO2, 0.8); } }
+    return P.flush();
+  });
+}
+// julbelysningen under taklisten: en slinga per fasad som hänger i en båge
+const JUL = (() => {
+  const pts = [];
+  for (let f = 0; f < FACADES.length - 1; f++) {
+    const a = FACADES[f] + 3, b = FACADES[f + 1] - 3;
+    for (let x = a; x <= b; x += 6) { const t = (x - a) / Math.max(1, b - a); pts.push([x, Math.round(CORN + 6 + Math.sin(t * Math.PI) * 4)]); }
+  }
+  return pts;
+})();
+const JULFARG = [['#e83a3a', '#7a2020'], ['#4ac85a', '#22602c'], ['#ffd23f', '#806018'], ['#5aa8ff', '#24507a']];
+
 function paintTable() {
   return cached('gata-bord', () => {
     const P = new Pix(30, 18);
@@ -328,9 +381,12 @@ const BURGERS = [
 const rnd = (a, b) => a + Math.random() * (b - a);
 const dirOf = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
 
-export function makeStreet(cookLook) {
+export function makeStreet(cookLook, opts = {}) {
   let tm = 0, seq = 0, spawnT = 0.3, carT = rnd(2, 5), serveT = 0, serving = null, smokeT = 0;
   const peds = [], cars = [], queue = [], smoke = [];
+  // Vinterrushen: snöflingor, de närmaste lite större och snabbare
+  const vinter = !!opts.vinter;
+  const flakes = vinter ? Array.from({ length: 90 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, big: i % 6 === 0, ph: Math.random() * 6 })) : [];
   const seats = TABLES.flatMap((t) => [-1, 1].map((side) => ({ t, side, x: t.x + side * 7, y: t.y - 6, ax: t.x + side * 21, dir: 'down', who: null })));
 
   function add(p) { p.id = seq++; p.look = p.look || makeLook(); p.speed = p.speed || rnd(22, 30); peds.push(p); return p; }
@@ -364,6 +420,11 @@ export function makeStreet(cookLook) {
 
   function update(dt) {
     tm += dt;
+    for (const f of flakes) {
+      f.y += (f.big ? 16 : 9) * dt; f.x += Math.sin(tm * 0.9 + f.ph) * (f.big ? 6 : 4) * dt - 2 * dt;
+      if (f.y > H) { f.y = -2; f.x = Math.random() * W; }
+      if (f.x < -2) f.x += W + 4;
+    }
     spawnT -= dt;
     if (spawnT <= 0) { spawn(false); spawnT = rnd(1.4, 3.2); }
     carT -= dt;
@@ -425,6 +486,18 @@ export function makeStreet(cookLook) {
 
   function draw(ctx) {
     ctx.drawImage(paintStreet(), 0, 0);
+    if (vinter) {
+      ctx.drawImage(paintVinter(), 0, 0);
+      // julbelysningen: tråden och lamporna, som tänds en färg i taget i en vandring
+      ctx.fillStyle = '#1e1a22';
+      for (let i = 0; i < JUL.length - 1; i++) { const [ax, ay] = JUL[i], [bx2, by] = JUL[i + 1]; if (bx2 - ax > 8) continue; for (let k = 0; k < 6; k++) ctx.fillRect(Math.round(ax + (bx2 - ax) * k / 6), Math.round(ay + (by - ay) * k / 6), 1, 1); }
+      const steg = Math.floor(tm * 2.5) % 4;
+      JUL.forEach(([lx, ly], i) => {
+        const [on, off] = JULFARG[i % 4], lit = (i % 4) !== steg;
+        ctx.fillStyle = lit ? on : off; ctx.fillRect(lx, ly + 1, 1, 2);
+        if (lit) { ctx.fillStyle = 'rgba(255,240,200,.18)'; ctx.fillRect(lx - 1, ly, 3, 4); }
+      });
+    }
     // oset ur fläkten
     for (const s of smoke) {
       const a = 0.45 * (1 - s.age / s.life), r = Math.round(s.r + s.age * 1.2);
@@ -488,6 +561,11 @@ export function makeStreet(cookLook) {
       if (bag && p.dir !== 'up') bag();
     } });
     list.sort((a, b) => a.fy - b.fy).forEach((d) => d.draw());
+    // snön faller framför allt på gatan
+    for (const f of flakes) {
+      ctx.fillStyle = f.big ? 'rgba(244,246,251,.95)' : 'rgba(244,246,251,.8)';
+      ctx.fillRect(Math.round(f.x), Math.round(f.y), f.big ? 2 : 1, f.big ? 2 : 1);
+    }
   }
-  return { update, draw, _debug: { peds, queue, seats, cars, smoke } };
+  return { update, draw, _debug: { peds, queue, seats, cars, smoke, vinter, flakes } };
 }

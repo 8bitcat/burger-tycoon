@@ -23,6 +23,7 @@ import { play as playRaw, loop, music } from '../sound.js';
 import { t, kr } from '../i18n.js';
 import { ui, txt, btn, dim, chalkboard, wrap, fit, ICONS, GOLD, CHALK, CHALK_DIM } from '../ui.js';
 import { DEMO_KOD } from '../config.js';
+import { utmaningEfterDag } from '../handelse.js';
 
 const BUBBLE_W = 32, BUBBLE_H = 23, SIDE_BUBBLE_Y = 30;
 const LAST_ORDER = 20;   // sekunder före stängning då dörren slutar släppa in nya gäster
@@ -948,7 +949,10 @@ export function makeDay(G, opts = {}) {
     if (row.profit > 0 && !s.wonOnce) { if (s.history.filter((r) => r.profit > 0).length === 1) G.st8?.('forsta_vinst'); s.wonOnce = true; G.persist(); }
     if (row.stars === 5 && s.fiveStarDays === 1) { G.st8?.('fem_stjarnor'); G.happy?.('5stjarnor'); }
     G.dayDone?.(row);
-    G.goto('evening', { row });
+    // Vinterrushen (js/handelse.js): dagens utmaning klar → priset i kassan och en ruta i kvällen
+    const vinter = utmaningEfterDag(s, row);
+    if (vinter) { G.persist(); G.st8?.('handelse_utmaning'); }
+    G.goto('evening', { row, vinter });
   }
 
   const api = {
