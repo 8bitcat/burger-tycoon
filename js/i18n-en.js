@@ -4,6 +4,11 @@ export const EN = {
   'Fler spel': 'More games',
   'Fler spel från 8bitcat': 'More games from 8bitcat',
   'Tryck på ett spel för att öppna App Store': 'Tap a game to open the App Store',
+  'Hämtar listan …': 'Loading the list …', 'Tipsa en vän': 'Tell a friend', 'Bjud in': 'Invite',
+  'Skicka Burger Tycoon till en kompis': 'Send Burger Tycoon to a friend',
+  'Stek burgare och driv ditt eget diner i Burger Tycoon!': 'Flip burgers and run your own diner in Burger Tycoon!',
+  'Stek burgare med mig i Burger Tycoon! Min vänkod: {0}': 'Flip burgers with me in Burger Tycoon! My friend code: {0}',
+  'Länken till App Store är kopierad': 'The App Store link is copied',
   // anställning låst i solo-lokalen, sökandekorten (0.2)
   'Anställa?': 'Hire staff?',
   'Här gör du': 'Here you do',

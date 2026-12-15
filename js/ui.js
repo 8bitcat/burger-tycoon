@@ -106,6 +106,7 @@ export const ICONS = {
   get plus() { return mapIcon('plus', ['.a.', 'aaa', '.a.'], { a: 0xffffff }, false); },
   get minus() { return mapIcon('minus', ['aaa'], { a: 0xffffff }, false); },
   get arrow() { return mapIcon('arrow', ['a...', 'aa..', 'aaa.', 'aaaa', 'aaa.', 'aa..', 'a...'], { a: 0xffffff }, false); },
+  get arrowL() { return mapIcon('arrowL', ['...a', '..aa', '.aaa', 'aaaa', '.aaa', '..aa', '...a'], { a: 0xffffff }, false); },
   // ljudknappen: mörk högtalare med ljudvågor, eller med ett rött kryss när ljudet är av
   get sound() { return mapIcon('snd', ['...a.....', '..aa..b..', 'aaaa.b..b', 'aaaa.b..b', '..aa..b..', '...a.....'], { a: 0x3a2414, b: 0x3a7bd5 }, false); },
   get soundOff() { return mapIcon('sndoff', ['...a.....', '..aa.c.c.', 'aaaa..c..', 'aaaa..c..', '..aa.c.c.', '...a.....'], { a: 0x3a2414, c: 0xd9433b }, false); },

@@ -12,6 +12,7 @@ import { visaKod } from '../vanner.js';
 import { FIRST_NAMES } from '../core/people.js';
 import { DEMO_KOD } from '../config.js';
 import { newGame } from '../state.js';
+import { delaSpelet } from './start.js';
 
 // Namnet skrivs aldrig in (Apple 1.2: inget fritt innehåll som främlingar ser): förnamn + ett ord ur burgarköket + tal,
 // «Kim Pickles 42». Orden är desamma på alla språk.
@@ -128,6 +129,7 @@ export function makeFlerspelare(G, opts = {}) {
         txt(ctx, visaKod(me.kod), 96, 17, GOLD, { font: BIG });
         btn(ctx, 'angekod', 196, 9, 66, 14, kodEdit ? (kodIn + ((tm * 2 | 0) % 2 ? '_' : '')) || '________' : t('Ange kod'), { style: kodEdit ? 'paper' : 'basil', font: SMALL, sel: kodEdit });
         if (kodEdit) btn(ctx, 'kodok', 264, 9, 30, 14, 'OK', { style: 'tomato', font: SMALL, disabled: kodIn.length < 8 });
+        else btn(ctx, 'bjudin', 264, 9, 50, 14, t('Bjud in'), { style: 'paper', font: SMALL, icon: ICONS.person });
         // vänster: öppna ställen
         const L = { x: 12, y: 30, w: 230 };
         txt(ctx, t('Öppna ställen just nu'), L.x, L.y, GOLD);
@@ -214,6 +216,13 @@ export function makeFlerspelare(G, opts = {}) {
       if (id === 'kodok') {
         const k = kodIn; kodEdit = false; play('click');
         V.lagg(k).then((j) => { if (j.ok) { say(t('Ni är vänner nu: {0}', j.van?.namn || '')); G.st8?.('van_lagg'); play('happy'); G.pushTill?.(); } else say(felText(j.fel)); });
+        return;
+      }
+      if (id === 'bjudin') {
+        // vänkoden i texten och appens riktiga App Store-länk (flerspel8.dela), aldrig en webbsida
+        const me = V.me(); if (!me) return;
+        play('click'); G.st8?.('bjud_in');
+        delaSpelet(t('Stek burgare med mig i Burger Tycoon! Min vänkod: {0}', visaKod(me.kod))).then((res) => { if (res === 'kopierad') say(t('Länken till App Store är kopierad')); });
         return;
       }
       if (id.startsWith('besok:')) { play('click'); besok(r.data); return; }

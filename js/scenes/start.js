@@ -9,11 +9,13 @@ import { gift, claim, CARDS, bonusPct } from '../gava.js';
 import { COOK_LOOK } from './day.js';
 import { play, isMuted, setMuted, music } from '../sound.js';
 import { t, kr, LANG, setLang } from '../i18n.js';
-import { VERSION } from '../config.js';
+import { VERSION, APP_STORE_ID } from '../config.js';
 
-// «Fler spel från 8bitcat»: allt som är ute i App Store (samma lista som Santa Surfer, 2026-12-12), namnen i App
-// Store på svenska och engelska och ikonerna i img/more/<id>.jpg (ligger i appen, så rutan fungerar utan nät).
-// bara = visas bara på det språket.
+// «Fler spel från 8bitcat» (Carl 15 dec, Kontrolltornet «Dela + Fler spel»): listan kommer från
+// https://appar.8bitcat.io/flerspel via js/flerspel8.js (App Store direkt, bara våra spel som är ute, uppdateras av sig
+// själv, Apples ikoner, utan appen själv). MORE nedan är bara reserven utan nät: namnen på svenska och engelska och
+// ikonerna i img/more/<id>.jpg (ligger i appen). bara = visas bara på det språket.
+export const BUNDLE = 'io.eightbitcat.burgertycoon';
 const MORE = [
   { id: '6818844405', sv: 'Pixelcity: Familj & husdjur', en: 'Pixelcity: Life Sim' },
   { id: '6844266864', sv: 'Add & Conquer', en: 'Add & Conquer' },
@@ -24,28 +26,52 @@ const MORE = [
   { id: '6839119728', sv: 'Mobilfabriken: Tycoon', en: 'Smartphone Empire: Tycoon' },
   { id: '6840295031', sv: 'Imperium: Lagar & Nationer', en: 'Imperium: Laws & Nations' },
   { id: '6843678986', sv: '2011 Jupiter Incident Lite', en: '2011 Jupiter Incident Lite' },
-  { id: '6841989640', sv: 'Momiji: Lär dig japanska', en: 'Momiji: Learn Japanese' },
-  { id: '6840662887', sv: 'Strength Stretching', en: 'Strength Stretching' },
-  { id: '6821125548', sv: 'Pixelskolan: Matte & läxor', bara: 'sv' },
-  { id: '6842198520', sv: 'Elprisprognos: Elpris idag', bara: 'sv' },
-];
-// ikonerna förminskas en gång till 24×24 spelpixlar (mjukt), sedan förstoras de med heltal som allt annat
+].filter((g) => g.id !== APP_STORE_ID);
+const storeUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=burgertycoon-flerspel&mt=8`;
+// reservlistan i samma form som flerspel8 ger ({ id, namn, ikon, url }), med appens egna ikoner
+const reservLista = () => MORE.filter((g) => !g.bara || g.bara === LANG)
+  .map((g) => ({ id: g.id, bundle: '', namn: g[LANG] || g.en, ikon: `img/more/${g.id}.jpg`, url: storeUrl(g.id) }));
+let moreList = null, moreHamtar = null;
+export function hamtaFlerSpel() {
+  if (moreHamtar) return moreHamtar;
+  const f8 = typeof window !== 'undefined' ? window.flerspel8 : null;
+  if (!f8) { moreList = reservLista(); return Promise.resolve(moreList); }
+  moreHamtar = f8.hamta({ app: 'burgertycoon', bundle: BUNDLE, reserv: reservLista() })
+    .then((l) => { moreList = (l || []).filter((a) => a && a.id !== APP_STORE_ID && a.url); return moreList; })
+    .catch(() => { moreList = reservLista(); return moreList; })
+    .finally(() => { moreHamtar = null; });
+  return moreHamtar;
+}
+// Delar appens riktiga App Store-länk (https://apps.apple.com/app/id6846572060) med iOS delningsruta (SMS, Messenger …),
+// eller kopierar den. Aldrig en webbsida. Ger 'delad' | 'kopierad' | 'avbruten'.
+export function delaSpelet(text) {
+  const f8 = typeof window !== 'undefined' ? window.flerspel8 : null;
+  if (!f8) return Promise.resolve('avbruten');
+  return f8.dela({ id: APP_STORE_ID, text, titel: 'Burger Tycoon' });
+}
+// ikonerna förminskas en gång till 24×24 spelpixlar (mjukt), sedan förstoras de med heltal som allt annat.
+// moreIcon(src): canvas när bilden finns, null medan den laddas, false om den inte gick att hämta.
 const ICON_PX = 24, iconCache = {};
-function moreIcon(id) {
-  if (iconCache[id] !== undefined) return iconCache[id];
-  iconCache[id] = null;
+function moreIcon(src) {
+  if (iconCache[src] !== undefined) return iconCache[src];
+  iconCache[src] = null;
   const img = new Image();
   img.onload = () => {
     const c = document.createElement('canvas'); c.width = ICON_PX; c.height = ICON_PX;
     const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     x.drawImage(img, 0, 0, ICON_PX, ICON_PX);
-    iconCache[id] = c;
+    iconCache[src] = c;
   };
-  img.onerror = () => { iconCache[id] = false; };
-  img.src = `img/more/${id}.jpg`;
+  img.onerror = () => { iconCache[src] = false; };
+  img.src = src;
   return null;
 }
-const storeUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=burgertycoon-flerspel&mt=8`;
+// Apples ikon (mzstatic); utan nät appens egen ikon för spel i reservlistan, annars bara namnet
+function ikonFor(a) {
+  let ic = a.ikon ? moreIcon(a.ikon) : false;
+  if (ic === false && MORE.some((g) => g.id === a.id)) ic = moreIcon(`img/more/${a.id}.jpg`);
+  return ic || null;
+}
 
 // sviten: en liten låga i spelets pixelstil
 const flame = () => cached('flamma', () => {
@@ -70,7 +96,8 @@ const mysteryBox = () => cached('lada', () => {
 
 export function makeStart(G) {
   music('kvall');
-  let tm = 0, confirmNew = 0, more = false;
+  let tm = 0, confirmNew = 0, more = false, morePage = 0, moreMsg = '', moreMsgT = 0;
+  const openMore = () => { more = true; morePage = 0; moreMsgT = 0; hamtaFlerSpel(); };
   const street = makeStreet(COOK_LOOK);
   function drawMore(ctx) {
     dim(ctx, 0.6);
@@ -78,21 +105,31 @@ export function makeStart(G) {
     const x = 12, y = 10, w = 360, h = 198;
     ctx.drawImage(chalkboard(w, h), x, y);
     txt(ctx, t('Fler spel från 8bitcat'), x + 10, y + 9, GOLD, { font: BIG });
-    txt(ctx, t('Tryck på ett spel för att öppna App Store'), x + 10, y + 20, CHALK_DIM);
     btn(ctx, 'closemore', x + w - 22, y + 7, 14, 13, '', { style: 'paper', icon: ICONS.cross });
-    const list = MORE.filter((g) => !g.bara || g.bara === LANG);
-    list.forEach((g, i) => {
-      const col = i % 4, row = (i / 4) | 0, cx = x + 10 + col * 86, cy = y + 32 + row * 40;
-      const id = 'more:' + g.id;
-      ui.add(id, cx, cy, 82, 36, g.id);
+    const list = moreList || reservLista();
+    const PER = 12, sidor = Math.max(1, Math.ceil(list.length / PER));
+    morePage = Math.min(morePage, sidor - 1);
+    txt(ctx, moreList ? t('Tryck på ett spel för att öppna App Store') : t('Hämtar listan …'), x + 10, y + 20, CHALK_DIM);
+    if (sidor > 1) {
+      txt(ctx, `${morePage + 1}/${sidor}`, x + 296, y + 20, CHALK_DIM, { align: 'center' });
+      btn(ctx, 'moresida:-1', x + 266, y + 16, 18, 13, '', { style: 'paper', icon: ICONS.arrowL, disabled: morePage === 0 });
+      btn(ctx, 'moresida:1', x + 308, y + 16, 18, 13, '', { style: 'paper', icon: ICONS.arrow, disabled: morePage >= sidor - 1 });
+    }
+    list.slice(morePage * PER, morePage * PER + PER).forEach((a, i) => {
+      const col = i % 4, row = (i / 4) | 0, cx = x + 10 + col * 86, cy = y + 34 + row * 40;
+      const id = 'more:' + a.id;
+      ui.add(id, cx, cy, 82, 36, a.url);
       const d = ui.pressed === id ? 1 : 0;
       ctx.fillStyle = 'rgba(236,232,220,.07)'; ctx.fillRect(cx + d, cy + d, 82, 36);
-      const ic = moreIcon(g.id);
+      const ic = ikonFor(a);
       ctx.fillStyle = INK; ctx.fillRect(cx + 2 + d, cy + 5 + d, ICON_PX + 2, ICON_PX + 2);
       if (ic) ctx.drawImage(ic, cx + 3 + d, cy + 6 + d);
-      const name = g[LANG] || g.en;
-      wrap(name, 50).slice(0, 3).forEach((l, j) => txt(ctx, l, cx + 30 + d, cy + 6 + j * 8 + d, CHALK));
+      wrap(a.namn || '', 50).slice(0, 3).forEach((l, j) => txt(ctx, l, cx + 30 + d, cy + 6 + j * 8 + d, CHALK));
     });
+    // tipsa en vän: appens riktiga App Store-länk (flerspel8.dela), aldrig en webbsida
+    btn(ctx, 'tipsa', x + 10, y + h - 26, 110, 18, t('Tipsa en vän'), { style: 'basil', font: SMALL, icon: ICONS.person });
+    txt(ctx, t('Skicka Burger Tycoon till en kompis'), x + 126, y + h - 21, CHALK_DIM);
+    if (moreMsgT > 0) txt(ctx, moreMsg, x + w - 10, y + h - 21, '#fff4c0', { align: 'right' });
   }
 
   function drawGift(ctx) {
@@ -142,7 +179,7 @@ export function makeStart(G) {
   let gopen = false, got = null, gotT = 0;
   return {
     name: 'start',
-    update(dt) { tm += dt; gotT += dt; street.update(Math.min(dt, 0.1)); if (confirmNew > 0) confirmNew -= dt; },
+    update(dt) { tm += dt; gotT += dt; if (moreMsgT > 0) moreMsgT -= dt; street.update(Math.min(dt, 0.1)); if (confirmNew > 0) confirmNew -= dt; },
     draw(ctx) {
       street.draw(ctx);
       // neonskylten på taket: BURGER (BIG i 3×, heltalsskala) – flimrar lite. Skyltburgaren till vänster och
@@ -196,10 +233,15 @@ export function makeStart(G) {
       if (r.id === 'gava') { gopen = true; got = null; play('click'); G.st8?.('gava_oppnad'); return; }
       if (more) {
         if (r.id === 'closemore') { more = false; play('click'); }
-        else if (r.id.startsWith('more:')) { play('click'); G.st8?.('fler_spel_oppnad'); try { window.open(storeUrl(r.data), '_blank'); } catch { /* ok */ } }
+        else if (r.id.startsWith('more:')) { play('click'); G.st8?.('fler_spel_oppnad'); try { window.open(r.data, '_blank'); } catch { /* ok */ } }
+        else if (r.id.startsWith('moresida:')) { play('tap'); morePage = Math.max(0, morePage + Number(r.id.slice(9))); }
+        else if (r.id === 'tipsa') {
+          play('click'); G.st8?.('dela');
+          delaSpelet(t('Stek burgare och driv ditt eget diner i Burger Tycoon!')).then((res) => { if (res === 'kopierad') { moreMsg = t('Länken till App Store är kopierad'); moreMsgT = 3; } });
+        }
         return;
       }
-      if (r.id === 'more') { more = true; play('click'); G.st8?.('fler_spel'); return; }
+      if (r.id === 'more') { openMore(); play('click'); G.st8?.('fler_spel'); return; }
       if (r.id === 'flerspelare') { play('click'); G.st8?.('flerspelare'); G.goto('flerspelare'); return; }
       if (r.id === 'ljud') { setMuted(!isMuted()); play('click'); return; }
       if (r.id === 'butik') { G.openShop?.('start'); return; }
@@ -210,6 +252,6 @@ export function makeStart(G) {
       } else if (r.id.startsWith('lang:')) { const l = r.id.slice(5); if (l !== LANG) setLang(l); }
     },
     key(code) { if (gopen) { if (code === 'Escape') gopen = false; return; } if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
-    _debug: { openMore() { more = true; }, closeMore() { more = false; }, openGift() { gopen = true; got = null; }, closeGift() { gopen = false; }, muted: () => isMuted() },
+    _debug: { openMore, moreList: () => moreList, dela: () => delaSpelet(t('Stek burgare och driv ditt eget diner i Burger Tycoon!')), closeMore() { more = false; }, openGift() { gopen = true; got = null; }, closeGift() { gopen = false; }, muted: () => isMuted() },
   };
 }
