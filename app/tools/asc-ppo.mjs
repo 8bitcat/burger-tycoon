@@ -53,7 +53,9 @@ async function call(method, p, body, forsok = 0) {
   }
   const vanta = senast + 3000 - Date.now(); if (vanta > 0) await new Promise((res) => setTimeout(res, vanta));
   senast = Date.now();
-  const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  let r;
+  try { r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); }
+  catch (e) { if (forsok < 5) { console.log(`nätfel (${e.cause?.code || e.message}) – försöker igen om 20 s`); await new Promise((ok) => setTimeout(ok, 20000)); return call(method, p, body, forsok + 1); } throw e; }
   if (r.status === 429 && forsok < 20) { await new Promise((ok) => setTimeout(ok, 60000)); return call(method, p, body, forsok + 1); }
   const txt = await r.text();
   let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
@@ -159,8 +161,8 @@ async function bilder(bara) {
         let set = sets.find((s) => s.attributes.screenshotDisplayType === B.typ);
         if (!set) set = (await call('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: B.typ }, relationships: { appStoreVersionExperimentTreatmentLocalization: rel('appStoreVersionExperimentTreatmentLocalizations', l.id) } } })).data;
         const gamla = await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots?limit=20`);
-        // Apple kopierar originalets bilder till en ny variant: byt alltid, utom när filnamnen redan är variantens (--om byter ändå)
-        if (!process.argv.includes('--om') && gamla.length === filer.length && gamla.every((g, i) => g.attributes.fileName === filer[i] && g.attributes.assetDeliveryState?.state === 'COMPLETE')) { console.log(`- ${id} ${l.attributes.locale} ${B.typ}: redan uppladdade`); continue; }
+        // Apple kopierar originalets bilder (samma filnamn) till en ny variant: hoppa bara över när md5 är variantens egna (--om byter ändå)
+        if (!process.argv.includes('--om') && gamla.length === filer.length && gamla.every((g, i) => g.attributes.fileName === filer[i] && g.attributes.assetDeliveryState?.state === 'COMPLETE' && g.attributes.sourceFileChecksum === crypto.createHash('md5').update(fs.readFileSync(path.join(mapp, filer[i]))).digest('hex'))) { console.log(`- ${id} ${l.attributes.locale} ${B.typ}: redan uppladdade`); continue; }
         for (const g of gamla) await call('DELETE', `/v1/appScreenshots/${g.id}`);
         const res = [];
         for (const f of filer) res.push(await laddaUpp(set.id, path.join(mapp, f)));

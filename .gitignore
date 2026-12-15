@@ -12,3 +12,5 @@ gc-uppladdning.log
 .claude/
 ppo.log
 bygg-*.log
+valid-*.log
+iap-sprak.log
