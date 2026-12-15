@@ -34,11 +34,23 @@ RUN THE DINER IN THE EVENING
 After closing you get the day's receipt: guests, tips, costs and profit. Buy ingredients from the wholesaler, change your menu and plan the next day. Come back every day for a daily reward and keep your streak going.
 
 FROM FOOD TRUCK TO CORNER DINER
-In the Tin Truck you always work alone. Save up and win enough happy guests to move into the Corner Diner – checkered floor, red booths and a neon sign – and hire your first cashier. Your next goal is always shown at the top of the screen.
+In the Tin Truck you always work alone. Save up and win enough happy guests to move into the Corner Diner – checkered floor, red booths and a neon sign – and hire a cook and a waiter. Your next goal is always shown at the top of the screen.
 
-Optional one-time in-app purchases: a Starter Pack, the Gourmet Pantry, More Menu Slots and cash bags. No subscriptions. Everything in the game can also be earned by playing. No account and no ads. In English and Swedish.
+COOK WITH FRIENDS
+Add friends with a short code, cook together in their kitchen in real time or look in on open places. Unlock Game Center achievements and climb the leaderboards.
+
+Optional one-time in-app purchases: a Starter Pack, the Gourmet Pantry, More Menu Slots and cash bags. No subscriptions. Everything in the game can also be earned by playing. No account and no ads. In 15 languages.
 
 Made by 8bitcat.
+```
+
+**What's New**
+```
+• Play in 15 languages
+• Game Center achievements and leaderboards
+• New music and sound effects
+• Winter Rush event: a daily challenge and a gift every day
+• The first-day guide now highlights exactly what to tap
 ```
 
 **Keywords**
@@ -73,9 +85,9 @@ https://8bitcat.github.io/burger-tycoon/
 
 5) In-app purchases (one-time, no subscriptions): Starter Pack, Gourmet Pantry, More Menu Slots (non-consumable, RESTORE PURCHASES in the shop) and three cash bags (consumable). Nothing requires a purchase. No ads.
 
-6) Regional differences: none. English and Swedish. Not offered in China mainland.
+6) Regional differences: none. 15 languages (en, sv, de, fr, es, it, pt, nl, nb, da, fi, pl, tr, id, cs). Not offered in China mainland.
 
-7) Third-party content: none. All art, characters and code are original (8bitcat), no real brands. Sound effects are synthesized in code.
+7) Third-party content: none. All art, characters and code are original (8bitcat), no real brands. Music and sound effects were generated on our own computer with local AI models (no stock, licensed or cloud audio).
 
 8) Play together: on the title screen tap PLAY TOGETHER, then GET STARTED (a generated name like "Kim Pickles 42", no account, no e-mail). To test alone: the demo friend "Demo" (code BRGR-DEMA) is always under OPEN PLACES RIGHT NOW - tap ADD FRIEND (accepted instantly), then COOK TOGETHER: you get your own cook in Demo's food truck in real time. Only friends cook together; a stranger can only LOOK IN from the guests' side. Friends are added with an 8-character code (ENTER CODE) or ADD FRIEND on an open place or a player's name tag. No free text, no chat. Tap a player's name to block, or to report and block (stored on our server, blocks at once); "Visible to friends only" hides you. Contact: hello@8bitcat.io. Friend code, generated name, friend list, blocks/reports and last-online time are stored on burgertycoon.8bitcat.io (App Functionality, no tracking).
 ```

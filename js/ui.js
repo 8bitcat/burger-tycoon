@@ -110,6 +110,8 @@ export const ICONS = {
   // ljudknappen: mörk högtalare med ljudvågor, eller med ett rött kryss när ljudet är av
   get sound() { return mapIcon('snd', ['...a.....', '..aa..b..', 'aaaa.b..b', 'aaaa.b..b', '..aa..b..', '...a.....'], { a: 0x3a2414, b: 0x3a7bd5 }, false); },
   get soundOff() { return mapIcon('sndoff', ['...a.....', '..aa.c.c.', 'aaaa..c..', 'aaaa..c..', '..aa.c.c.', '...a.....'], { a: 0x3a2414, c: 0xd9433b }, false); },
+  // jordglob för språkknappen (1.1)
+  get globe() { return mapIcon('globe', ['.aaa.', 'abaab', 'aabba', 'baaba', '.bbb.'], { a: 0x3a7bd5, b: 0x46a35a }); },
   get speaker() { return mapIcon('spk', ['...a', '..aa', 'aaaa', 'aaaa', '..aa', '...a'], { a: 0xfdfaf2 }); },
   // burgarspelets egna
   get fries() { return mapIcon('fries', ['.f.g.f.', '.fgfgf.', 'gffgffg', 'rrrrrrr', 'rrwwwrr', '.rrrrr.', '.rrrrr.'], { f: 0xffdc52, g: 0xe8a828, r: 0xc9323a, w: 0xfbecc4 }); },

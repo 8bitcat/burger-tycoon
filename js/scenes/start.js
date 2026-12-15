@@ -1,6 +1,6 @@
 // STARTSKÄRMEN: kvällsgatan snett uppifrån (gata.js, som Pixel Pizza 0.2.1) – burgarhålet med lucka, stekare,
 // kö och en pyttliten uteservering, folk på stan och bilar. Neonskylten med Benny Bun står på taket.
-// Spela / Fortsätt, dagens gåva med sviten, butiken, Fler spel och språkval (svenska/engelska).
+// Spela / Fortsätt, dagens gåva med sviten, butiken, Fler spel och språkval (15 språk, tavlan langs).
 import { BIG, SMALL, ctxText } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, wrap, dim, chalkboard, card, ICONS, GOLD, INK, CHALK, CHALK_DIM, bennySprite, grid, gset, outlined, gCanvas } from '../ui.js';
 import { burgerSprite, cached } from '../burger-art.js';
@@ -8,7 +8,7 @@ import { makeStreet } from './gata.js';
 import { gift, claim, CARDS, bonusPct } from '../gava.js';
 import { COOK_LOOK } from './day.js';
 import { play, isMuted, setMuted, music } from '../sound.js';
-import { t, kr, LANG, setLang } from '../i18n.js';
+import { t, kr, LANG, LANGS, setLang, langName } from '../i18n.js';
 import { VERSION, APP_STORE_ID } from '../config.js';
 
 // «Fler spel från 8bitcat» (Carl 15 dec, Kontrolltornet «Dela + Fler spel»): listan kommer från
@@ -96,7 +96,7 @@ const mysteryBox = () => cached('lada', () => {
 
 export function makeStart(G) {
   music('kvall');
-  let tm = 0, confirmNew = 0, more = false, morePage = 0, moreMsg = '', moreMsgT = 0;
+  let tm = 0, confirmNew = 0, more = false, morePage = 0, moreMsg = '', moreMsgT = 0, langs = false;
   const openMore = () => { more = true; morePage = 0; moreMsgT = 0; hamtaFlerSpel(); };
   const street = makeStreet(COOK_LOOK);
   function drawMore(ctx) {
@@ -130,6 +130,20 @@ export function makeStart(G) {
     btn(ctx, 'tipsa', x + 10, y + h - 26, 110, 18, t('Tipsa en vän'), { style: 'basil', font: SMALL, icon: ICONS.person });
     txt(ctx, t('Skicka Burger Tycoon till en kompis'), x + 126, y + h - 21, CHALK_DIM);
     if (moreMsgT > 0) txt(ctx, moreMsg, x + w - 10, y + h - 21, '#fff4c0', { align: 'right' });
+  }
+
+  // språktavlan: alla 15 språk på egna namn, tre spalter. Ett tryck byter och laddar om.
+  function drawLangs(ctx) {
+    dim(ctx, 0.6);
+    ui.add('langblock', 0, 0, 384, 216);
+    const x = 72, y = 26, w = 240, h = 164;
+    ctx.drawImage(chalkboard(w, h), x, y);
+    txt(ctx, t('Språk'), x + 10, y + 9, GOLD, { font: BIG });
+    btn(ctx, 'closelangs', x + w - 22, y + 7, 14, 13, '', { style: 'paper', icon: ICONS.cross });
+    LANGS.forEach(([id, namn], i) => {
+      const col = i % 3, row = (i / 3) | 0;
+      btn(ctx, 'lang:' + id, x + 10 + col * 74, y + 30 + row * 25, 70, 19, namn.toUpperCase(), { style: id === LANG ? 'basil' : 'paper', font: SMALL, sel: id === LANG });
+    });
   }
 
   function drawGift(ctx) {
@@ -205,8 +219,7 @@ export function makeStart(G) {
       // spela ihop (vänner, besök och öppna ställen: js/scenes/flerspelare.js)
       btn(ctx, 'flerspelare', 204, 187, 84, 12, t('Spela ihop'), { style: 'basil', font: SMALL, icon: ICONS.person });
       if (has) btn(ctx, 'new', 204, 201, 84, 12, confirmNew > 0 ? t('Säker? Tryck igen') : t('Börja om'), { style: 'paper', font: SMALL });
-      btn(ctx, 'lang:sv', 300, 200, 36, 13, 'SVENSKA', { style: 'paper', font: SMALL, sel: LANG === 'sv' });
-      btn(ctx, 'lang:en', 340, 200, 38, 13, 'ENGLISH', { style: 'paper', font: SMALL, sel: LANG === 'en' });
+      btn(ctx, 'langs', 300, 200, 78, 13, langName().toUpperCase(), { style: 'paper', font: SMALL, icon: ICONS.globe });
       txt(ctx, VERSION, 6, 206, '#8a8690');
       btn(ctx, 'more', 6, 6, 58, 14, t('Fler spel'), { style: 'paper', font: SMALL });
       btn(ctx, 'ljud', 68, 6, 18, 14, '', { style: 'paper', icon: isMuted() ? ICONS.soundOff : ICONS.sound });
@@ -220,8 +233,15 @@ export function makeStart(G) {
       }
       if (more) drawMore(ctx);
       if (gopen) drawGift(ctx);
+      if (langs) drawLangs(ctx);
     },
     click(r) {
+      if (langs) {
+        if (r.id === 'closelangs') { langs = false; play('click'); }
+        else if (r.id.startsWith('lang:')) { const l = r.id.slice(5); play('click'); if (l !== LANG) { G.st8?.('sprak_' + l); setLang(l); } else langs = false; }
+        return;
+      }
+      if (r.id === 'langs') { langs = true; play('click'); return; }
       if (gopen) {
         if (r.id === 'closegava') { gopen = false; got = null; play('click'); }
         else if (r.id === 'takegava') {
@@ -249,9 +269,9 @@ export function makeStart(G) {
       else if (r.id === 'new') {
         if (confirmNew > 0) { play('click'); G.newGame(); }
         else { confirmNew = 2.5; play('tap'); }
-      } else if (r.id.startsWith('lang:')) { const l = r.id.slice(5); if (l !== LANG) setLang(l); }
+      }
     },
-    key(code) { if (gopen) { if (code === 'Escape') gopen = false; return; } if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
-    _debug: { openMore, moreList: () => moreList, dela: () => delaSpelet(t('Stek burgare och driv ditt eget diner i Burger Tycoon!')), closeMore() { more = false; }, openGift() { gopen = true; got = null; }, closeGift() { gopen = false; }, muted: () => isMuted() },
+    key(code) { if (langs) { if (code === 'Escape') langs = false; return; } if (gopen) { if (code === 'Escape') gopen = false; return; } if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
+    _debug: { openMore, moreList: () => moreList, dela: () => delaSpelet(t('Stek burgare och driv ditt eget diner i Burger Tycoon!')), closeMore() { more = false; }, openLangs() { langs = true; }, closeLangs() { langs = false; }, openGift() { gopen = true; got = null; }, closeGift() { gopen = false; }, muted: () => isMuted() },
   };
 }
