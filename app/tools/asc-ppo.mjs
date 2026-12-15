@@ -208,7 +208,7 @@ async function satt(attributes, text) {
   console.log(`✓ ${text} (${ex.id})`);
 }
 
-const [, , cmd = 'lage', a1] = process.argv;
+const [, , cmd = 'lage', a1] = process.argv.filter((x) => !x.startsWith('--'));
 const K = { lage, skapa, bilder: () => bilder(a1), skicka, starta: async () => { await kollaVersion(a1); await satt({ started: true }, 'testet startat'); }, stoppa: () => satt({ started: false }, 'testet stoppat') };
 if (!K[cmd]) { console.error(`okänt kommando ${cmd}: ${Object.keys(K).join(' | ')}`); process.exit(1); }
 await K[cmd]();

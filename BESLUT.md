@@ -38,3 +38,40 @@
 - 2026-12-15 · Långa översättningar: «Ta med»-skylten visar en påse när ordet inte ryms (MITNEHMEN), knappen «Hoppa över guiden» växer med texten och receptkortets underrad bryts i två rader (den gick utanför tavlan redan på engelska). Skärmbilder: tools/sprak-skarm.mjs.
 - 2026-12-15 · Guiden (grundregel 1c): under första dagens guide tonas köket ned utom det pilen pekar på (en gul ram pulserar), och tryck utanför tas inte emot. Tredje trycket i rad utanför släpps igenom, så att guiden aldrig fastnar. Steg som bara väntar («Vänta tills …») har samma ram men inget att trycka på.
 - 2026-12-15 · AI-ljudet (GPU-jobb 000011, klart 14 dec) är inlagt: 27 effekter + dagens och kvällens musik (ai-ljud/burger_valj.py). Mätförslagen användes, utom neonsurret (variant 2, variant 1 var nästan tyst på −51 dB). Musik: dag 1 (jämn) och kväll 2 (kväll 1 hade 12 tysta halvsekunder). Ljudtest godkänt; syntljuden är kvar som reserv.
+
+## 2026-12-15 – Vinterrushen (händelse + In-App Event, bonus 11)
+
+
+Händelsen i spelet (js/handelse.js) och In-App Eventet i App Store (app/tools/asc-event.mjs). Carl tillfrågades
+inte; varje öppen fråga fick det rekommenderade valet nedan.
+
+- **Datum:** 18 dec 2026 – 6 jan 2027 i lokal tid. Datumen står i koden och kan ändras med en OTA.
+  `?datum=YYYY-MM-DD` tvingar fram ett datum för test. App Store-händelsen gäller samma dagar i svensk tid
+  (2026-12-17T23:00Z – 2027-01-06T22:59Z) och publiceras så tidigt Apple tillåter, alltså direkt.
+- **Belöningar:**
+  - Vintergåvan ger +150 kr en gång per kalenderdag.
+  - Dagens utmaning ger +300 kr och 10 pommes en gång per kalenderdag. Den kräver 12 nöjda gäster i Plåtvagnen och
+    20 i Hörndinern (och senare lokaler), vilket är en normal till bra dag.
+  - Lagom stort för att märkas, men inte så stort att ekonomin eller köpen i butiken rubbas.
+- **Var knappen sitter:** längst ned till höger på startskärmen, ovanför språkknappen. Den krockar inte med Spela,
+  Butik eller Fler spel. En blinkande prick visar när gåvan väntar.
+- **Namnen på språken:** spelets och butikens texter är desamma. Indonesiska «Pesta Salju» och portugisiska
+  «Rush de Inverno» är förkortade så att de ryms på knappen (64 px). Alla tecken finns i pixeltypsnittet.
+- **App Store:**
+  - Märket är `SPECIAL_EVENT` (en tidsbegränsad säsongshändelse, ingen tävling mot andra).
+  - Syftet är `APPROPRIATE_FOR_ALL_USERS`, som når både nya och återkommande spelare.
+  - Prioriteten är `HIGH`, och händelsen är gratis (`NO_COST_ASSOCIATED`).
+  - Den gäller i alla länder där appen finns, och Kina är fortfarande undantaget.
+- **Bilderna:** kort.jpg (1920×1080) och sida.jpg (1080×1920) ritas ur spelets egen vintergata med
+  tools/event-bilder.mjs.
+  - De förstoras 5× och 9× med heltal och utan utjämning.
+  - De har ingen text, så samma bild gäller alla 15 språk.
+- **Djuplänk:** `burgertycoon://vinterrush` (Apple kräver en). Appen har redan URL-schemat `burgertycoon`, och länken öppnar
+  startskärmen där Vinterrushen-knappen finns.
+- **Inskick:** händelsen skickas till App Review i ett eget inskick, skilt från appversionen. Därför kan den
+  godkännas även om 1.1 ännu inte är klar. Funktionerna i spelet når spelarna med OTA och 1.1.
+
+## 2026-12-15 – Game Center-knappen och produktsidetestet
+
+- Trofén låg över TYCOON-skylten (142,6) och flyttades till under ljudknappen (68,24). Bild: shots/gc-knapp-*.png.
+- PPO (bonus 13): «Egen burgare forst» (designer först) och «Kvallen forst» (kväll/anställa först) mot originalet, 66 % trafik. Testet går på versionen som är ute: skapat på 1.0 (en-US + sv), skickas in när 1.1 är READY_FOR_SALE (asc-ppo.mjs skapa → bilder --om → skicka 1.1 → starta 1.1). Apple kopierar originalets bilder till en ny variant med samma filnamn, därför --om.
