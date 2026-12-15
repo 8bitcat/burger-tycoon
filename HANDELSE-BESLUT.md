@@ -24,5 +24,7 @@ inte; varje öppen fråga fick det rekommenderade valet nedan.
   tools/event-bilder.mjs.
   - De förstoras 5× och 9× med heltal och utan utjämning.
   - De har ingen text, så samma bild gäller alla 15 språk.
+- **Djuplänk:** `burgertycoon://vinterrush` (Apple kräver en). Appen har redan URL-schemat `burgertycoon`, och länken öppnar
+  startskärmen där Vinterrushen-knappen finns.
 - **Inskick:** händelsen skickas till App Review i ett eget inskick, skilt från appversionen. Därför kan den
   godkännas även om 1.1 ännu inte är klar. Funktionerna i spelet når spelarna med OTA och 1.1.

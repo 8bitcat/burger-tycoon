@@ -54,7 +54,7 @@ const publicera = () => {
 };
 export const EVENTS = {
   vinterrush: {
-    ref: 'Vinterrushen (18 dec – 6 jan)', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    ref: 'Vinterrushen (18 dec – 6 jan)', lank: 'burgertycoon://vinterrush', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
     publish: publicera(), start: EV_START, slut: EV_SLUT,
     text: {
       sv: ['Vinterrushen', 'Snö på gatan, en vintergåva varje dag', 'Snön faller över dinern! Hämta en gratis vintergåva varje dag och klara dagens utmaning med nöjda gäster.'],
@@ -115,7 +115,7 @@ if (cmd === 'skapa') {
   if (a1 && !EVENTS[a1]) throw new Error(`okänd händelse: ${a1}`);
   for (const [id, E] of Object.entries(EVENTS).filter(([id]) => !a1 || id === a1)) {
     let ev = har.find((x) => x.attributes.referenceName === E.ref);
-    const attrs = { referenceName: E.ref, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
+    const attrs = { referenceName: E.ref, deepLink: E.lank, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
       territorySchedules: [{ territories: terr, publishStart: E.publish, eventStart: E.start, eventEnd: E.slut }] };
     await steg(`händelse ${id}`, async () => {
       if (ev) { await call('PATCH', `/v1/appEvents/${ev.id}`, { data: { type: 'appEvents', id: ev.id, attributes: attrs } }); return `uppdaterad ${ev.id}`; }
@@ -164,6 +164,17 @@ if (cmd === 'skicka') {
   const ev = (await finns()).find((x) => x.attributes.referenceName === E?.ref);
   if (!ev) throw new Error('händelsen finns inte');
   await steg(`${a1} → App Review`, async () => {
+    // ett osänt utkast som redan har händelsen, eller ett tomt (ett tidigare försök stoppades): skicka det i stället
+    // för att skapa ett nytt – ett kvarlämnat utkast skulle annars stoppa nästa inskick av appversionen
+    const utkast = (await alla(`/v1/reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=50`));
+    for (const r of utkast) {
+      const items = await alla(`/v1/reviewSubmissions/${r.id}/items?include=appEvent&limit=50`);
+      const har = items.some((i) => i.relationships?.appEvent?.data?.id === ev.id);
+      if (!har && items.length) continue;   // någon annans utkast (t.ex. appversionen) – rör inte
+      if (!har) await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: r.id } }, appEvent: { data: { type: 'appEvents', id: ev.id } } } } });
+      await call('PATCH', `/v1/reviewSubmissions/${r.id}`, { data: { type: 'reviewSubmissions', id: r.id, attributes: { submitted: true } } });
+      return `inskickad (${r.id}, utkastet från förra försöket)`;
+    }
     const sub = await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
     await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.data.id } }, appEvent: { data: { type: 'appEvents', id: ev.id } } } } });
     await call('PATCH', `/v1/reviewSubmissions/${sub.data.id}`, { data: { type: 'reviewSubmissions', id: sub.data.id, attributes: { submitted: true } } });
