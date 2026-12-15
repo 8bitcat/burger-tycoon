@@ -762,7 +762,7 @@ export function makeDay(G, opts = {}) {
   // nästa steg: vart pilen pekar och vad rutan säger. Det som bränns först, sedan i burgarens ordning.
   function guideStep(k) {
     const r = menu[k.wish];
-    const binT = (id, msg) => { const b = binById(id); return { x: b ? b.x : WS.x, y: 108, msg: msg || t('Tryck på {0}', binName(id)), lab: msg ? null : binName(id) }; };
+    const binT = (id, msg) => { const b = binById(id); return { x: b ? b.x : WS.x, y: 108, msg: msg || t('Tryck på {0}', binName(id)), lab: msg ? null : binName(id), small: !!b }; };
     const grillT = (i, msg) => ({ x: SLOT_X[i], y: 70, msg });
     const fryT = (i, msg) => ({ x: BASK_X[i], y: 62, msg });
     const warmT = (msg) => ({ x: (WARM.x0 + WARM.x1) >> 1, y: 66, msg });
@@ -841,10 +841,27 @@ export function makeDay(G, opts = {}) {
     // dubbel storlek, så att den syns på telefonen
     rows.forEach((row, j) => { for (let i = 0; i < 7; i++) { const ch = row[i]; if (ch === '.') continue; ctx.fillStyle = ch === 'X' ? '#17151a' : GOLD; ctx.fillRect(x - 7 + i * 2, y - 16 - b + j * 2, 2, 2); } });
   }
+  // 1.1 (grundregel 1c): under första dagens guide tonas köket ned utom det pilen pekar på, och tryck utanför
+  // tas inte emot. Hålet ligger kring pilens spets (stationen står under spetsen). Tredje trycket i rad utanför
+  // släpps ändå igenom, så att guiden aldrig kan fastna om en station är större än hålet.
+  const HOLE = { w: 24, up: 22, down: 34 };
+  const tutStep = () => { if (!tut || card) return null; const k = focusCust(); return k ? guideStep(k) : null; };
+  const holeW = (st) => (st.small ? 9 : HOLE.w);   // burkarna på disken står tätt: bara den utpekade lyser
+  const inHole = (st, x, y) => Math.abs(x - st.x) <= holeW(st) && y >= st.y - HOLE.up && y <= st.y + HOLE.down;
+  let missTaps = 0;
+  function drawSpot(ctx, st) {
+    const x0 = Math.max(0, st.x - holeW(st)), x1 = Math.min(FW, st.x + holeW(st)), y0 = Math.max(19, st.y - HOLE.up), y1 = Math.min(216, st.y + HOLE.down);
+    ctx.fillStyle = 'rgba(12,10,16,0.58)';
+    ctx.fillRect(0, 19, FW, y0 - 19); ctx.fillRect(0, y1, FW, 216 - y1); ctx.fillRect(0, y0, x0, y1 - y0); ctx.fillRect(x1, y0, FW - x1, y1 - y0);
+    // ram som pulserar runt det man ska trycka på
+    ctx.fillStyle = Math.sin(tm * 6) > 0 ? GOLD : '#c8a830';
+    ctx.fillRect(x0, y0, x1 - x0, 1); ctx.fillRect(x0, y1 - 1, x1 - x0, 1); ctx.fillRect(x0, y0, 1, y1 - y0); ctx.fillRect(x1 - 1, y0, 1, y1 - y0);
+  }
   function drawGuide(ctx) {
     if (!guideOn()) { btn(ctx, 'guide', 4, 203, 40, 11, t('Guide av'), { style: 'paper', font: SMALL }); return; }
     const k = focusCust();
     const step = k ? guideStep(k) : null;
+    if (tut && step) drawSpot(ctx, step);
     // rutan nere till vänster: vad gästen vill ha + bockar
     const x0 = 4, y0 = 142, w = 214;
     const r = k ? menu[k.wish] : null;
@@ -1002,6 +1019,9 @@ export function makeDay(G, opts = {}) {
     down(x, y) {
       if (card) { card = null; play('click'); return; }
       if (closing) return;
+      const st = tutStep();
+      if (st && !inHole(st, x, y) && missTaps < 2) { missTaps++; playRaw('tap'); return; }
+      missTaps = 0;
       if (onMenu(x, y)) { openMenuCard(x, y); return; }
       tapAt(x, y);
     },
