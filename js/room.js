@@ -1008,14 +1008,16 @@ export function paintDecor(stage) {
   S.ell(SIGN.x, SIGN.y, 12, 2, 0x1e1418, 0.35);
   const words = t('Ta med').toUpperCase().split(' ');
   const w0 = textW(SMALL, words[0]), l2 = words.slice(1).join(' '), w1 = textW(SMALL, l2);
+  // 1.1: ryms inte ordet på skylten (MITNEHMEN, À EMPORTER …) ritas en påse i stället för texten
+  const fits = w0 <= 17 && w1 <= 17;
+  const bag = (cx, cy) => ['r.r.r.r', 'rrrrrrb', 'rrrrrrb', 'rwwwwrb', 'rrrrrrb', 'bbbbbbb'].forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] !== '.') S.px(cx - 3 + i, cy + j, row[i] === 'r' ? 0xd8b07a : row[i] === 'w' ? 0xc8302a : 0xa87c48); });
   if (s2) {
     // krom-A-skylt med röd emaljskiva
     S.line(SIGN.x - 11, SIGN.y - 1, SIGN.x - 9, SIGN.y - 19, 0x8e98a4); S.line(SIGN.x + 11, SIGN.y - 1, SIGN.x + 9, SIGN.y - 19, 0x6a747e);
     S.rect(SIGN.x - 10, SIGN.y - 19, 21, 16, 0xc4ccd4); S.hl(SIGN.x - 10, SIGN.y - 19, 21, 0xf6fafc); S.vl(SIGN.x - 10, SIGN.y - 19, 16, 0xeef3f6);
     for (let y = SIGN.y - 17; y < SIGN.y - 5; y++) for (let x = SIGN.x - 8; x < SIGN.x + 9; x++) S.px(x, y, mix(0xe0443a, 0xb82820, (y - SIGN.y + 17) / 12));
     S.box(SIGN.x - 11, SIGN.y - 20, 23, 18, 0x2a2d33);
-    text(S, SMALL, words[0], SIGN.x - (w0 >> 1), SIGN.y - 16, 0xfff6e8);
-    text(S, SMALL, l2, SIGN.x - (w1 >> 1), SIGN.y - 10, 0xffd23f);
+    if (fits) { text(S, SMALL, words[0], SIGN.x - (w0 >> 1), SIGN.y - 16, 0xfff6e8); text(S, SMALL, l2, SIGN.x - (w1 >> 1), SIGN.y - 10, 0xffd23f); } else bag(SIGN.x, SIGN.y - 14);
   } else {
     // handmålad plywoodskylt lutad mot vagnen
     S.line(SIGN.x - 10, SIGN.y - 1, SIGN.x - 8, SIGN.y - 20, 0x5a3a20); S.line(SIGN.x + 10, SIGN.y - 1, SIGN.x + 8, SIGN.y - 20, 0x5a3a20);
@@ -1026,8 +1028,7 @@ export function paintDecor(stage) {
     }
     S.box(SIGN.x - 11, SIGN.y - 21, 23, 19, 0x3a2414);
     for (let x = SIGN.x - 8; x < SIGN.x + 9; x++) { S.px(x, SIGN.y - 18, 0xc8302a); S.px(x, SIGN.y - 6, 0xc8302a); }
-    text(S, SMALL, words[0], SIGN.x - (w0 >> 1), SIGN.y - 16, 0xc8302a);
-    text(S, SMALL, l2, SIGN.x - (w1 >> 1), SIGN.y - 11, 0x3a2418);
+    if (fits) { text(S, SMALL, words[0], SIGN.x - (w0 >> 1), SIGN.y - 16, 0xc8302a); text(S, SMALL, l2, SIGN.x - (w1 >> 1), SIGN.y - 11, 0x3a2418); } else bag(SIGN.x, SIGN.y - 15);
   }
   const out = { sign: S.flush(), signAt: [SIGN.x - 14, SIGN.y - 22], extra: [] };
   if (!s2) {

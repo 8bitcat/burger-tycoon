@@ -1,0 +1,26 @@
+{
+ "starter": [
+  "Startpakket",
+  "1.500 kr kassa en een gouden spatel"
+ ],
+ "gourmet": [
+  "Gourmetvoorraad",
+  "Wagyu, truffelmayo, uienjam, blauwe kaas"
+ ],
+ "menu": [
+  "Meer menuplekken",
+  "+2 burgers op het menu in elk restaurant"
+ ],
+ "kassa1": [
+  "Klein geldzakje",
+  "1.000 kr in je kassa"
+ ],
+ "kassa2": [
+  "Geldzak",
+  "2.500 kr in je kassa"
+ ],
+ "kassa3": [
+  "Kluis",
+  "8.000 kr in je kassa"
+ ]
+}

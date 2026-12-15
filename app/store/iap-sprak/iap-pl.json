@@ -1,0 +1,26 @@
+{
+ "starter": [
+  "Pakiet startowy",
+  "1 500 kr w kasie i złota łopatka"
+ ],
+ "gourmet": [
+  "Spiżarnia gourmet",
+  "Wagyu, majonez truflowy i ser pleśniowy"
+ ],
+ "menu": [
+  "Więcej miejsc w menu",
+  "+2 burgery w menu w każdym lokalu"
+ ],
+ "kassa1": [
+  "Mała sakiewka",
+  "1 000 kr w twojej kasie"
+ ],
+ "kassa2": [
+  "Sakiewka",
+  "2 500 kr w twojej kasie"
+ ],
+ "kassa3": [
+  "Sejf",
+  "8 000 kr w twojej kasie"
+ ]
+}

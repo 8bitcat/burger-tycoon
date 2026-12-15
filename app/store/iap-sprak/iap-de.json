@@ -1,0 +1,26 @@
+{
+ "starter": [
+  "Startpaket",
+  "1.500 kr Kasse und goldener Wender"
+ ],
+ "gourmet": [
+  "Gourmet-Vorrat",
+  "Wagyu, Trüffelmayo, Zwiebeln, Blauschimmel"
+ ],
+ "menu": [
+  "Mehr Menüplätze",
+  "+2 Burger im Menü in jedem Restaurant"
+ ],
+ "kassa1": [
+  "Kleiner Geldbeutel",
+  "1.000 kr in deiner Kasse"
+ ],
+ "kassa2": [
+  "Geldbeutel",
+  "2.500 kr in deiner Kasse"
+ ],
+ "kassa3": [
+  "Tresor",
+  "8.000 kr in deiner Kasse"
+ ]
+}

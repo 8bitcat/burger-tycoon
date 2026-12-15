@@ -1,0 +1,26 @@
+{
+ "starter": [
+  "Startpakke",
+  "1.500 kr i kassen og en gylden stegespade"
+ ],
+ "gourmet": [
+  "Gourmetlageret",
+  "Wagyu, trøffelmayo, løgmarmelade, blåskimmel"
+ ],
+ "menu": [
+  "Flere menupladser",
+  "+2 burgere på menuen på hvert sted"
+ ],
+ "kassa1": [
+  "Lille pengepose",
+  "1.000 kr i din kasse"
+ ],
+ "kassa2": [
+  "Pengepose",
+  "2.500 kr i din kasse"
+ ],
+ "kassa3": [
+  "Pengeskabet",
+  "8.000 kr i din kasse"
+ ]
+}

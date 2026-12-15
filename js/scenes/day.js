@@ -896,20 +896,24 @@ export function makeDay(G, opts = {}) {
     if (tut) {
       const n = t('Gäst {0} av {1}', Math.min(tutServed + 1, tutQ.length), tutQ.length);
       ctxText(ctx, SMALL, n, x0 + w - 4 - textW(SMALL, n), y0 + h - 9, '#8ad8ff');
-      btn(ctx, 'skipguide', 4, 203, 76, 11, t('Hoppa över guiden'), { style: 'paper', font: SMALL });
-      txt(ctx, t('Klockan står still under guiden'), 84, 206, '#fff4c0', { shadow: '#17151a' });
+      const sw = Math.max(76, textW(SMALL, t('Hoppa över guiden')) + 10);
+      btn(ctx, 'skipguide', 4, 203, sw, 11, t('Hoppa över guiden'), { style: 'paper', font: SMALL });
+      txt(ctx, fit(t('Klockan står still under guiden'), FW - sw - 14), sw + 8, 206, '#fff4c0', { shadow: '#17151a' });
     } else btn(ctx, 'guide', 4, 203, 40, 11, t('Guide på'), { style: 'paper', font: SMALL, sel: true });
   }
   // receptkortet: alla burgarna på menyn och vad som finns i dem
   function drawCard(ctx) {
     dim(ctx, 0.6);
     // fler än 8 burgare (köpta menyplatser, upp till 12): en rad per burgare, pålägget på samma rad
-    const tight = menu.length > 8, rowH = tight ? 12 : menu.length > 5 ? 17 : 22, w = 300, h = 44 + menu.length * rowH + 18, x = (FW - w) >> 1, y = Math.max(tight ? 4 : 20, (FH - h) >> 1);
+    const tight = menu.length > 8, rowH = tight ? 12 : menu.length > 5 ? 17 : 22, w = 300;
+    // underraden bryts i två när den inte ryms (de flesta språk), och listan flyttas ner lika mycket
+    const sub = wrap(t('Bröd, biff (vänd när den är gyllene), ost, sås och pålägg. Pommes ur frityren.'), w - 20).slice(0, 2), extra = (sub.length - 1) * 7;
+    const h = 44 + extra + menu.length * rowH + 18, x = (FW - w) >> 1, y = Math.max(tight ? 4 : 20, (FH - h) >> 1);
     ctx.drawImage(chalkboard(w, h), x, y);
-    txt(ctx, card.intro ? t('Välkommen! Så här gör du menyns burgare') : t('Menyn: vad som finns i burgarna'), x + 10, y + 9, GOLD, { font: BIG });
-    txt(ctx, t('Bröd, biff (vänd när den är gyllene), ost, sås och pålägg. Pommes ur frityren.'), x + 10, y + 21, CHALK_DIM);
+    txt(ctx, fit(card.intro ? t('Välkommen! Så här gör du menyns burgare') : t('Menyn: vad som finns i burgarna'), w - 20, BIG), x + 10, y + 9, GOLD, { font: BIG });
+    sub.forEach((l, j) => txt(ctx, l, x + 10, y + 21 + j * 7, CHALK_DIM));
     menu.forEach((m, i) => {
-      const ry = y + 32 + i * rowH;
+      const ry = y + 32 + extra + i * rowH;
       if (i === card.sel) { ctx.fillStyle = 'rgba(255,210,63,.12)'; ctx.fillRect(x + 6, ry - 2, w - 12, rowH - 1); }
       const sp = burgerSprite(perfect(m), rowH > 17 ? 'B' : 'T');
       ctx.drawImage(sp, x + 26 - (sp.width >> 1), ry + ((rowH - 4 - sp.height) >> 1));
@@ -919,7 +923,7 @@ export function makeDay(G, opts = {}) {
       if (tight) { txt(ctx, fit(parts.join(' + '), w - 172), x + 128, ry + 1, CHALK); return; }
       wrap(parts.join(' + '), w - 56).slice(0, rowH > 17 ? 2 : 1).forEach((l, j) => txt(ctx, l, x + 40, ry + 9 + j * 7, CHALK));
     });
-    txt(ctx, card.intro ? t('Äter här = bricka · Ta med = påse · Tryck för att börja') : t('Äter här = bricka · Ta med = påse · Tryck för att stänga'), x + (w >> 1), y + h - 14, CHALK_DIM, { align: 'center' });
+    txt(ctx, fit(card.intro ? t('Äter här = bricka · Ta med = påse · Tryck för att börja') : t('Äter här = bricka · Ta med = påse · Tryck för att stänga'), w - 16), x + (w >> 1), y + h - 14, CHALK_DIM, { align: 'center' });
   }
 
   function openMenuCard(x, y) { card = { sel: Math.max(0, menuIndexAt(menu, x, y)) }; hover = null; playRaw('click'); }

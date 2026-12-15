@@ -1,0 +1,26 @@
+{
+ "starter": [
+  "Startovní balíček",
+  "1 500 kr v kase a zlatá obracečka"
+ ],
+ "gourmet": [
+  "Gurmánská spíž",
+  "Wagyu, lanýžová majonéza, plísňový sýr a víc"
+ ],
+ "menu": [
+  "Víc míst v menu",
+  "+2 burgery v menu v každém podniku"
+ ],
+ "kassa1": [
+  "Malý měšec",
+  "1 000 kr do tvé kasy"
+ ],
+ "kassa2": [
+  "Měšec",
+  "2 500 kr do tvé kasy"
+ ],
+ "kassa3": [
+  "Trezor",
+  "8 000 kr do tvé kasy"
+ ]
+}
