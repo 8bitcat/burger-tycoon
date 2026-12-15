@@ -91,13 +91,19 @@ const SCENER = [
     await wait(300);
   },
 ];
+// Produktsidetestet (PPO, app/tools/asc-ppo.mjs): samma bilder i en annan ordning, till app/store/ppo-<variant>/<språk>/
+//   PPO=design node tools/storebilder.mjs en   (egen burgare först)   PPO=kvall …   (kvällen och affären först)
+const PPO = { design: ['designer', 'diner', 'dag', 'kvall', 'anstall', 'butik'], kvall: ['kvall', 'anstall', 'diner', 'designer', 'dag', 'butik'] };
+const VARIANT = process.env.PPO || '';
+if (VARIANT && !PPO[VARIANT]) throw new Error(`okänd PPO-variant ${VARIANT}: ${Object.keys(PPO).join(' | ')}`);
+if (VARIANT) SCENER.sort((a, b) => PPO[VARIANT].indexOf(a.name) - PPO[VARIANT].indexOf(b.name));
 const fel = [];
 const srv = await startServer(PORT);
 const browser = await chromium.launch();
 try {
   for (const lang of SPRAK) for (const id of ENHETER) {
     const E = ENHET[id];
-    const ut = path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
+    const ut = path.join(ROOT, 'app', 'store', VARIANT ? `ppo-${VARIANT}` : 'skarmbilder', lang);
     fs.mkdirSync(ut, { recursive: true });
     const ctx = await browser.newContext({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr, isMobile: E.mobil, hasTouch: true, locale: lang === 'en' ? 'en-US' : 'sv-SE' });
     const page = await ctx.newPage();

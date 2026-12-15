@@ -10,3 +10,5 @@ app/store/film/
 .vscode/
 gc-uppladdning.log
 .claude/
+ppo.log
+bygg-*.log
