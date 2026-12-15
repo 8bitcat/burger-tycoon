@@ -75,3 +75,9 @@ inte; varje öppen fråga fick det rekommenderade valet nedan.
 
 - Trofén låg över TYCOON-skylten (142,6) och flyttades till under ljudknappen (68,24). Bild: shots/gc-knapp-*.png.
 - PPO (bonus 13): «Egen burgare forst» (designer först) och «Kvallen forst» (kväll/anställa först) mot originalet, 66 % trafik. Testet går på versionen som är ute: skapat på 1.0 (en-US + sv), skickas in när 1.1 är READY_FOR_SALE (asc-ppo.mjs skapa → bilder --om → skicka 1.1 → starta 1.1). Apple kopierar originalets bilder till en ny variant med samma filnamn, därför --om.
+
+## 2026-12-15 19:12 – 1.1 inskickad
+
+- Inskick 8369a255-0887-4b12-a073-221c1666ad8b (AFTER_APPROVAL): 1.1 bygge 3, sex köp (texter på 15 språk, priserna oförändrade), 2 topplistor och 12 prestationer.
+- burger.egen_burgare följer inte med, eftersom två bilder (sv, es-ES) föll bort på nätfel. Den skickas med nästa version. Rekommenderat val: att vänta på bilderna hade kostat ännu en timme ASC-kvot.
+- Byggkön: bygge 3 laddades upp; 429 under bearbetningen gav STOPP efter commit COMPLETE. Bygget blev ändå VALID (asc-xtool bygge --vanta).

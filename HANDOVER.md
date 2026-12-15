@@ -1,38 +1,36 @@
-# Överlämning – Burger Tycoon: Fast Food (2026-12-15)
+# Överlämning – Burger Tycoon: Fast Food (2026-12-15, kväll)
 
-Apple-id 6846572060, bundle io.eightbitcat.burgertycoon. Allt arbete är klart och pushat (main = origin/main).
+Apple-id 6846572060, bundle io.eightbitcat.burgertycoon. Allt är committat och pushat (main = origin/main).
 
 ## Läget nu
-- **App Store:** 1.0 med bygge 2 (samspel) och sex köp står i App Review, inskick da1919fb, AFTER_APPROVAL.
-  Bygge 2 står som IN_BETA_TESTING, och Carl har det installerat. Låt inskicket vara: ett nytt inskick ställer appen sist i kön.
-- **Självuppdatering (OTA):** 1.0.3 ute 2026-12-15 (23fdb18), med samma sha256 på Pages som lokalt
-  (d7b80782…5c59a3). Appen hämtar den vid nästa start.
+- **App Store:** 1.0 är ute (READY_FOR_SALE sedan 14 dec). **1.1 med bygge 3** har skickats in med AFTER_APPROVAL.
+  **Inskickad 15 dec 19:12, inskick 8369a255-0887-4b12-a073-221c1666ad8b, WAITING_FOR_REVIEW.** Med i inskicket:
+  bygge 3, de sex köpen (nu på 15 språk), 2 topplistor och 12 prestationer. Prestationen egen_burgare väntar
+  till nästa version, eftersom bilderna för sv och es-ES föll bort på nätfel: kör `asc-gamecenter.mjs allt` och sedan `inskick` med 1.2.
+- **TestFlight:** bygge 3 är VALID och står som IN_BETA_TESTING. Carl har det INSTALLED.
+- **OTA:** 1.1.1 ute 2026-12-15 (a784f7d). Den innehåller Vinterrushen, Game Center-koden, 15 språk, AI-ljud och guiden.
+- **In-App Event «Vinterrushen»** (id 6847628911, 18 dec–6 jan): WAITING_FOR_REVIEW, eget inskick 426ef0ce.
+- **Produktsidetest (PPO)** ae686c54: varianterna «Egen burgare forst» och «Kvallen forst» har bilder på en-US och sv.
+  Testet är inte inskickat än, se Nästa steg.
 
-## Klart i den här sessionen (Kontrolltornet «Dela + Fler spel»)
-- Delningen går till appens riktiga App Store-länk https://apps.apple.com/app/id6846572060 via
-  js/flerspel8.js (oförändrad kopia av appar-8bitcat/klient/flerspel8.js):
-  - «Tipsa en vän» i Fler spel-rutan (js/scenes/start.js).
-  - «Bjud in» med vänkoden i Spela ihop (js/scenes/flerspelare.js).
-- Fler spel läser appar.8bitcat.io/flerspel med Apples ikoner, 12 spel per sida.
-  - Den inbyggda listan med 9 spel är reserv utan nät.
-- .vscode/ ligger inte längre i repot (står i .gitignore).
-- Commits: c429435 (.vscode), c223df2 (feat dela), 23fdb18 (release 1.0.3). Besluten står i BESLUT.md.
-
-## Väntar
-- **Apple:** granskningen av 1.0 (da1919fb). Byggkön och grafikkortet väntar inte på något från det här spelet.
-- **AI-ljudet** (GPU-kön job-000011): när audio/sfx och audio/music finns sätts `AUDIO_FILES = true` i js/config.js.
-  Det släpps sedan med OTA. Spelet använder syntljud tills dess.
+## Klart (Kontrolltornet «Bygg om och skicka in», 15 dec)
+- 15 språk (js/i18n/*.js, butikstexter, köp, Game Center). Pixeltypsnittet kan č ř š ž ě ň ť ď ů.
+- Guiden följer regel 1c: allt utom knappen du ska trycka på tonas ned, och fel tryck gör ingenting.
+- AI-ljud: 27 effekter och musik för dag och kväll (audio/).
+- Game Center: 2 topplistor och 13 prestationer. Pluginen ligger i app/plugins/burger-gamecenter. Trofén sitter under ljudknappen.
+- Vinterrushen (js/handelse.js): snö, dagens gåva +150 kr och en utmaning som ger +300 kr och 10 pommes.
+- PPO-verktyget app/tools/asc-ppo.mjs och bilderna `PPO=design|kvall node tools/storebilder.mjs`.
+- Följande fanns redan och kontrollerades: notiser (js/notify.js), servernotiser (sv/en), statistik (stats8), Fler spel och dela.
 
 ## Nästa steg
-1. När 1.0 är godkänd: kontrollera att versionen är ute. Kör sedan `asc-testflight.mjs --bundle io.eightbitcat.burgertycoon` för nästa bygge.
-2. Avvisar Apple 1.0: läs avvisningen, rätta, bygg hemma (xtool/WSL via _lock/BYGGKO.md) och skicka in igen.
-3. Nästa innehåll: Drive-in och Kedjan (lokal 3–4) och AI-ljudet, enligt KONCEPT.md.
-
-## Öppna frågor
-- Inga.
+1. När 1.1 är READY_FOR_SALE:
+   `node app/tools/asc-ppo.mjs skapa` (lägger till de 13 nya språken) → `bilder` → `skicka 1.1`.
+   När Apple har godkänt: `starta 1.1`. Släpp ingen ny version medan testet går, för då avbryts det. Utvärdera tidigast efter 14 dagar.
+2. Avvisar Apple 1.1: läs avvisningen, rätta och skicka in igen. Ett nytt bygge går via _lock/BYGGKO.md.
+3. Efter 6 jan: Vinterrushen stänger sig själv (datumen står i js/handelse.js).
 
 ## Bevis
-- tools/dela-test.mjs (sv och `--en`): allt godkänt. Skärmbilderna finns i shots/dela-*.png.
-- tools/offline-test.mjs: OFFLINETEST GODKÄNT.
-- tools/smoke.mjs: RÖKTEST OK.
-- https://8bitcat.github.io/burger-tycoon/version.json visar 1.0.3.
+- RÖKTEST OK, GUIDE-TEST OK, HÄNDELSETEST GODKÄNT, SPRÅKEN GODKÄNDA, OFFLINETEST GODKÄNT, LJUDTEST GODKÄNT, KÖPTEST GODKÄNT.
+- inskickskoll: 0 fel, 1 varning (iPad-bilder; de finns i ASC).
+- asc-testflight: «bygge 3 internt: IN_BETA_TESTING ✓», «Carl: INSTALLED».
+- Bilder: shots/gc-knapp-*.png, shots/handelse-*.png, app/store/ppo-*/.
