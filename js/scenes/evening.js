@@ -14,6 +14,7 @@ import { drawHud } from '../hud.js';
 import { cashierLook as waiterLook, chefLook, nameOf } from './day.js';
 import { play, music } from '../sound.js';
 import { t, kr } from '../i18n.js';
+import { ht } from '../handelse.js';
 
 const TABS = [['dagen', 'Dagen'], ['grossist', 'Grossisten'], ['meny', 'Menyn'], ['lokal', 'Lokalen']];
 const X0 = 96, Y0 = 26;
@@ -22,7 +23,7 @@ export function makeEvening(G, opts = {}) {
   music('kvall');
   const s = G.save;
   let tab = opts.tab || 'dagen';
-  let overlay = null;              // { kind: 'upgrade' | 'hired', ... }
+  let overlay = opts.vinter ? { kind: 'vinter', ...opts.vinter } : null;   // { kind: 'upgrade' | 'hired' | 'vinter', ... }
   let flash = null, flashT = 0;    // kort kritmeddelande
   let tm = 0;
   const say = (m) => { flash = m; flashT = 2.2; };
@@ -330,6 +331,21 @@ export function makeEvening(G, opts = {}) {
       txt(ctx, s2, x + (w >> 1), yc + 39, GOLD, { align: 'center' });
     }
   }
+  // Vinterrushen: dagens utmaning klarad (js/handelse.js, delas ut i day.js finish)
+  function drawVinterOverlay(ctx) {
+    dim(ctx, 0.65);
+    const x = 72, y = 46, w = 240, h = 124;
+    card(ctx, x, y, w, h, { tape: true, tint: 0xeef4ff });
+    txt(ctx, ht('rubrik'), x + w / 2, y + 12, '#1e5a9a', { font: BIG, align: 'center' });
+    txt(ctx, ht('rad', overlay.happy), x + w / 2, y + 28, '#3a3028', { align: 'center' });
+    txt(ctx, '+' + kr(overlay.kr), x + w / 2, y + 44, '#2f8f46', { font: BIG, align: 'center' });
+    txt(ctx, t('+{0} pommes', overlay.fries), x + w / 2, y + 58, '#3a3028', { align: 'center' });
+    for (let i = 0; i < 22; i++) {   // snö i stället för konfetti
+      const cx = x + 8 + ((i * 47) % (w - 16)), cy = y + 6 + ((i * 29 + tm * 18) % (h - 12));
+      ctx.fillStyle = i % 3 ? '#cfe0f4' : '#8ad8ff'; ctx.fillRect(Math.round(cx + Math.sin(tm + i) * 3), Math.round(cy), 2, 2);
+    }
+    btn(ctx, 'closeov', x + w / 2 - 40, y + h - 28, 80, 20, ht('ok'), { style: 'basil', font: BIG });
+  }
   function drawUpgradeOverlay(ctx) {
     dim(ctx, 0.65);
     const x = 62, y = 40, w = 260, h = 140;
@@ -366,6 +382,7 @@ export function makeEvening(G, opts = {}) {
       else if (tab === 'lokal') drawLokal(ctx);
       if (flash && flashT > 0) { const w = tw(flash) + 10; ctx.fillStyle = INK; ctx.fillRect(236 - (w >> 1), 196, w, 11); txt(ctx, flash, 236, 199, GOLD, { align: 'center' }); }
       if (overlay?.kind === 'hire') drawHirePanel(ctx);
+      else if (overlay?.kind === 'vinter') drawVinterOverlay(ctx);
       else if (overlay) drawUpgradeOverlay(ctx);
       drawHud(ctx, s);
     },
@@ -398,7 +415,7 @@ export function makeEvening(G, opts = {}) {
       else if (id === '__disabled') play('fel');
     },
     key(code) { if (code === 'Enter' && !overlay) G.goto('day'); if (code === 'Escape' && overlay) overlay = null; },
-    _debug: { setTab(v) { tab = v; }, openHire(role) { overlay = { kind: 'hire' }; hireRole = role || null; }, close() { overlay = null; }, tab: () => tab },
+    _debug: { overlay: () => overlay?.kind || null, setTab(v) { tab = v; }, openHire(role) { overlay = { kind: 'hire' }; hireRole = role || null; }, close() { overlay = null; }, tab: () => tab },
   };
 }
 export { STAGES, ING };
