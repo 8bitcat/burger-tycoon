@@ -18,6 +18,8 @@ import { startNotify, SERVER } from './notify.js';
 import { makeVanner } from './vanner.js';
 import { makeFlerspelare } from './scenes/flerspelare.js';
 import { LANG } from './i18n.js';
+import { gcLogin, gcSync } from './gamecenter.js';
+import { gift } from './gava.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s (på webben gör den ingenting)
 
@@ -57,7 +59,7 @@ const G = {
   speed: 1,                                    // testerna kan snabba upp tiden (__pp.speed)
   noGuide: !!navigator.webdriver || location.search.includes('ingenguide'),   // guiden första dagen stängs av i de automatiska testerna (guide-test slår på den)
   hasSave() { return !!G.save && (G.save.day > 1 || G.save.phase === 'evening'); },
-  persist() { if (G.save) save(G.save); },
+  persist() { if (G.save) { save(G.save); try { gcSync(G.save, gift().run); } catch { /* Game Center får aldrig stoppa spelet */ } } },
   newGame() { wipe(); G.save = newGame(); claimPendingCash(G.save); G.persist(); G.goto('day'); },
   startGame() {
     // första starten går rakt in i dagen (spelet först)
@@ -101,6 +103,8 @@ startShop((k) => G.onPurchase(k));
 G.V = makeVanner({ server: SERVER, key: 'burgertycoon.van', lang: () => LANG });
 G.V.narvaro(() => (G.scene?.name === 'day' && !G.scene.besok && G.save ? { stalle: stageOf(G.save).name, steg: G.save.stage || 1, dag: G.save.day || 1 } : null));
 startNotify(G);
+// Game Center (1.1): tyst inloggning utan await; när spelaren är inloggad skickas det som finns i sparfilen
+gcLogin().then((r) => { if (r?.authenticated && G.save) gcSync(G.save, gift().run); }).catch(() => {});
 window.__pp = { G, ui, get speed() { return G.speed; }, set speed(v) { G.speed = v; }, toClient, scene: null };
 
 // spelpixel → CSS-pixel i fönstret (testerna klickar med den)

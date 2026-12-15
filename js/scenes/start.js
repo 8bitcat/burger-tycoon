@@ -10,6 +10,7 @@ import { COOK_LOOK } from './day.js';
 import { play, isMuted, setMuted, music } from '../sound.js';
 import { t, kr, LANG, LANGS, setLang, langName } from '../i18n.js';
 import { VERSION, APP_STORE_ID } from '../config.js';
+import { gcState, gcShow } from '../gamecenter.js';
 
 // «Fler spel från 8bitcat» (Carl 15 dec, Kontrolltornet «Dela + Fler spel»): listan kommer från
 // https://appar.8bitcat.io/flerspel via js/flerspel8.js (App Store direkt, bara våra spel som är ute, uppdateras av sig
@@ -224,6 +225,8 @@ export function makeStart(G) {
       btn(ctx, 'more', 6, 6, 58, 14, t('Fler spel'), { style: 'paper', font: SMALL });
       btn(ctx, 'ljud', 68, 6, 18, 14, '', { style: 'paper', icon: isMuted() ? ICONS.soundOff : ICONS.sound });
       btn(ctx, 'butik', 90, 6, 48, 14, t('Butik'), { style: 'paper', font: SMALL, icon: ICONS.coin });
+      // Game Center (1.1): bara i appen, när Game Center finns – topplistor och prestationer i Apples egen ruta
+      if (gcState().available) btn(ctx, 'gamecenter', 142, 6, 18, 14, '', { style: 'paper', icon: ICONS.trophy });
       if (has) {
         const g = gift();
         // högra hörnet, så att neonskylten på taket står fri; sviten med lågan under knappen
@@ -265,6 +268,7 @@ export function makeStart(G) {
       if (r.id === 'flerspelare') { play('click'); G.st8?.('flerspelare'); G.goto('flerspelare'); return; }
       if (r.id === 'ljud') { setMuted(!isMuted()); play('click'); return; }
       if (r.id === 'butik') { G.openShop?.('start'); return; }
+      if (r.id === 'gamecenter') { play('click'); G.st8?.('gamecenter'); gcShow('dashboard'); return; }
       if (r.id === 'play') { play('click'); G.startGame(); }
       else if (r.id === 'new') {
         if (confirmNew > 0) { play('click'); G.newGame(); }

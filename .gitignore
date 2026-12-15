@@ -8,3 +8,5 @@ app/ios/App/build/
 app/store/film/
 
 .vscode/
+gc-uppladdning.log
+.claude/

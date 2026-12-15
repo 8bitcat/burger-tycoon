@@ -39,13 +39,23 @@ tr -d '\r' < "$IOS/SceneDelegate.swift" > "$UT/Sources/$APPNAMN/SceneDelegate.sw
 
 mkdir -p "$UT/plugins"
 for p in @capacitor-community/in-app-review @capacitor/app @capacitor/local-notifications @capacitor/push-notifications \
-         @capgo/capacitor-updater @capgo/native-purchases; do
+         @capgo/capacitor-updater @capgo/native-purchases @capacitor/share; do
   n=${p#*/}
   rsync -a --exclude android --exclude node_modules "$APP/node_modules/$p/" "$UT/plugins/$n/"
   # npm-paketen saknar ibland testmappar som deras Package.swift pekar på (capgo-updater) – SwiftPM vägrar då
   grep -oE 'path: *"[^"]+"' "$UT/plugins/$n/Package.swift" | sed -E 's/path: *"([^"]+)"/\1/' | while read -r d; do
     if [ ! -e "$UT/plugins/$n/$d" ]; then mkdir -p "$UT/plugins/$n/$d"; echo "// tom (saknas i npm-paketet)" > "$UT/plugins/$n/$d/Tom.swift"; fi
   done
+done
+# egna plugins i app/plugins/ (1.1: burger-gamecenter = Game Center). I node_modules är de bara en länk (npm file:),
+# så de kopieras direkt från källan. mall/Package.swift pekar på plugins/<mappnamn>.
+for d in "$APP"/plugins/*/; do
+  [ -f "$d/Package.swift" ] || continue
+  n=$(basename "$d")
+  rsync -a --exclude android --exclude node_modules "$d" "$UT/plugins/$n/"
+done
+grep -oE 'path: "plugins/[^"]+"' "$UT/Package.swift" | sed -E 's/path: "([^"]+)"/\1/' | while read -r p; do
+  [ -f "$UT/$p/Package.swift" ] || { echo "Package.swift pekar på $p men den pluginen kopierades inte"; exit 1; }
 done
 
 mkdir -p "$UT/res"

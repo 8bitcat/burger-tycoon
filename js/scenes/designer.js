@@ -201,6 +201,7 @@ export function makeDesigner(G, { slot = 0 } = {}) {
         const ok = setMenuBurger(s, slot, p);
         if (ok === 'dup') { play('fel'); say(t('Den burgaren finns redan på menyn')); return; }
         if (ok === 'bench') { play('fel'); say(t('Disken rymmer {0} bröd/biffar och {1} pålägg', BENCH_LEFT, BENCH_RIGHT)); return; }
+        s.designed = true;   // Game Center: egen_burgare (js/gamecenter.js gcMal)
         G.persist(); play('buy');
         G.goto('evening', { tab: 'meny' });
       }
