@@ -44,7 +44,13 @@ export const FR_OIL = 72, FR_FRONT = 78, FR_RAIL = 54;
 export const WARM = { x0: 176, x1: 196, lamp: 40, tray: 76, front: 82, bot: 96 };
 // Passet: brickstapeln vid trays, smörpapperet vid paper
 export const PASS = { x0: 200, x1: 252, top: 68, front: 74, base: 92, trays: 212, paper: 238 };
-export const RAIL = { x0: 201, x1: 251, y: 32 };          // lappskenan (day.js klämmer lapparna på y 34)
+export const RAIL = { x0: 201, x1: 251, y: 32 };          // lappskenan i vagnen (day.js klämmer lapparna 2 px under)
+// I Hörndinern sitter skenan under det röda bandet, eftersom det höga fönstret ligger ovanför (regnet, 16 dec)
+export const railY = (stage) => (stage >= 2 ? 43 : RAIL.y);
+// Regndagar (js/regn.js): glaset där regnet syns, och pölarna på grusplanen i steg 1 ([cx, cy, rx, ry])
+export const GLASS = { 1: [[139, 29, 160, 42], [268, 63, 274, 69]], 2: [[201, 24, 225, 34], [227, 24, 252, 34]] };
+export const PUDDLES = [[300, 196, 9, 2], [342, 184, 7, 1.6], [372, 202, 8, 2], [318, 108, 6, 1.4], [150, 204, 10, 2], [100, 210, 8, 1.6], [232, 198, 6, 1.4]];
+let WET = false;                          // paintRoom(…, { regn: true }): grå himmel, blött grus och pölar
 export const TRASH = { x0: 1, x1: 23, y0: 78, y1: 99 };
 export const ISL = { x0: 18, x1: 262, top: 108, front: 124, base: 140 };
 export const WS = { x: 140, y: 115 };     // skärbrädans mitt (brädan x 128–152)
@@ -153,6 +159,7 @@ function dinerWall(x, y) {                                   // steg 2: mint mat
 }
 // ute (steg 1): himmel, moln, åsar, landsvägen långt bort, åkerkant
 function outside(x, y) {
+  if (WET) return wetOutside(x, y);
   const hf = 62 + 3 * Math.sin(x * 0.045) + 2 * Math.sin(x * 0.11 + 1);
   const hn = 69 + 3 * Math.sin(x * 0.06 + 2) + 1.5 * Math.sin(x * 0.17);
   if (y >= 80) return y < 84 ? (y === 80 ? 0xa8c060 : mix(0x9ab450, 0xb8a87a, (y - 80) / 4)) : gravel(x, y);
@@ -162,6 +169,21 @@ function outside(x, y) {
   let c = mix(0x6ec4f0, 0xc4ecf8, (y - 18) / 48 + (bayer(x, y) - 0.5) * 0.12);
   for (const [cx, cy, rx, ry] of [[300, 27, 13, 4], [311, 24, 8, 4], [366, 30, 12, 3], [357, 27, 7, 3], [272, 40, 9, 3], [280, 38, 6, 3]]) {
     if (inEll(x, y, cx, cy, rx, ry)) { c = y > cy + ry * 0.3 ? 0xdcecf6 : 0xfafcff; break; }
+  }
+  return c;
+}
+
+// samma utsikt en regndag: låga grå moln, grå åsar och en blöt landsväg
+function wetOutside(x, y) {
+  const hf = 62 + 3 * Math.sin(x * 0.045) + 2 * Math.sin(x * 0.11 + 1);
+  const hn = 69 + 3 * Math.sin(x * 0.06 + 2) + 1.5 * Math.sin(x * 0.17);
+  if (y >= 80) return y < 84 ? (y === 80 ? 0x7a8a5a : mix(0x6e7e4a, 0x8a8068, (y - 80) / 4)) : gravel(x, y);
+  if (y >= 76) return y === 76 || y === 79 ? 0x7a7e80 : (y === 77 && (x % 9) < 4 ? 0xc8ccc8 : 0x5a5e64);
+  if (y >= hn) return y < hn + 1.5 && bayer(x, y) < 0.6 ? 0x7a9a64 : mix(0x5e7e52, 0x506a46, (y - hn) / 8);
+  if (y >= hf) return y < hf + 1 ? 0x9aaab0 : 0x84969c;
+  let c = mix(0x7c8794, 0xaab4be, (y - 18) / 48 + (bayer(x, y) - 0.5) * 0.12);
+  for (const [cx, cy, rx, ry] of [[300, 27, 16, 5], [316, 24, 10, 4], [362, 30, 15, 4], [350, 26, 9, 4], [272, 40, 11, 4], [284, 37, 7, 3], [334, 34, 10, 3]]) {
+    if (inEll(x, y, cx, cy, rx, ry)) { c = y > cy + ry * 0.3 ? 0x6c7682 : 0x8e98a4; break; }
   }
   return c;
 }
@@ -188,6 +210,15 @@ function gravel(x, y) {                                      // grusplanen
     else if (y === py + hh && x >= px && x <= px + 2) c = mul(c, 0.84);
   }
   if (y > 150 && y < 182 && bayer(x, y) < 0.3) c = mul(c, 0.94);   // upptrampad stig mot borden
+  if (WET) {                                                 // regn: mörkare, blött grus och pölar som speglar den grå himlen
+    c = mix(mul(c, 0.74), 0x4a5866, 0.16);
+    for (const [cx, cy, rx, ry] of PUDDLES) {
+      if (!inEll(x, y, cx, cy, rx, ry)) continue;
+      const top = !inEll(x, y - 1, cx, cy, rx, ry), bot = !inEll(x, y + 1, cx, cy, rx, ry);
+      c = top ? 0x56606a : bot ? 0xc4ccd2 : mix(0x8c98a4, 0xaab4bc, (y - cy + ry) / (2 * ry) + (bayer(x, y) - 0.5) * 0.2);
+      break;
+    }
+  }
   return c;
 }
 function checker(x, y) {                                     // dinerns rutgolv
@@ -258,7 +289,8 @@ function truckPanel(x, y) {
   return c;
 }
 
-export function paintRoom(stage, menu = []) {
+export function paintRoom(stage, menu = [], opt = {}) {
+  WET = !!opt.regn;
   const P = new Pix(FW, FH);
   const s2 = stage >= 2;
   // taket
@@ -290,7 +322,7 @@ export function paintRoom(stage, menu = []) {
   if (!s2) paintTruckBody(P);
   else { P.darken(ISL.x0 + 2, ISL.base, ISL.x1 - ISL.x0, 1, 0.62); P.darken(ISL.x0 + 4, ISL.base + 1, ISL.x1 - ISL.x0 - 4, 1, 0.8); }
   P.darken(PASS.x0, PASS.base, PASS.x1 - PASS.x0, 1, 0.7);
-  if (s2) { paintDinerLeft(P); paintNeon(P); paintPillar2(P); } else { paintTruckLeft(P); paintWindow(P); paintBulb(P); paintDoor(P); }
+  if (s2) { paintDinerLeft(P); paintNeon(P); paintPillar2(P); paintDinerWindow(P); } else { paintTruckLeft(P); paintWindow(P); paintBulb(P); paintDoor(P); }
   paintHood(P, s2);
   paintGriddle(P, s2);
   paintFryer(P, s2);
@@ -302,6 +334,7 @@ export function paintRoom(stage, menu = []) {
   P.box(0, 0, FW, FH, 0x0e0d12);
   const cv = P.flush(), c2 = cv.getContext('2d');
   if (!s2) paintLogo(c2);
+  WET = false;
   // burgarna på menytavlan (samma sprites som i spelet, om burger-art.js har dem)
   const pitch = menuPitch(menu);
   menu.forEach((r, i) => {
@@ -414,7 +447,7 @@ function paintDoor(P) {
   P.box(262, 55, 17, 50, 0x3e2420);
   for (let y = 59; y < 72; y++) for (let x = 265; x < 276; x++) {    // runt fönster
     const d = Math.hypot(x + 0.5 - 270.5, y + 0.5 - 65.5);
-    if (d < 5.5) P.px(x, y, d > 4.5 ? 0x3e434b : d > 3.6 ? 0xdde3e9 : (x + y) % 5 === 0 ? 0xeaf6fc : mix(0x8acbe8, 0x5a9ac0, (y - 61) / 9));
+    if (d < 5.5) P.px(x, y, d > 4.5 ? 0x3e434b : d > 3.6 ? 0xdde3e9 : (x + y) % 5 === 0 ? (WET ? 0xc4ccd4 : 0xeaf6fc) : WET ? mix(0x8e98a4, 0x6a747e, (y - 61) / 9) : mix(0x8acbe8, 0x5a9ac0, (y - 61) / 9));
   }
   P.rect(274, 84, 2, 4, 0xeef3f6); P.px(275, 87, 0x5a646e);     // handtaget
   // fällsteget
@@ -527,6 +560,27 @@ function paintPillar2(P) {
     let c = x === KX1 - 1 || x === KX1 + 11 ? 0x5a646e : x === KX1 ? 0x8e98a4 : x === KX1 + 1 ? 0xffffff : x >= KX1 + 9 ? 0xc8ccc6 : mix(0xf6f6f2, 0xdcdcd4, (x - KX1 - 2) / 7);
     if (!cap && (y === 36 || y === 42)) c = 0x1e1a1e; else if (!cap && y > 36 && y < 42) c = x === KX1 + 1 ? 0xf0645a : x >= KX1 + 9 ? 0xa8201a : 0xd8342c;
     if (cap) { c = y === 22 || y === 79 ? 0xf6fafc : y === 24 || y === 83 ? 0x5a646e : mix(0xdde3e9, 0x9aa4ae, (x - KX1) / 12); if (x === KX1 - 1 || x === KX1 + 11) c = 0x4a525c; }
+    P.px(x, y, c);
+  }
+}
+// högt fönster ovanför passet (16 dec, Carl: «visa att det regnar i fönstren»): två rutor i kromram, utsikt mot
+// grannhusens tak; en regndag grå himmel (regnet ritas av js/regn.js i GLASS[2])
+function paintDinerWindow(P) {
+  const x0 = 199, x1 = 254, y0 = 22, y1 = 36;
+  P.darken(x0 + 1, y1, x1 - x0, 1, 0.8);
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const fr = Math.min(x - x0, x1 - 1 - x, y - y0, y1 - 1 - y), mid = x === 226 || x === 225;
+    let c;
+    if (fr === 0) c = 0x3e434b;
+    else if (fr === 1 || mid) c = x === 225 || y === y0 + 1 || x === x0 + 1 ? 0xf6fafc : x === 226 ? 0x9aa4ae : y === y1 - 2 ? 0x8e98a4 : 0xdde3e9;
+    else {
+      const roof = 32 - Math.round(2 * Math.abs(Math.sin(x * 0.19)) + ((x >> 3) & 1));   // grannhusens tak och skorstenar
+      if (y >= roof) c = WET ? (y === roof ? 0x6a5a5e : 0x5a4a50) : (y === roof ? 0xa86a5a : 0x8a4e44);
+      else if ((x % 17 === 3 || x % 17 === 4) && y >= roof - 2) c = WET ? 0x5a4a50 : 0x7a443c;
+      else c = WET ? mix(0x7c8794, 0xa4aeb8, (y - y0) / 12 + (bayer(x, y) - 0.5) * 0.15) : mix(0x7ec8ee, 0xc8ecf8, (y - y0) / 12 + (bayer(x, y) - 0.5) * 0.15);
+      const d = (x - x0) + (y - y0);                          // reflexer i glaset
+      if (d % 23 === 9 || d % 23 === 10) c = mix(c, 0xffffff, 0.35);
+    }
     P.px(x, y, c);
   }
 }
@@ -744,8 +798,9 @@ function paintWarmer(P, s2) {
 // ---------- passet: lappskenan, brickstapeln och smörpapperet ----------
 function paintPass(P, s2) {
   const { x0, x1, top, front, base, trays, paper } = PASS;
-  P.hl(RAIL.x0, RAIL.y, RAIL.x1 - RAIL.x0, 0xeef3f6); P.hl(RAIL.x0, RAIL.y + 1, RAIL.x1 - RAIL.x0, 0x8e98a4); P.darken(RAIL.x0, RAIL.y + 2, RAIL.x1 - RAIL.x0, 1, 0.85);
-  for (const ex of [RAIL.x0 - 1, RAIL.x1]) P.rect(ex, RAIL.y - 1, 1, 4, 0x3e434b);
+  const ry = railY(s2 ? 2 : 1);
+  P.hl(RAIL.x0, ry, RAIL.x1 - RAIL.x0, 0xeef3f6); P.hl(RAIL.x0, ry + 1, RAIL.x1 - RAIL.x0, 0x8e98a4); P.darken(RAIL.x0, ry + 2, RAIL.x1 - RAIL.x0, 1, 0.85);
+  for (const ex of [RAIL.x0 - 1, RAIL.x1]) P.rect(ex, ry - 1, 1, 4, 0x3e434b);
   // skåpet
   for (let y = top; y < base; y++) for (let x = x0; x < x1; x++) {
     let c;

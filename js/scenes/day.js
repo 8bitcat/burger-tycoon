@@ -12,8 +12,9 @@ import {
 } from '../burger-art.js';
 import {
   FW, FH, WALL_B, MENU, menuH, menuIndexAt, GRS, GR_TOP, GR_FRONT, FRS, FR_OIL, FR_RAIL, WARM, PASS, ISL, WS, STAND_Y, BINS, AISLE_Y, TABLES_ALL, TAKE, SIGN,
-  paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, lampGlow, drawLights,
+  paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, lampGlow, drawLights, railY,
 } from '../room.js';
+import { regnDag, makeRegn, drawWet, drawSay, regnRad, paintWetSign } from '../regn.js';
 import { ING, GROUPS, GROUP, DAY_SECONDS, OPEN_H, CLOSE_H, MAX_TOPS, FRY_BATCH, WARM_MAX, recipeKey, needsOf } from '../data.js';
 import { stageOf as stageInfo, endDay, seedRng, benchIds } from '../state.js';
 import { starsFor } from '../taste.js';
@@ -82,7 +83,12 @@ export function makeDay(G, opts = {}) {
   let warm = 0;
   let workT = 0, trashT = 0, hover = null, closing = false, doneT = 0, finished = false, outOfStockT = 0;
   const cache = {};
-  const bg = () => (cache.bg ||= paintRoom(stageN, s.menu));
+  // regndag (js/regn.js, Carl 16 dec): blöt bakgrund, regn ute och i fönstren, blöta gäster som skakar av sig och pratar om regnet.
+  // Hos en vän (besok) kommer gästerna från värden, så där regnar det inte.
+  const regn = !besok && regnDag(s), R = regn ? makeRegn(stageN) : null;
+  let regnT = 5;
+  const say = (k, kind) => { k.say = { s: regnRad(kind), t: 2.8 }; };
+  const bg = () => (cache.bg ||= paintRoom(stageN, s.menu, { regn }));
   const benchImg = () => (cache.bench ||= paintBench(stageN));
   const tableImg = () => (cache.table ||= paintTable(stageN));
   const chairImg = () => (cache.chair ||= paintChair(stageN));
@@ -182,11 +188,12 @@ export function makeDay(G, opts = {}) {
     if (tk) k.spot = sps[(Math.random() * sps.length) | 0]; else k.table = tbs[(Math.random() * tbs.length) | 0];
     k.path = walkPath(k);
     if (now) { const [x, y] = k.path[k.path.length - 1]; k.x = x; k.y = y; k.path = []; k.state = 'sit'; k.dir = 'down'; }
+    if (regn) { k.wet = 1; k.shakeAt = !now; }   // blöt; skakar av sig innanför dörren
     customers.push(k);
     if (!now) play('door');
     return k;
   }
-  const leave = (k) => { k.state = 'leave'; k.path = leavePath(k); };
+  const leave = (k) => { k.state = 'leave'; k.path = leavePath(k); if (regn && !closing && Math.random() < 0.45) say(k, 'ut'); };
   const lowRow = (k) => k.take || k.table.y > AISLE_Y;
   const tipOf = (k) => Math.round(k.y) - (k.take ? 40 : 36);
   function bubbleRect(k) {
@@ -662,7 +669,7 @@ export function makeDay(G, opts = {}) {
   }
   function drawTickets(ctx) {
     customers.filter((k) => k.state === 'sit').slice(0, 5).forEach((k, i) => {
-      const x = PASS.x0 + 3 + i * 10, y = 34, left = k.patience / k.pmax;
+      const x = PASS.x0 + 3 + i * 10, y = railY(stageN) + 2, left = k.patience / k.pmax;
       ctx.fillStyle = 'rgba(40,30,20,0.25)'; ctx.fillRect(x + 1, y + 1, 9, 13);
       ctx.fillStyle = '#fffdf6'; ctx.fillRect(x, y, 9, 13);
       for (let zx = 0; zx < 9; zx += 2) { ctx.fillStyle = '#fffdf6'; ctx.fillRect(x + zx, y + 13, 1, 1); }   // kvittots taggiga kant
@@ -958,6 +965,23 @@ export function makeDay(G, opts = {}) {
   // matsalens sorl (16 dec, Carl): i plåtvagnen bara köket; från Hörndinern ett restauranglager som växer med gästerna
   const crowdAt = () => (stageN >= 2 && !closing ? Math.min(1, customers.filter((k) => k.state !== 'leave').length / 6) : 0);
 
+  function updRegn(dt) {
+    R.update(dt);
+    for (const k of customers) {
+      if (k.say && (k.say.t -= dt) <= 0) k.say = null;
+      if (k.state === 'gone') continue;
+      if (stageN >= 2 && k.state !== 'walk') k.wet = Math.max(0.5, k.wet - dt * 0.02);   // inne torkar de lite, men förblir blöta
+      if (Math.random() < dt * (stageN >= 2 ? 1.1 : 1.7) * (k.wet || 0)) R.drip(k.x + (Math.random() * 10 - 5), k.y - 30 + Math.random() * 16, k.y + Math.random() * 2);
+    }
+    if (closing) return;
+    // någon säger något om regnet då och då: gäster som äter, eller väntar i nedre raden (bubblan sitter då vid sidan)
+    if ((regnT -= dt) <= 0) {
+      regnT = 6 + Math.random() * 7;
+      const cand = customers.filter((k) => !k.say && (k.state === 'eat' || (k.state === 'sit' && lowRow(k))));
+      if (cand.length) say(cand[(Math.random() * cand.length) | 0], 'mitt');
+    }
+  }
+
   const api = {
     name: 'day',
     update(dt) {
@@ -966,6 +990,7 @@ export function makeDay(G, opts = {}) {
       loop('fras', !closing && grill.some((g) => g) ? 1 : 0);
       loop('bubbel', !closing && baskets.some((b) => b.down) ? 1 : 0);
       crowdLevel(crowdAt());
+      if (R) updRegn(dt);
       if (closing) {
         doneT += dt;
         for (const k of customers) if (k.state === 'walk' || k.state === 'leave') stepCust(k, dt);
@@ -1048,6 +1073,7 @@ export function makeDay(G, opts = {}) {
     },
     draw(ctx) {
       ctx.drawImage(bg(), 0, 0);
+      if (R) { R.drawGlass(ctx); R.drawFloor(ctx); }
       drawGrill(ctx);
       drawFryer(ctx);
       drawWarm(ctx);
@@ -1090,22 +1116,26 @@ export function makeDay(G, opts = {}) {
           if (k && k.state === 'eat') { const sp = tableTray(k.served, k.servedFries, k.eat < 2); ctx.drawImage(sp, tb.x + 12 - (sp.width >> 1), tb.y - ti.height - sp.height + 4); }
         } });
       }
+      if (R && stageN >= 2) { const ws = cache.wetSign ||= paintWetSign(); list.push({ fy: 202, draw: () => ctx.drawImage(ws, 376 - 6, 202 - 16) });  }   // skylten till höger om TA MED-kön, utanför gångarna
       for (const k of customers) list.push({ fy: k.y, draw: () => {
         const moving = k.state === 'walk' || k.state === 'leave';
         const withBag = !!k.bag && k.state === 'leave';
         const frame = withBag ? [7, 9, 8, 9][Math.floor(tm * 8.5 + k.id * 0.37) % 4] : moving ? WALK_SEQ[Math.floor(tm * 8.5 + k.id * 0.37) % 4] : k.take ? (Math.sin(tm * 1.7 + k.id) > 0.93 ? 4 : 0) : k.state === 'eat' ? 6 : 5;
         const bag = withBag && (() => { const sp = bagSprite(k.bag[0], k.bag[1]); ctx.drawImage(sp, Math.round(k.x) - (sp.width >> 1) + (k.dir === 'right' ? 6 : k.dir === 'left' ? -6 : 0), Math.round(k.y) - 12 - (sp.height - 1)); });
         if (bag && k.dir === 'up') bag();
-        drawPerson(ctx, k.x, k.y, k.look, moving ? k.dir : 'down', frame);
+        const sk = k.shake > 0, jx = sk ? Math.round(Math.sin(tm * 46) * 1.4) : 0;   // skakar av sig: ±1 px fram och tillbaka
+        drawWet(ctx, k.x + jx, k.y, k.wet, (c, x, y) => drawPerson(c, x, y, k.look, sk ? 'down' : moving ? k.dir : 'down', sk ? 0 : frame));
         if (bag && k.dir !== 'up') bag();
       } });
       list.sort((a, b) => a.fy - b.fy).forEach((d) => d.draw());
+      if (R) R.drawOutside(ctx);
       // värmelampan, slingan och neonen: glöden ovanpå med lighter, de levande lamporna varje bildruta
       const glow = cache.glow ||= lampGlow(stageN);
       if (glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.82 + Math.sin(tm * 1.3) * 0.12; ctx.drawImage(glow, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
       drawLights(ctx, stageN, tm, -1);
       drawParts(ctx);
       for (const k of customers) if (k.state === 'sit') drawOrderBubble(ctx, k);
+      for (const k of customers) if (k.say && k.state !== 'gone') drawSay(ctx, k.x, Math.round(k.y) - 37, k.say.s, Math.min(1, k.say.t / 0.3));
       if (hover && !closing) {
         const w = textW(SMALL, hover.name) + 4;
         const hx = hover.k === 'bin' ? hover.bin.x : hover.k === 'bank' ? WS.x : hover.k === 'grill' ? SLOT_X[hover.slot] : hover.k === 'fry' ? BASK_X[hover.slot]
@@ -1143,6 +1173,8 @@ export function makeDay(G, opts = {}) {
     _debug: null,
   };
   function stepCust(k, dt) {
+    if (k.shakeAt && k.state === 'walk' && k.x <= FW - 16) { k.shakeAt = false; k.shake = 1.3; k.dir = 'down'; R?.shake(k.x, k.y); say(k, 'in'); }
+    if (k.shake > 0) { k.shake -= dt; if (k.state === 'walk') return; }
     const sp = (k.state === 'walk' ? 36 : 42) * dt, wp = k.path[0];
     if (wp) {
       const dx = wp[0] - k.x, dy = wp[1] - k.y, d = Math.hypot(dx, dy);
@@ -1158,6 +1190,9 @@ export function makeDay(G, opts = {}) {
     time: () => tm,
     setTime(v) { tm = v; },
     calm() { custIn = 1e9; },
+    walkIn(wish = 0, takeAway = false) { const k = spawn(false, wish, takeAway, false); return k ? k.id : null; },
+    regnSay(kind = 'mitt') { const k = customers.find((c) => c.state === 'eat' || (c.state === 'sit' && lowRow(c))); if (k) say(k, kind); return k ? k.say.s : null; },
+    regn: () => ({ regn, n: R ? R._n() : null, wet: customers.filter((k) => k.wet > 0).length, say: customers.filter((k) => k.say).map((k) => k.say.s), shake: customers.filter((k) => k.shake > 0).length }),
     forceCustomer(wish = 0, takeAway = false, fries = false) { const k = spawn(true, wish, takeAway, fries); return k ? { id: k.id, wish: k.wish, take: k.take, fries: k.fries } : null; },
     customers: () => customers.map((k) => ({ id: k.id, wish: k.wish, take: k.take, fries: k.fries, state: k.state, x: Math.round(k.x), y: Math.round(k.y), group: k.group, patience: +k.patience.toFixed(1) })),
     recipe: (i) => ({ ...menu[i] }),
