@@ -2,11 +2,13 @@
 // audio/README.md), spelade med WebAudio. Filerna laddas i bakgrunden efter första trycket. Tills en fil finns, eller
 // om den inte går att ladda, spelas det gamla syntljudet som reserv. Inga köpta ljud, inget från molnet.
 import { AUDIO_FILES } from './config.js';
-let ac = null, master = null, sfxBus = null, musicBus = null, muted = false;
+let ac = null, master = null, sfxBus = null, musicBus = null, muted = false, musicOff = false;
 const MASTER = 0.9;
 // ljud av/på (knappen på startskärmen) – sparas i telefonen
 const LJUD_KEY = 'burgertycoon.ljud';
-try { muted = localStorage.getItem(LJUD_KEY) === 'av'; } catch { /* ingen lagring */ }
+// musik av/på för sig (notknappen på startskärmen, 1.1.3) – effekterna låter ändå
+const MUSIK_KEY = 'burgertycoon.musik';
+try { muted = localStorage.getItem(LJUD_KEY) === 'av'; musicOff = localStorage.getItem(MUSIK_KEY) === 'av'; } catch { /* ingen lagring */ }
 
 // ---------- tabellerna ----------
 // spelets namn → { f: fil i audio/sfx/, v: volym 0..1, j: slumpad tonhöjd ±, med: [[annat ljud, fördröjning s]] }
@@ -42,8 +44,9 @@ const SFX = {
 };
 // slingor som spelet styr med loop(namn, nivå 0..1): fil + full volym
 const LOOPS = { fras: { f: 'fras', v: 0.3 }, bubbel: { f: 'bubbel', v: 0.28 } };   // hällen fräser, frityren bubblar
-// musik: namn → fil i audio/music/ + volym
-const MUSIC = { dag: { f: 'dag', v: 0.3 }, kvall: { f: 'kvall', v: 0.34 } };
+// musik: namn → fil i audio/music/ + volym. Lugn bakgrundsmusik (16 dec, «för stressiga låtar»): filerna ligger på
+// −20 LUFS och spelas klart lägre än effekterna (effekterna ≈ −33 LUFS ut, musiken ≈ −38).
+const MUSIC = { meny: { f: 'meny', v: 0.13 }, dag: { f: 'dag', v: 0.13 }, kvall: { f: 'kvall', v: 0.13 } };
 
 // ---------- laddning ----------
 const buf = {};            // nyckel → AudioBuffer (null = gick inte att ladda)
@@ -80,7 +83,7 @@ export function unlockAudio() {
       ac = new AC();
       master = ac.createGain(); master.gain.value = muted ? 0 : MASTER; master.connect(ac.destination);
       sfxBus = ac.createGain(); sfxBus.gain.value = 0.36; sfxBus.connect(master);   // som förut (0,32) med volymtabellen
-      musicBus = ac.createGain(); musicBus.connect(master);
+      musicBus = ac.createGain(); musicBus.gain.value = musicOff ? 0 : 1; musicBus.connect(master);
       preload();
       if (want) { const w = want; want = null; curName = null; music(w); }
     }
@@ -94,6 +97,12 @@ export function setMuted(m) {
   if (master) { master.gain.cancelScheduledValues(0); master.gain.value = muted ? 0 : MASTER; }
 }
 export const isMuted = () => muted;
+export function setMusicOff(m) {
+  musicOff = !!m;
+  try { localStorage.setItem(MUSIK_KEY, musicOff ? 'av' : 'pa'); } catch { /* ingen lagring */ }
+  if (musicBus) { musicBus.gain.cancelScheduledValues(0); musicBus.gain.value = musicOff ? 0 : 1; }
+}
+export const isMusicOff = () => musicOff;
 // i bakgrunden (appen lämnad, skärmen släckt) ska inget låta
 document.addEventListener('visibilitychange', () => {
   if (!ac) return;
@@ -208,7 +217,7 @@ function quietLoops() { for (const n in loops) loop(n, 0); }
 // ---------- musik ----------
 let want = null, cur = null, curName = null, token = 0;
 const FADE = 1.2;
-// music('dag') i köket, music('kvall') på kvällsmenyn; byter med övertoning och slingar utan glapp
+// music('meny') på startskärmen, music('dag') i köket, music('kvall') på kvällsmenyn; byter med övertoning och slingar utan glapp
 export function music(name) {
   if (name && !MUSIC[name]) name = null;
   quietLoops();            // ny scen: ugnens fräs tystnar
@@ -233,7 +242,8 @@ export function music(name) {
 // för testerna: vilka filer som laddats och vilka som inte gick
 window.__ppSound = {
   status: () => ({
-    ctx: !!ac, state: ac?.state, t: ac?.currentTime, muted, music: curName, master: master ? master.gain.value : 0,
+    ctx: !!ac, state: ac?.state, t: ac?.currentTime, muted, musicOff, music: curName, master: master ? master.gain.value : 0,
+    musicBus: musicBus ? musicBus.gain.value : 0, musicVol: curName ? MUSIC[curName].v : 0, sfxBus: sfxBus ? sfxBus.gain.value : 0,
     loaded: Object.keys(buf).filter((k) => buf[k]), failed: Object.keys(buf).filter((k) => !buf[k]),
     loops: Object.fromEntries(Object.entries(loops).map(([n, L]) => [n, L.lv || 0])),
     loopSynth: Object.fromEntries(Object.entries(loops).map(([n, L]) => [n, L.synth])),

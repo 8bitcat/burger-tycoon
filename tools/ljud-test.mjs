@@ -1,6 +1,6 @@
 // Ljudtest för Burger Tycoon: node tools/ljud-test.mjs [--iphone] [--status0]   (port 8971 – aldrig 8792)
 // --status0 låtsas vara Capacitors filserver på iPhone: ljudfilerna kommer med status 0 och ok = false (APPLE-FEL.md).
-// Kontrollerar att alla ljudfiler i audio/ laddas utan 404 och avkodas, att musiken byter mellan dag och kväll,
+// Kontrollerar att alla ljudfiler i audio/ laddas utan 404 och avkodas, att musiken byter mellan meny, dag och kväll, att musiken ligger lägre än effekterna och går att stänga av för sig,
 // att ljud av tystar allt, att ugnens slinga går och tystnar, att musikslingorna har en tät söm, och att konsolen är ren.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,7 +36,7 @@ try {
       return { ok: false, status: 0, statusText: '', url: r.url, headers: r.headers, arrayBuffer: () => r.arrayBuffer(), blob: () => r.blob() };
     };
   });
-  await page.addInitScript(() => { try { localStorage.removeItem('burgertycoon.save'); localStorage.setItem('burgertycoon.lang', 'sv'); localStorage.removeItem('burgertycoon.ljud'); } catch { /* */ } });
+  await page.addInitScript(() => { try { localStorage.removeItem('burgertycoon.save'); localStorage.setItem('burgertycoon.lang', 'sv'); localStorage.removeItem('burgertycoon.ljud'); localStorage.removeItem('burgertycoon.musik'); } catch { /* */ } });
   await page.goto(`http://127.0.0.1:${PORT}/index.html`);
   await page.waitForFunction(() => window.__pp?.scene?.name === 'start');
   // ett tryck på startskärmen (utanför knapparna) låser upp ljudet
@@ -48,7 +48,20 @@ try {
   check(bad.length === 0, `inga 404/fel på ljudfilerna (${bad.join(', ') || 'inga'})`);
   check(st.loaded.length === want && st.failed.length === 0, `alla ${want} filer laddade och avkodade (${st.loaded.length} ok, misslyckade: ${st.failed.join(', ') || 'inga'})`);
   check(files.every((f) => got.has(f)), 'varje fil i audio/ hämtades av spelet');
-  check(st.music === 'kvall', `startskärmen spelar kvällsmusiken (${st.music})`);
+  check(st.music === 'meny', `startskärmen spelar menymusiken (${st.music})`);
+  // musiken ligger klart lägre än effekterna (filerna på −20 LUFS, effekterna runt −18 LUFS gånger effektbussen)
+  check(st.musicVol * st.musicBus <= 0.5 * st.sfxBus, `musiken lägre än effekterna (musik ${st.musicVol} × ${st.musicBus}, effektbuss ${st.sfxBus})`);
+  // musiken av med notknappen på startskärmen: musikbussen tystnar, effekterna låter, valet sparas
+  const tapAt = async (x, y) => { const [a, b] = await page.evaluate(([x, y]) => window.__pp.toClient(x, y), [x, y]); if (PHONE) await page.touchscreen.tap(a, b); else await page.mouse.click(a, b); };
+  await tapAt(77, 31);
+  await sleep(300);
+  st = await page.evaluate(() => window.__ppSound.status());
+  check(st.musicOff && st.musicBus < 0.01 && st.master > 0.5 && !st.muted, `notknappen stänger av musiken men inte effekterna (musikbuss ${st.musicBus}, huvudvolym ${st.master})`);
+  check(await page.evaluate(() => localStorage.getItem('burgertycoon.musik')) === 'av', 'musik av sparas i telefonen');
+  await tapAt(77, 31);
+  await sleep(300);
+  st = await page.evaluate(() => window.__ppSound.status());
+  check(!st.musicOff && st.musicBus > 0.99, `notknappen sätter på musiken igen (musikbuss ${st.musicBus})`);
 
   // ugnens slinga (filen) på startskärmen, där ingen bildruta styr den
   await page.evaluate(async () => (await import('/js/sound.js')).loop('fras', 1));
@@ -80,7 +93,7 @@ try {
   // sömmen i musikslingorna: hoppet mellan sista och första provet (efter AAC-tystnaden) jämfört med vanliga steg
   const seams = await page.evaluate(async () => {
     const out = {};
-    for (const n of ['dag', 'kvall']) {
+    for (const n of ['meny', 'dag', 'kvall']) {
       const ab = await (await fetch(`audio/music/${n}.m4a`)).arrayBuffer();
       const b = await new OfflineAudioContext(2, 44100, 44100).decodeAudioData(ab);
       const x = b.getChannelData(0); let a = 0, e = x.length - 1;

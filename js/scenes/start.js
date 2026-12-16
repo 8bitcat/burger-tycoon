@@ -8,7 +8,7 @@ import { makeStreet } from './gata.js';
 import { aktiv as vinterAktiv, dagarKvar, mal as vinterMal, gavaTagen, utmaningTagen, taGava, ht, GAVA_KR, PRIS_KR } from '../handelse.js';
 import { gift, claim, CARDS, bonusPct } from '../gava.js';
 import { COOK_LOOK } from './day.js';
-import { play, isMuted, setMuted, music } from '../sound.js';
+import { play, isMuted, setMuted, isMusicOff, setMusicOff, music } from '../sound.js';
 import { t, kr, LANG, LANGS, setLang, langName } from '../i18n.js';
 import { VERSION, APP_STORE_ID } from '../config.js';
 import { gcState, gcShow } from '../gamecenter.js';
@@ -103,7 +103,7 @@ const mysteryBox = () => cached('lada', () => {
 });
 
 export function makeStart(G) {
-  music('kvall');
+  music('meny');
   let tm = 0, confirmNew = 0, more = false, morePage = 0, moreMsg = '', moreMsgT = 0, langs = false, vopen = false, vMsgT = 0;
   const vinter = vinterAktiv();   // Vinterrushen pågår (js/handelse.js): snö, julbelysning och knappen
   const openMore = () => { more = true; morePage = 0; moreMsgT = 0; hamtaFlerSpel(); };
@@ -272,7 +272,9 @@ export function makeStart(G) {
       btn(ctx, 'ljud', 68, 6, 18, 14, '', { style: 'paper', icon: isMuted() ? ICONS.soundOff : ICONS.sound });
       btn(ctx, 'butik', 90, 6, 48, 14, t('Butik'), { style: 'paper', font: SMALL, icon: ICONS.coin });
       // Game Center (1.1): bara i appen, när Game Center finns – topplistor och prestationer i Apples egen ruta
-      if (gcState().available) btn(ctx, 'gamecenter', 68, 24, 18, 14, '', { style: 'paper', icon: ICONS.trophy });
+      // musik av/på för sig (1.1.3), under ljudknappen; Game Center bredvid
+      btn(ctx, 'musik', 68, 24, 18, 14, '', { style: 'paper', icon: isMusicOff() ? ICONS.noteOff : ICONS.note });
+      if (gcState().available) btn(ctx, 'gamecenter', 90, 24, 18, 14, '', { style: 'paper', icon: ICONS.trophy });
       if (has) {
         const g = gift();
         // högra hörnet, så att neonskylten på taket står fri; sviten med lågan under knappen
@@ -323,6 +325,7 @@ export function makeStart(G) {
       if (r.id === 'more') { openMore(); play('click'); G.st8?.('fler_spel'); return; }
       if (r.id === 'flerspelare') { play('click'); G.st8?.('flerspelare'); G.goto('flerspelare'); return; }
       if (r.id === 'ljud') { setMuted(!isMuted()); play('click'); return; }
+      if (r.id === 'musik') { setMusicOff(!isMusicOff()); play('click'); return; }
       if (r.id === 'butik') { G.openShop?.('start'); return; }
       if (r.id === 'gamecenter') { play('click'); G.st8?.('gamecenter'); gcShow('dashboard'); return; }
       if (r.id === 'play') { play('click'); G.startGame(); }
@@ -332,6 +335,6 @@ export function makeStart(G) {
       }
     },
     key(code) { if (vopen) { if (code === 'Escape') vopen = false; return; } if (langs) { if (code === 'Escape') langs = false; return; } if (gopen) { if (code === 'Escape') gopen = false; return; } if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
-    _debug: { openMore, moreList: () => moreList, dela: () => delaSpelet(t('Stek burgare och driv ditt eget diner i Burger Tycoon!')), closeMore() { more = false; }, openLangs() { langs = true; }, closeLangs() { langs = false; }, openVinter() { vopen = true; }, closeVinter() { vopen = false; }, vinter: () => ({ aktiv: vinter, open: vopen, snow: street._debug.flakes.length }), openGift() { gopen = true; got = null; }, closeGift() { gopen = false; }, muted: () => isMuted() },
+    _debug: { openMore, moreList: () => moreList, dela: () => delaSpelet(t('Stek burgare och driv ditt eget diner i Burger Tycoon!')), closeMore() { more = false; }, openLangs() { langs = true; }, closeLangs() { langs = false; }, openVinter() { vopen = true; }, closeVinter() { vopen = false; }, vinter: () => ({ aktiv: vinter, open: vopen, snow: street._debug.flakes.length }), openGift() { gopen = true; got = null; }, closeGift() { gopen = false; }, muted: () => isMuted(), musicOff: () => isMusicOff() },
   };
 }

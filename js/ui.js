@@ -110,6 +110,9 @@ export const ICONS = {
   // ljudknappen: mörk högtalare med ljudvågor, eller med ett rött kryss när ljudet är av
   get sound() { return mapIcon('snd', ['...a.....', '..aa..b..', 'aaaa.b..b', 'aaaa.b..b', '..aa..b..', '...a.....'], { a: 0x3a2414, b: 0x3a7bd5 }, false); },
   get soundOff() { return mapIcon('sndoff', ['...a.....', '..aa.c.c.', 'aaaa..c..', 'aaaa..c..', '..aa.c.c.', '...a.....'], { a: 0x3a2414, c: 0xd9433b }, false); },
+  // musikknappen (1.1.3): en not, eller samma not med ett rött streck när musiken är av
+  get note() { return mapIcon('note', ['..aaaaa', '..a...a', '..a...a', '..a...a', 'aaa.aaa', 'aaa.aaa'], { a: 0x3a2414 }, false); },
+  get noteOff() { return mapIcon('noteoff', ['c.aaaaa', '.ca...a', '..c...a', '..ac..a', 'aaa.caa', 'aaa.aca'], { a: 0x3a2414, c: 0xd9433b }, false); },
   // pokal för Game Center-knappen (1.1)
   get trophy() { return mapIcon('trophy', ['a.....a', 'abbbbba', 'abbcbba', '.bbbbb.', '..bbb..', '...b...', '..ddd..'], { a: 0xd8a030, b: 0xffd23f, c: 0xfff0a0, d: 0x8a6010 }); },
   // jordglob för språkknappen (1.1)
