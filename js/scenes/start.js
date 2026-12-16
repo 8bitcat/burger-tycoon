@@ -272,9 +272,9 @@ export function makeStart(G) {
       btn(ctx, 'ljud', 68, 6, 18, 14, '', { style: 'paper', icon: isMuted() ? ICONS.soundOff : ICONS.sound });
       btn(ctx, 'butik', 90, 6, 48, 14, t('Butik'), { style: 'paper', font: SMALL, icon: ICONS.coin });
       // Game Center (1.1): bara i appen, när Game Center finns – topplistor och prestationer i Apples egen ruta
-      // musik av/på för sig (1.1.3), under ljudknappen; Game Center bredvid
+      // musik av/på för sig (1.1.3), under ljudknappen; Game Center till vänster om den, så att burgarskylten på taket står fri
       btn(ctx, 'musik', 68, 24, 18, 14, '', { style: 'paper', icon: isMusicOff() ? ICONS.noteOff : ICONS.note });
-      if (gcState().available) btn(ctx, 'gamecenter', 90, 24, 18, 14, '', { style: 'paper', icon: ICONS.trophy });
+      if (gcState().available) btn(ctx, 'gamecenter', 46, 24, 18, 14, '', { style: 'paper', icon: ICONS.trophy });
       if (has) {
         const g = gift();
         // högra hörnet, så att neonskylten på taket står fri; sviten med lågan under knappen
