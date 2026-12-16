@@ -49,7 +49,7 @@ try {
   check(bad.length === 0, `inga 404/fel på ljudfilerna (${bad.join(', ') || 'inga'})`);
   check(st.loaded.length === want && st.failed.length === 0, `alla ${sfxN} effekter och startskärmens slinga laddade och avkodade (${st.loaded.length} ok, misslyckade: ${st.failed.join(', ') || 'inga'})`);
   check(files.filter((f) => f.startsWith('sfx/')).every((f) => got.has(f)), 'varje effekt i audio/sfx hämtades av spelet');
-  check(st.loaded.includes('m_kok-sorl') && st.loaded.filter((k) => k.startsWith('m_')).length === 1, `bara startskärmens slinga ligger i minnet (${st.loaded.filter((k) => k.startsWith('m_')).join(', ')})`);
+  check(st.loaded.includes('m_kok-1') && st.loaded.filter((k) => k.startsWith('m_')).length === 1, `bara startskärmens slinga (köket, lågt) ligger i minnet (${st.loaded.filter((k) => k.startsWith('m_')).join(', ')})`);
   check(st.music === 'meny', `startskärmen spelar menymusiken (${st.music})`);
   // musiken ligger klart lägre än effekterna (filerna på −20 LUFS, effekterna runt −18 LUFS gånger effektbussen)
   check(st.musicVol * st.musicBus <= 0.5 * st.sfxBus, `musiken lägre än effekterna (musik ${st.musicVol} × ${st.musicBus}, effektbuss ${st.sfxBus})`);
@@ -77,8 +77,12 @@ try {
   check(st.music === 'dag', `köket spelar dagsmusiken (${st.music})`);
   await sleep(2800);
   st = await page.evaluate(() => window.__ppSound.status());
-  check(st.loaded.includes('m_kok-rush') && !st.loaded.includes('m_kok-sorl'), `köksrusningen spelar och startskärmens slinga är släppt (${st.loaded.filter((k) => k.startsWith('m_')).join(', ')})`);
-  check(st.loops.fras === 0, 'tom ugn: ingen fräs');
+  const mil = st.loaded.filter((k) => k.startsWith('m_'));
+  check(['kok-1', 'kok-2'].includes(st.miljo) && mil.length === 1 && mil[0] === 'm_' + st.miljo, `köket spelar (${st.miljo}) och bara den slingan ligger i minnet (${mil.join(', ')})`);
+  // plåtvagnen (lokal 1): bara köket, inget sorl från matsalen
+  await sleep(1500);
+  st = await page.evaluate(() => window.__ppSound.status());
+  check(st.crowd === null, `plåtvagnen: inget restaurangsorl (${JSON.stringify(st.crowd)})`);
   // spela alla effekter en gång (inga undantag, inga konsolfel)
   const names = await page.evaluate(async () => { const m = await import('/js/sound.js'); const n = ['click', 'tap', 'chalk', 'fel', 'tom', 'miss', 'happy', 'sad', 'dough', 'sauce', 'cheese', 'sprinkle', 'ovenin', 'ovenout', 'ok', 'burnt', 'trash', 'box', 'plate', 'bell', 'door', 'buzz', 'cash', 'coin', 'buy', 'happy', 'sad', 'fanfare']; n.forEach((x, i) => m.play(x, { delay: i * 0.05 })); return n.length; });
   await sleep(1500);
@@ -94,18 +98,32 @@ try {
   await sleep(800);
   st = await page.evaluate(() => window.__ppSound.status());
   check(st.music === 'kvall', `kvällsmenyn spelar kvällsmusiken (${st.music})`);
+  await sleep(2800);
+  st = await page.evaluate(() => window.__ppSound.status());
+  check(st.crowd === null && !st.loaded.some((k) => /^m_restaurang/.test(k)), `kvällen: sorlet har tystnat och släppts ur minnet (${st.loaded.filter((k) => k.startsWith('m_')).join(', ')})`);
   check(st.loops.fras === 0, 'ugnens slinga tystnar när köket stänger');
+  // Hörndinern (lokal 2): matsalens sorl kommer när gästerna går in och växer med dem (Carl 16 dec)
+  await page.evaluate(() => { const G = window.__pp.G; G.save.stage = 2; G.save.phase = 'day'; G.goto('day'); });
+  let crowdMax = 0, crowdF = null;
+  for (let i = 0; i < 20; i++) { await sleep(1000); const c = (await page.evaluate(() => window.__ppSound.status())).crowd; if (c) { crowdF = c.f; crowdMax = Math.max(crowdMax, c.lv); } }
+  st = await page.evaluate(() => window.__ppSound.status());
+  const inne = await page.evaluate(() => window.__pp.scene?.name);
+  check(/^restaurang-[1-5]$/.test(crowdF || '') && crowdMax > 0.01 && st.loaded.includes('m_' + crowdF), `Hörndinern: restaurangsorlet ${crowdF} kommer med gästerna (högsta nivå ${crowdMax.toFixed(3)} av 0,16, scen ${inne})`);
+  await page.evaluate(() => window.__pp.G.goto('evening'));
+  await sleep(2800);
+  st = await page.evaluate(() => window.__ppSound.status());
+  check(st.crowd === null && !st.loaded.some((k) => /^m_restaurang/.test(k)), `efter dagen: sorlet har tystnat och släppts ur minnet (${st.loaded.filter((k) => k.startsWith('m_')).join(', ')})`);
   // glada och sura gäster: flera olika ljud, aldrig samma två gånger i rad
   const vari = await page.evaluate(async () => { const m = await import('/js/sound.js'); const o = []; for (let i = 0; i < 12; i++) { m.play(i % 2 ? 'sad' : 'happy'); o.push(window.__ppSound.lastVar()); await new Promise((r) => setTimeout(r, 60)); } return o; });
   const gl = vari.filter((v, i) => i % 2 === 0), su = vari.filter((v, i) => i % 2 === 1);
   check(new Set(gl).size >= 2 && new Set(su).size >= 2 && gl.every((v, i) => !i || v !== gl[i - 1]) && su.every((v, i) => !i || v !== su[i - 1]), `glada och sura gäster låter olika varje gång (${gl.join(' ')} | ${su.join(' ')})`);
   await page.evaluate(() => window.__pp.G.goto('start'));
   await sleep(2800);
-  for (const f of files) if (f.startsWith('miljo/')) check(got.has(f), `miljöslingan ${f} hämtades när scenen visades`);
+  for (const f of ['miljo/kok-1.m4a', 'miljo/kok-2.m4a']) check(got.has(f) || f.includes(st.miljo), `köksslingan ${f} går att hämta`);
   // sömmen i musikslingorna: hoppet mellan sista och första provet (efter AAC-tystnaden) jämfört med vanliga steg
-  const seams = await page.evaluate(async () => {
+  const seams = await page.evaluate(async (MILJO) => {
     const out = {};
-    for (const n of ['kok-sorl', 'kok-rush', 'kok-kvall']) {
+    for (const n of MILJO) {
       const ab = await (await fetch(`audio/miljo/${n}.m4a`)).arrayBuffer();
       const b = await new OfflineAudioContext(2, 44100, 44100).decodeAudioData(ab);
       const x = b.getChannelData(0); let a = 0, e = x.length - 1;
@@ -114,7 +132,7 @@ try {
       out[n] = { sek: +((e - a) / b.sampleRate).toFixed(2), hopp: Math.abs(x[a] - x[e]), medel: s / (e - a), tyst_i_borjan_ms: +(a / b.sampleRate * 1000).toFixed(1) };
     }
     return out;
-  });
+  }, files.filter((f) => f.startsWith('miljo/')).map((f) => f.slice(6, -4)));
   for (const [n, s] of Object.entries(seams)) check(s.hopp < 8 * s.medel + 0.01, `musiken ${n} slingar tätt: ${s.sek} s, hopp ${s.hopp.toFixed(4)} mot medelsteg ${s.medel.toFixed(4)}, AAC-tystnad ${s.tyst_i_borjan_ms} ms`);
   check(errors.length === 0, `inga konsolfel${errors.length ? ': ' + errors.join(' | ') : ''}`);
   console.log(`(${names} effekter spelade, ${files.length} filer, ${(files.reduce((a, f) => a + fs.statSync(path.join(ROOT, 'audio', f)).size, 0) / 1048576).toFixed(2)} MB)`);

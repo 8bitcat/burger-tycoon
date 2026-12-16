@@ -1,6 +1,6 @@
 # Ljudkällor
 
-Allt i audio/ är gjort lokalt med AI (Stable Audio Open, ACE-Step), utom det som står här.
+Effekterna i audio/sfx/ är gjorda lokalt med AI (Stable Audio Open), utom de riktiga inspelningar som står här.
 
 ## Riktiga inspelningar (CC0, freesound.org)
 
@@ -24,3 +24,19 @@ Kollat men inte taget (CC0): Kalibrk «Woman laugh» (låter mest som en flämtn
 beautifuldaymonster1968 «Man chuckling soft laughter» (harklingar), Drkvixn91 «Sigh_5_Male» (fnysning),
 Reitanna «UUUURRRGH!» (låter som ett djur). Summer: -Andreas «Wrong Answer Buzzer» (0,3 s),
 Breviceps «Buzzer sounds», Jacco18 «acess denied buzz», Producing_RayLite «Incorrect Buzzer» (svagare summer enligt AST).
+
+## Miljöljudet (audio/miljo/, CC0, freesound.org)
+
+Riktiga inspelningar i stället för musik och AI (16 dec 2026, Carl: «ai verkar inte fatta så bra»). Slingorna är byggda
+i det delade biblioteket `D:\GamesProjects\miljoljud\inspelat` (tools/inspelat_slinga.py). Källor, avsnitt och mått:
+`miljoljud/inspelat/KALLOR-burger.md`. Alla källor är Creative Commons 0.
+
+| Fil | Var i spelet | Källor (freesound.org) |
+|---|---|---|
+| miljo/kok-1.m4a | startskärmen (lågt) och dagen | kyles «fast food restaurant ordering counter…» (455769), grupo5upv «Ambiance Kitchen restaurant (100 montaditos)» (261954) |
+| miljo/kok-2.m4a | dagen och kvällen (lågt) | grupo5upv (261954), kyles «crowd int small lively boomy fast food restaurant… Havana» (362075) |
+| miljo/restaurang-1.m4a | matsalens sorl från Hörndinern | courter «IN-N-OUT (Burgers) - Burbank, California» (467448) |
+| miljo/restaurang-2.m4a | dito | CHallSmith «Restaurant, Diner, Families» (870554), courter (467448) |
+| miljo/restaurang-3.m4a | dito | felix.blume «Restaurant Atmosphere (crowded)» (422097) |
+| miljo/restaurang-4.m4a | dito | SonoRec «Restaurante Ruidoso» (394407), felix.blume (422097) |
+| miljo/restaurang-5.m4a | dito | Matias44 «Murmullo - restaurante» (173920), kintana24 «Cartagena - Gente comiendo en restaurante» (494606), kyles «…dining hall quebecois… Montreal» (453937) |

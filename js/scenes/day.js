@@ -19,7 +19,7 @@ import { stageOf as stageInfo, endDay, seedRng, benchIds } from '../state.js';
 import { starsFor } from '../taste.js';
 import { owns } from '../kop.js';
 import { drawHud } from '../hud.js';
-import { play as playRaw, loop, music } from '../sound.js';
+import { play as playRaw, loop, music, crowdLevel } from '../sound.js';
 import { t, kr } from '../i18n.js';
 import { ui, txt, btn, dim, chalkboard, wrap, fit, ICONS, GOLD, CHALK, CHALK_DIM } from '../ui.js';
 import { DEMO_KOD } from '../config.js';
@@ -955,6 +955,9 @@ export function makeDay(G, opts = {}) {
     G.goto('evening', { row, vinter });
   }
 
+  // matsalens sorl (16 dec, Carl): i plåtvagnen bara köket; från Hörndinern ett restauranglager som växer med gästerna
+  const crowdAt = () => (stageN >= 2 && !closing ? Math.min(1, customers.filter((k) => k.state !== 'leave').length / 6) : 0);
+
   const api = {
     name: 'day',
     update(dt) {
@@ -962,6 +965,7 @@ export function makeDay(G, opts = {}) {
       pops.update(dt); updParts(dt);
       loop('fras', !closing && grill.some((g) => g) ? 1 : 0);
       loop('bubbel', !closing && baskets.some((b) => b.down) ? 1 : 0);
+      crowdLevel(crowdAt());
       if (closing) {
         doneT += dt;
         for (const k of customers) if (k.state === 'walk' || k.state === 'leave') stepCust(k, dt);
@@ -1398,6 +1402,7 @@ export function makeDay(G, opts = {}) {
     if (visit.quiet > 12) { endVisit(t('Tappade kontakten med {0}', besok.namn)); return; }
     loop('fras', !closing && grill.some((g) => g) ? 1 : 0);
     loop('bubbel', !closing && baskets.some((b) => b.down) ? 1 : 0);
+    crowdLevel(crowdAt());
     // ånga, stänk och rök över hällen ritas här (värden skickar inte partiklarna)
     grill.forEach((g, i) => {
       if (!g || g.parked || closing) return;

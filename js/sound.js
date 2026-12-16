@@ -49,12 +49,16 @@ const SFX = {
 };
 // slingor som spelet styr med loop(namn, nivå 0..1): fil + full volym
 const LOOPS = { fras: { f: 'fras', v: 0.3 }, bubbel: { f: 'bubbel', v: 0.28 } };   // hällen fräser, frityren bubblar
-// «musiken» är miljöljud sedan 1.1.4 (16 dec, Carl: «mäniskor som pratar restaurangkök i bakgrunden … rush på dagen …
-// lugnare på kvällen»): tre långa sömlösa slingor utan musik ur D:\GamesProjects\miljoljud\forslag (delas med andra
-// spel). Filerna i audio/miljo/ ligger på −23 LUFS; 0,18 ger ≈ −39 LUFS ut, klart under effekterna (≈ −33).
-// Bara slingan som spelas ligger avkodad (en slinga på 3–4 min är ~70 MB i minnet).
-const MUSIC = { meny: { f: 'kok-sorl', v: 0.18 }, dag: { f: 'kok-rush', v: 0.18 }, kvall: { f: 'kok-kvall', v: 0.18 } };
-
+// «musiken» är miljöljud sedan 1.1.4 (16 dec, Carl: «mäniskor som pratar restaurangkök i bakgrunden»; AI-slingorna
+// underkändes, «ai verkar inte fatta så bra»): riktiga CC0-inspelningar ur D:\GamesProjects\miljoljud\inspelat (delas
+// med andra spel, källorna i KALLOR-burger.md och audio/KALLOR.md). Filerna i audio/miljo/ ligger på −23 LUFS.
+// Köket (kok-1/kok-2, en slumpas varje dag) går hela dagen; startskärmen och kvällen har köket lägre. 0,18 ≈ −39 LUFS
+// ut, klart under effekterna (≈ −33). Bara slingorna som spelas ligger avkodade (3–4 min är ~70 MB i minnet).
+const MUSIC = { meny: { f: ['kok-1'], v: 0.12 }, dag: { f: ['kok-1', 'kok-2'], v: 0.18 }, kvall: { f: ['kok-2'], v: 0.11 } };
+// Matsalens sorl (Carl 16 dec: restaurangslingorna «bara på senare banor när det är många gäster – inte i början»):
+// ett lager ovanpå köket från Hörndinern (lokal 2), starkare ju fler gäster som är inne; i plåtvagnen bara köket.
+// restaurang-1/2 = riktiga restauranger, 3–5 = sorl där inga ord går att urskilja (Carl: «indistinct blabber»).
+const CROWD = ['restaurang-1', 'restaurang-2', 'restaurang-3', 'restaurang-4', 'restaurang-5'], CROWD_V = 0.16;
 // ---------- laddning ----------
 const buf = {};            // nyckel → AudioBuffer (null = gick inte att ladda)
 const pending = {};
@@ -71,7 +75,7 @@ function load(key, path) {
 }
 const sfxKey = (f) => 's_' + f, musKey = (f) => 'm_' + f;
 const loadSfx = (f) => load(sfxKey(f), `audio/sfx/${f}.m4a`);
-const loadMusic = (n) => load(musKey(MUSIC[n].f), `audio/miljo/${MUSIC[n].f}.m4a`);
+const loadMiljo = (f) => load(musKey(f), `audio/miljo/${f}.m4a`);
 const sfxFiles = (s) => [].concat(s.f);
 function preload() {
   if (!AUDIO_FILES) return;   // ljudfilerna är inte gjorda än (config.js)
@@ -230,31 +234,63 @@ export function loop(name, level = 1) {
 }
 function quietLoops() { for (const n in loops) loop(n, 0); }
 
-// ---------- musik ----------
-let want = null, cur = null, curName = null, token = 0;
+// ---------- musik (miljöljudet) ----------
+let want = null, cur = null, curName = null, token = 0, lastFile = {};
 const FADE = 2.0;
+const pickFile = (lista, forra) => { const val = lista.length > 1 ? lista.filter((f) => f !== forra) : lista; return val[Math.floor(Math.random() * val.length)]; };
+function fadeOut(o, t, fade) {   // tona ut och släpp slingan ur minnet när den har tystnat (om ingen annan använder den)
+  o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + fade);
+  try { o.src.stop(t + fade + 0.05); } catch { /* ok */ }
+  setTimeout(() => { if (o.key !== cur?.key && o.key !== crowd?.key) { delete buf[o.key]; delete pending[o.key]; } }, (fade + 0.3) * 1000);
+}
 // music('meny') på startskärmen, music('dag') i köket, music('kvall') på kvällsmenyn; byter med övertoning och slingar utan glapp
 export function music(name) {
   if (name && !MUSIC[name]) name = null;
   quietLoops();            // ny scen: ugnens fräs tystnar
   if (!ac) { want = name; return; }
+  stopCrowd();             // matsalens sorl hör till dagen; en ny dag slumpar en ny slinga
   if (name === curName) return;
   curName = name; const my = ++token, t = ac.currentTime;
-  if (cur) {
-    const o = cur; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + FADE);
-    try { o.src.stop(t + FADE + 0.05); } catch { /* ok */ }
-    cur = null;
-    // släpp den gamla slingan ur minnet när den har tonat ut (om den inte är den nya)
-    setTimeout(() => { if (o.key !== (curName && musKey(MUSIC[curName].f))) { delete buf[o.key]; delete pending[o.key]; } }, (FADE + 0.3) * 1000);
-  }
+  if (cur) { fadeOut(cur, t, FADE); cur = null; }
   if (!name || !AUDIO_FILES) return;
-  loadMusic(name).then((b) => {
+  const f = lastFile[name] = pickFile(MUSIC[name].f, lastFile[name]);
+  loadMiljo(f).then((b) => {
     if (!b || my !== token) return;
     const src = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime;
     src.buffer = b; src.loop = true;
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(MUSIC[name].v, t0 + FADE);
-    src.connect(g); g.connect(musicBus); src.start(t0, trimLoop(src, b)); cur = { src, g, key: musKey(MUSIC[name].f) };
+    src.connect(g); g.connect(musicBus); src.start(t0, trimLoop(src, b)); cur = { src, g, key: musKey(f), f };
   });
+}
+
+// ---------- matsalens sorl ----------
+let crowd = null, crowdLast = null;
+// crowdLevel(0..1) varje bildruta under dagen: 0 = bara köket. Laddas först när det behövs, ändras långsamt.
+export function crowdLevel(level) {
+  if (!ac || !AUDIO_FILES) return;
+  const v = Math.max(0, Math.min(1, level)) * CROWD_V;
+  if (!crowd) {
+    if (v <= 0) return;
+    const f = crowdLast = pickFile(CROWD, crowdLast), my = token;
+    crowd = { f, key: musKey(f), lv: v, g: null, src: null };
+    const c = crowd;
+    loadMiljo(f).then((b) => {
+      if (!b || crowd !== c || my !== token) return;
+      const src = ac.createBufferSource(), g = ac.createGain();
+      src.buffer = b; src.loop = true; g.gain.value = 0;
+      src.connect(g); g.connect(musicBus); src.start(0, trimLoop(src, b) + Math.random() * 30);
+      c.src = src; c.g = g; g.gain.setTargetAtTime(c.lv, ac.currentTime, 1.5);
+    });
+    return;
+  }
+  if (Math.abs(crowd.lv - v) < 0.002) return;
+  crowd.lv = v;
+  if (crowd.g) crowd.g.gain.setTargetAtTime(v, ac.currentTime, 1.5);
+}
+function stopCrowd() {
+  if (!crowd) return;
+  const c = crowd; crowd = null;
+  if (c.g) fadeOut(c, ac.currentTime, FADE); else { delete pending[c.key]; }
 }
 
 // för testerna: vilka filer som laddats och vilka som inte gick
@@ -262,7 +298,7 @@ window.__ppSound = {
   lastVar: () => lastPick,
   status: () => ({
     ctx: !!ac, state: ac?.state, t: ac?.currentTime, muted, musicOff, music: curName, master: master ? master.gain.value : 0,
-    musicBus: musicBus ? musicBus.gain.value : 0, musicVol: curName ? MUSIC[curName].v : 0, sfxBus: sfxBus ? sfxBus.gain.value : 0,
+    musicBus: musicBus ? musicBus.gain.value : 0, musicVol: curName ? MUSIC[curName].v : 0, miljo: cur?.f || null, crowd: crowd ? { f: crowd.f, lv: crowd.lv } : null, sfxBus: sfxBus ? sfxBus.gain.value : 0,
     loaded: Object.keys(buf).filter((k) => buf[k]), failed: Object.keys(buf).filter((k) => !buf[k]),
     loops: Object.fromEntries(Object.entries(loops).map(([n, L]) => [n, L.lv || 0])),
     loopSynth: Object.fromEntries(Object.entries(loops).map(([n, L]) => [n, L.synth])),
