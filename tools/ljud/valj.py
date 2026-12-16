@@ -115,6 +115,7 @@ def main():
         behall = [b for b in ord_ if tag[b]["mal"] >= 0.15 and tag[b]["musik"] < 0.3]
         if len(behall) < 3:
             behall = ord_[:3]
+        behall = behall[:4]   # högst fyra olika per känsla
         for i, b in enumerate(sorted(behall), 1):
             val[f"{g}_{i}"] = b
     print("VAL:", json.dumps(val, ensure_ascii=False), flush=True)

@@ -41,6 +41,9 @@ LJUD = {
               NEG_UI),
         "b": ("Short negative error sound, low descending two tone electronic denied blip, uh oh, isolated", 1,
               NEG_UI),
+        # omgång 2: a/b blev ett «ding» (låter som rätt, inte fel)
+        "c": ("Game show wrong answer buzzer, harsh low buzz, isolated", 1, NEG_UI),
+        "d": ("Low electric error buzzer, short angry buzz, denied, isolated", 1, NEG_UI),
     },
     # slut i lådan: handen tar i en tom stållåda
     "tom": {
@@ -59,6 +62,9 @@ LJUD = {
               "recording", 2, NEG_ROST),
         "d": ("Woman saying ooh happily, pleasantly surprised delighted exclamation, short, close up female voice, "
               "dry studio recording", 2, NEG_ROST),
+        # omgång 2: «mmm» blev ett grymtande
+        "e": ("Man laughing happily, short cheerful laugh, close up", 2, NEG_ROST),
+        "f": ("Woman laughing with joy, short happy laugh, close up", 2, NEG_ROST),
     },
     # sur gäst: en sur människa, fyra olika
     "sur": {
@@ -70,6 +76,9 @@ LJUD = {
               2, NEG_ROST),
         "d": ("Impatient woman tutting and scoffing, annoyed short tsk sound, close up female voice, dry studio "
               "recording", 2, NEG_ROST),
+        # omgång 2: flera tagningar blev en flämtning
+        "e": ("Angry man grumbling, short annoyed mutter, close up", 2, NEG_ROST),
+        "f": ("Annoyed woman groaning ugh, short, close up", 2, NEG_ROST),
     },
 }
 
@@ -95,7 +104,8 @@ def main():
     om = "--om" in sys.argv
     os.makedirs(UT, exist_ok=True)
     fil = lambda g, v, s: os.path.join(UT, f"{g}_{v}{s}.wav")
-    alla = [(g, v, s) for g in LJUD for v in LJUD[g] for s in (1, 2)]
+    grupper = [a for a in sys.argv[1:] if a in LJUD] or list(LJUD)   # t.ex. bara "fel"
+    alla = [(g, v, s) for g in grupper for v in LJUD[g] for s in (1, 2)]
     kvar = [t for t in alla if om or not os.path.exists(fil(*t))]
     print("att göra:", " ".join(os.path.basename(fil(*t))[:-4] for t in kvar), flush=True)
     if not kvar:

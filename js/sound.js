@@ -11,12 +11,17 @@ const MUSIK_KEY = 'burgertycoon.musik';
 try { muted = localStorage.getItem(LJUD_KEY) === 'av'; musicOff = localStorage.getItem(MUSIK_KEY) === 'av'; } catch { /* ingen lagring */ }
 
 // ---------- tabellerna ----------
-// spelets namn → { f: fil i audio/sfx/, v: volym 0..1, j: slumpad tonhöjd ±, med: [[annat ljud, fördröjning s]] }
+// spelets namn → { f: fil i audio/sfx/ (eller en lista: en slumpas, aldrig samma två gånger i rad), v: volym 0..1,
+//   j: slumpad tonhöjd ±, med: [[annat ljud, fördröjning s]] }
+// glada och sura gäster (16 dec, Carl: «ljud som en glad/sur person, fler olika ljud»): riktiga CC0-inspelningar,
+// två män och två kvinnor var (audio/KALLOR.md)
+const GLAD = ['glad_1', 'glad_2', 'glad_3', 'glad_4'], SUR = ['sur_1', 'sur_2', 'sur_3', 'sur_4'];
 const SFX = {
   click: { f: 'klick', v: 0.45, j: 0.04 },        // knappar och val
   tap: { f: 'tick', v: 0.4, j: 0.05 },            // små steg i designern
   chalk: { f: 'skylt', v: 0.55, j: 0.06 },        // flikar på bokstavstavlan
-  fel: { f: 'fel', v: 0.55, j: 0.03 },            // går inte / slut i lagret
+  fel: { f: 'fel', v: 0.5, j: 0.03 },             // går inte: kort nej-summer (16 dec)
+  tom: { f: 'tom', v: 0.6, j: 0.05 },             // slut i lådan: handen tar i en tom stållåda (16 dec)
   bun: { f: 'brod', v: 0.6, j: 0.06 },            // brödet på brädan, toppbrödet på
   sauce: { f: 'sas', v: 0.55, j: 0.06 },          // tubflaskan
   cheese: { f: 'ost', v: 0.6, j: 0.06 },          // ostskivan
@@ -27,7 +32,7 @@ const SFX = {
   fryin: { f: 'frit_ner', v: 0.5, j: 0.04 },      // korgen ner i oljan
   fryout: { f: 'frit_upp', v: 0.5, j: 0.04 },     // korgen upp
   ok: { f: 'klar', v: 0.5, j: 0 },                // en sida/korgen är gyllene
-  burnt: { f: 'brand', v: 0.55, j: 0.03 },        // något bränns
+  burnt: { f: 'brand', v: 0.55, j: 0.03 },        // något bränns: fettet flammar upp, knastrar och ryker (16 dec)
   trash: { f: 'papper', v: 0.6, j: 0.05 },         // slängd
   wrap: { f: 'papper', v: 0.6, j: 0.05 },         // i påsen
   tray: { f: 'bricka', v: 0.55, j: 0.05 },        // på brickan
@@ -37,16 +42,18 @@ const SFX = {
   cash: { f: 'kassa', v: 0.5, j: 0.02 },          // gästen betalar
   coin: { f: 'mynt', v: 0.5, j: 0.05 },           // dricks
   buy: { f: 'mynt', v: 0.5, j: 0.03, med: [['cash', 0.05]] },   // köp på kvällen
-  happy: { f: 'glad', v: 0.45, j: 0.03 },         // nöjd gäst
-  sad: { f: 'sur', v: 0.5, j: 0.04 },             // sur gäst
-  miss: { f: 'sur', v: 0.5, j: 0.04 },
+  happy: { f: GLAD, v: 0.5, j: 0.03 },            // nöjd gäst: en glad människa, flera olika (16 dec)
+  sad: { f: SUR, v: 0.5, j: 0.03 },               // sur gäst: en sur människa, flera olika (16 dec)
+  miss: { f: SUR, v: 0.5, j: 0.03 },
   fanfare: { f: 'niva', v: 0.55, j: 0 },          // ny lokal, anställd
 };
 // slingor som spelet styr med loop(namn, nivå 0..1): fil + full volym
 const LOOPS = { fras: { f: 'fras', v: 0.3 }, bubbel: { f: 'bubbel', v: 0.28 } };   // hällen fräser, frityren bubblar
-// musik: namn → fil i audio/music/ + volym. Lugn bakgrundsmusik (16 dec, «för stressiga låtar»): filerna ligger på
-// −20 LUFS och spelas klart lägre än effekterna (effekterna ≈ −33 LUFS ut, musiken ≈ −38).
-const MUSIC = { meny: { f: 'meny', v: 0.13 }, dag: { f: 'dag', v: 0.13 }, kvall: { f: 'kvall', v: 0.13 } };
+// «musiken» är miljöljud sedan 1.1.4 (16 dec, Carl: «mäniskor som pratar restaurangkök i bakgrunden … rush på dagen …
+// lugnare på kvällen»): tre långa sömlösa slingor utan musik ur D:\GamesProjects\miljoljud\forslag (delas med andra
+// spel). Filerna i audio/miljo/ ligger på −23 LUFS; 0,18 ger ≈ −39 LUFS ut, klart under effekterna (≈ −33).
+// Bara slingan som spelas ligger avkodad (en slinga på 3–4 min är ~70 MB i minnet).
+const MUSIC = { meny: { f: 'kok-sorl', v: 0.18 }, dag: { f: 'kok-rush', v: 0.18 }, kvall: { f: 'kok-kvall', v: 0.18 } };
 
 // ---------- laddning ----------
 const buf = {};            // nyckel → AudioBuffer (null = gick inte att ladda)
@@ -64,14 +71,13 @@ function load(key, path) {
 }
 const sfxKey = (f) => 's_' + f, musKey = (f) => 'm_' + f;
 const loadSfx = (f) => load(sfxKey(f), `audio/sfx/${f}.m4a`);
-const loadMusic = (n) => load(musKey(MUSIC[n].f), `audio/music/${MUSIC[n].f}.m4a`);
+const loadMusic = (n) => load(musKey(MUSIC[n].f), `audio/miljo/${MUSIC[n].f}.m4a`);
+const sfxFiles = (s) => [].concat(s.f);
 function preload() {
   if (!AUDIO_FILES) return;   // ljudfilerna är inte gjorda än (config.js)
-  // önskad låt och ugnens slinga först, sedan effekterna en i taget, sist den andra låten; inget blockerar spelet
-  const first = want && MUSIC[want] ? loadMusic(want) : Promise.resolve();
-  first.then(() => Promise.all(Object.values(LOOPS).map((l) => loadSfx(l.f))))
-    .then(() => [...new Set(Object.values(SFX).map((s) => s.f))].reduce((p, f) => p.then(() => loadSfx(f)), Promise.resolve()))
-    .then(() => Promise.all(Object.keys(MUSIC).map(loadMusic)));
+  // ugnens slinga först, sedan effekterna en i taget; miljöslingan laddas av music() när den behövs; inget blockerar spelet
+  Promise.all(Object.values(LOOPS).map((l) => loadSfx(l.f)))
+    .then(() => [...new Set(Object.values(SFX).flatMap(sfxFiles))].reduce((p, f) => p.then(() => loadSfx(f)), Promise.resolve()));
 }
 
 // ---------- grund ----------
@@ -131,6 +137,7 @@ const SYNTH = {
   tap: () => tone(880, 880, 0.03, 'square', 0.18),
   chalk: () => noise(0.06, 0.15, 3000),
   fel: () => { tone(220, 200, 0.12, 'square', 0.3); tone(170, 150, 0.16, 'square', 0.3, 0.1); },
+  tom: () => { tone(220, 200, 0.12, 'square', 0.3); tone(170, 150, 0.16, 'square', 0.3, 0.1); },
   bun: () => { noise(0.06, 0.25, 300); tone(160, 110, 0.06, 'sine', 0.35); },
   sauce: () => { noise(0.14, 0.2, 400); tone(260, 160, 0.1, 'sine', 0.2); },
   cheese: () => { noise(0.05, 0.25, 800); tone(200, 150, 0.05, 'sine', 0.3); },
@@ -158,10 +165,19 @@ const SYNTH = {
 };
 
 // ---------- effekter ----------
-const last = {};
+const last = {}, lastVar = {};
+let lastPick = null;
+function pickBuf(name, s) {        // en av varianterna som har laddats, inte samma som förra gången om det finns fler
+  const ok = sfxFiles(s).filter((f) => buf[sfxKey(f)]);
+  if (!ok.length) return null;
+  const val = ok.length > 1 ? ok.filter((f) => f !== lastVar[name]) : ok;
+  const f = val[Math.floor(Math.random() * val.length)];
+  lastVar[name] = f; lastPick = f;
+  return buf[sfxKey(f)];
+}
 function playFile(name, delay) {   // true om filen spelades (eller ljudet är av), annars tar syntljudet över
   const s = SFX[name]; if (!s) return false;
-  const b = buf[sfxKey(s.f)]; if (!b) return false;
+  const b = pickBuf(name, s); if (!b) return false;
   if (muted) return true;
   const now = ac.currentTime; if (last[name] && now - last[name] < 0.04) return true; last[name] = now;
   const src = ac.createBufferSource(), g = ac.createGain();
@@ -216,7 +232,7 @@ function quietLoops() { for (const n in loops) loop(n, 0); }
 
 // ---------- musik ----------
 let want = null, cur = null, curName = null, token = 0;
-const FADE = 1.2;
+const FADE = 2.0;
 // music('meny') på startskärmen, music('dag') i köket, music('kvall') på kvällsmenyn; byter med övertoning och slingar utan glapp
 export function music(name) {
   if (name && !MUSIC[name]) name = null;
@@ -228,6 +244,8 @@ export function music(name) {
     const o = cur; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + FADE);
     try { o.src.stop(t + FADE + 0.05); } catch { /* ok */ }
     cur = null;
+    // släpp den gamla slingan ur minnet när den har tonat ut (om den inte är den nya)
+    setTimeout(() => { if (o.key !== (curName && musKey(MUSIC[curName].f))) { delete buf[o.key]; delete pending[o.key]; } }, (FADE + 0.3) * 1000);
   }
   if (!name || !AUDIO_FILES) return;
   loadMusic(name).then((b) => {
@@ -235,12 +253,13 @@ export function music(name) {
     const src = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime;
     src.buffer = b; src.loop = true;
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(MUSIC[name].v, t0 + FADE);
-    src.connect(g); g.connect(musicBus); src.start(t0, trimLoop(src, b)); cur = { src, g };
+    src.connect(g); g.connect(musicBus); src.start(t0, trimLoop(src, b)); cur = { src, g, key: musKey(MUSIC[name].f) };
   });
 }
 
 // för testerna: vilka filer som laddats och vilka som inte gick
 window.__ppSound = {
+  lastVar: () => lastPick,
   status: () => ({
     ctx: !!ac, state: ac?.state, t: ac?.currentTime, muted, musicOff, music: curName, master: master ? master.gain.value : 0,
     musicBus: musicBus ? musicBus.gain.value : 0, musicVol: curName ? MUSIC[curName].v : 0, sfxBus: sfxBus ? sfxBus.gain.value : 0,

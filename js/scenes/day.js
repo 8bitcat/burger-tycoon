@@ -242,7 +242,7 @@ export function makeDay(G, opts = {}) {
   function putOnGrill(id, slot, byCook = false) {
     const i = slot !== undefined && !grill[slot] ? slot : firstFree();
     if (i < 0) { hint(t('Stekhällen är full'), SLOT_X[0], 66); return false; }
-    if (!take(id)) { hint(t('Slut på {0}!', binName(id).toLowerCase()), SLOT_X[i], 66); play('fel'); return false; }
+    if (!take(id)) { hint(t('Slut på {0}!', binName(id).toLowerCase()), SLOT_X[i], 66); play('tom'); return false; }
     const okA = slotOk(st.ok), okB = slotOk(st.ok);
     grill[i] = { id, side: 'a', ta: 0, tb: 0, okA, burnA: okA + st.burn, okB, burnB: okB + st.burn, a: null, b: null };
     play('pattyon'); if (!byCook) work();
@@ -266,7 +266,7 @@ export function makeDay(G, opts = {}) {
     if (kind === 'biff') { putOnGrill(id); return; }
     if (kind === 'brod') {
       if (board) { hint(t('Det ligger redan ett bröd'), WS.x, 98); return; }
-      if (!take(id)) { hint(t('Slut på {0}!', binName(id).toLowerCase()), b.x, 98); play('fel'); return; }
+      if (!take(id)) { hint(t('Slut på {0}!', binName(id).toLowerCase()), b.x, 98); play('tom'); return; }
       board = { bun: id, patty: null, hasPatty: false, pq: null, cheese: null, sauce: null, tops: [], closed: false };
       work(); play('bun'); puff(WS.x, WS.y - 1, [0xf6e2b8, 0xe8c080], 6, 8);
       return;
@@ -278,7 +278,7 @@ export function makeDay(G, opts = {}) {
       if (board.tops.includes(id)) { hint(t('{0} finns redan', binName(id)), WS.x, 98); return; }
       if (board.tops.length >= MAX_TOPS) { hint(t('Högst {0} pålägg', MAX_TOPS), WS.x, 98); return; }
     }
-    if (!take(id)) { hint(t('Slut på {0}!', binName(id).toLowerCase()), b.x, 98); play('fel'); return; }
+    if (!take(id)) { hint(t('Slut på {0}!', binName(id).toLowerCase()), b.x, 98); play('tom'); return; }
     if (kind === 'sas') board.sauce = id; else if (kind === 'ost') board.cheese = id; else board.tops.push(id);
     pops.add(WS.x, 96, '+' + binName(id), '#f4f1ea');
     work(); play(kind === 'sas' ? 'sauce' : kind === 'ost' ? 'cheese' : 'veg');
@@ -309,7 +309,7 @@ export function makeDay(G, opts = {}) {
     if (!g) {
       if (carry) { hint(t('Händerna är fulla'), SLOT_X[i], 66); return; }
       const id = pattyNeeded();
-      if (!id) { hint(t('Slut på biffar!'), SLOT_X[i], 66); play('fel'); return; }
+      if (!id) { hint(t('Slut på biffar!'), SLOT_X[i], 66); play('tom'); return; }
       putOnGrill(id, i); return;
     }
     if (g.side === 'a') {
@@ -334,7 +334,7 @@ export function makeDay(G, opts = {}) {
     if (!B.down) {
       if (warm >= WARM_MAX) { hint(t('Värmelådan är full'), BASK_X[i], 60); return; }
       const n = Math.min(FRY_BATCH, stock.potatis, WARM_MAX - warm);
-      if (n <= 0) { hint(t('Slut på pommes!'), BASK_X[i], 60); play('fel'); return; }
+      if (n <= 0) { hint(t('Slut på pommes!'), BASK_X[i], 60); play('tom'); return; }
       take('potatis', n);
       B.down = true; B.t = 0; B.n = n; B.cd = undefined; play('fryin'); if (me) work();
       return;
@@ -349,7 +349,7 @@ export function makeDay(G, opts = {}) {
     walker.dir = 'up';
     if (!carry || carry.k !== 'burger') { hint(warm ? t('Ta burgaren först') : t('Fritera pommes först'), (WARM.x0 + WARM.x1) >> 1, 60); return; }
     if (carry.fries) { hint(t('Pommes finns redan'), (WARM.x0 + WARM.x1) >> 1, 60); return; }
-    if (warm <= 0) { hint(t('Värmelådan är tom'), (WARM.x0 + WARM.x1) >> 1, 60); play('fel'); return; }
+    if (warm <= 0) { hint(t('Värmelådan är tom'), (WARM.x0 + WARM.x1) >> 1, 60); play('tom'); return; }
     warm--; carry.fries = true; play('click'); work();
   }
   function actVessel(kind) {
@@ -428,7 +428,7 @@ export function makeDay(G, opts = {}) {
         const i = firstFree();
         if (i < 0) { hint(t('Stekhällen är full'), sn.bin.x, 98); return; }
         walker.walkTo(standX(sn.bin), STAND_Y, () => {
-          if (stock[sn.bin.id] <= 0) { hint(t('Slut på {0}!', binName(sn.bin.id).toLowerCase()), sn.bin.x, 98); play('fel'); return; }
+          if (stock[sn.bin.id] <= 0) { hint(t('Slut på {0}!', binName(sn.bin.id).toLowerCase()), sn.bin.x, 98); play('tom'); return; }
           const j = firstFree(); if (j < 0) return;
           carry = { k: 'raw', id: sn.bin.id }; play('click');
           walker.walkTo(SLOT_X[j], GRILL_Y, () => { if (carry?.k !== 'raw') return; const id = carry.id; carry = null; putOnGrill(id, j); });

@@ -2,6 +2,7 @@
 // --status0 låtsas vara Capacitors filserver på iPhone: ljudfilerna kommer med status 0 och ok = false (APPLE-FEL.md).
 // Kontrollerar att alla ljudfiler i audio/ laddas utan 404 och avkodas, att musiken byter mellan meny, dag och kväll, att musiken ligger lägre än effekterna och går att stänga av för sig,
 // att ljud av tystar allt, att ugnens slinga går och tystnar, att musikslingorna har en tät söm, och att konsolen är ren.
+// Sedan 1.1.4 är «musiken» miljöljud (audio/miljo/): bara slingan som spelas laddas, den förra släpps ur minnet.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +14,7 @@ const PORT = +(process.env.PP_PORT || 8971);
 const PHONE = process.argv.includes('--iphone');
 const STATUS0 = process.argv.includes('--status0');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const files = ['sfx', 'music'].flatMap((d) => fs.readdirSync(path.join(ROOT, 'audio', d)).filter((f) => f.endsWith('.m4a')).map((f) => `${d}/${f}`));
+const files = ['sfx', 'miljo'].flatMap((d) => fs.readdirSync(path.join(ROOT, 'audio', d)).filter((f) => f.endsWith('.m4a')).map((f) => `${d}/${f}`));
 const errors = [], bad = [], got = new Set();
 const res = [];
 const check = (ok, what) => { res.push([ok, what]); console.log(`${ok ? 'OK ' : 'FEL'}  ${what}`); };
@@ -42,12 +43,13 @@ try {
   // ett tryck på startskärmen (utanför knapparna) låser upp ljudet
   const [cx, cy] = await page.evaluate(() => window.__pp.toClient(6, 120));
   if (PHONE) await page.touchscreen.tap(cx, cy); else await page.mouse.click(cx, cy);
-  const want = files.length;
+  const sfxN = files.filter((f) => f.startsWith('sfx/')).length, want = sfxN + 1;   // effekterna + startskärmens slinga
   await page.waitForFunction((n) => { const s = window.__ppSound.status(); return s.loaded.length + s.failed.length >= n; }, want, { timeout: 30000 }).catch(() => {});
   let st = await page.evaluate(() => window.__ppSound.status());
   check(bad.length === 0, `inga 404/fel på ljudfilerna (${bad.join(', ') || 'inga'})`);
-  check(st.loaded.length === want && st.failed.length === 0, `alla ${want} filer laddade och avkodade (${st.loaded.length} ok, misslyckade: ${st.failed.join(', ') || 'inga'})`);
-  check(files.every((f) => got.has(f)), 'varje fil i audio/ hämtades av spelet');
+  check(st.loaded.length === want && st.failed.length === 0, `alla ${sfxN} effekter och startskärmens slinga laddade och avkodade (${st.loaded.length} ok, misslyckade: ${st.failed.join(', ') || 'inga'})`);
+  check(files.filter((f) => f.startsWith('sfx/')).every((f) => got.has(f)), 'varje effekt i audio/sfx hämtades av spelet');
+  check(st.loaded.includes('m_kok-sorl') && st.loaded.filter((k) => k.startsWith('m_')).length === 1, `bara startskärmens slinga ligger i minnet (${st.loaded.filter((k) => k.startsWith('m_')).join(', ')})`);
   check(st.music === 'meny', `startskärmen spelar menymusiken (${st.music})`);
   // musiken ligger klart lägre än effekterna (filerna på −20 LUFS, effekterna runt −18 LUFS gånger effektbussen)
   check(st.musicVol * st.musicBus <= 0.5 * st.sfxBus, `musiken lägre än effekterna (musik ${st.musicVol} × ${st.musicBus}, effektbuss ${st.sfxBus})`);
@@ -73,9 +75,12 @@ try {
   await sleep(600);
   st = await page.evaluate(() => window.__ppSound.status());
   check(st.music === 'dag', `köket spelar dagsmusiken (${st.music})`);
+  await sleep(2800);
+  st = await page.evaluate(() => window.__ppSound.status());
+  check(st.loaded.includes('m_kok-rush') && !st.loaded.includes('m_kok-sorl'), `köksrusningen spelar och startskärmens slinga är släppt (${st.loaded.filter((k) => k.startsWith('m_')).join(', ')})`);
   check(st.loops.fras === 0, 'tom ugn: ingen fräs');
   // spela alla effekter en gång (inga undantag, inga konsolfel)
-  const names = await page.evaluate(async () => { const m = await import('/js/sound.js'); const n = ['click', 'tap', 'chalk', 'fel', 'dough', 'sauce', 'cheese', 'sprinkle', 'ovenin', 'ovenout', 'ok', 'burnt', 'trash', 'box', 'plate', 'bell', 'door', 'buzz', 'cash', 'coin', 'buy', 'happy', 'sad', 'fanfare']; n.forEach((x, i) => m.play(x, { delay: i * 0.05 })); return n.length; });
+  const names = await page.evaluate(async () => { const m = await import('/js/sound.js'); const n = ['click', 'tap', 'chalk', 'fel', 'tom', 'miss', 'happy', 'sad', 'dough', 'sauce', 'cheese', 'sprinkle', 'ovenin', 'ovenout', 'ok', 'burnt', 'trash', 'box', 'plate', 'bell', 'door', 'buzz', 'cash', 'coin', 'buy', 'happy', 'sad', 'fanfare']; n.forEach((x, i) => m.play(x, { delay: i * 0.05 })); return n.length; });
   await sleep(1500);
   // ljud av: allt tystnar och det sparas
   await page.evaluate(async () => (await import('/js/sound.js')).setMuted(true));
@@ -90,11 +95,18 @@ try {
   st = await page.evaluate(() => window.__ppSound.status());
   check(st.music === 'kvall', `kvällsmenyn spelar kvällsmusiken (${st.music})`);
   check(st.loops.fras === 0, 'ugnens slinga tystnar när köket stänger');
+  // glada och sura gäster: flera olika ljud, aldrig samma två gånger i rad
+  const vari = await page.evaluate(async () => { const m = await import('/js/sound.js'); const o = []; for (let i = 0; i < 12; i++) { m.play(i % 2 ? 'sad' : 'happy'); o.push(window.__ppSound.lastVar()); await new Promise((r) => setTimeout(r, 60)); } return o; });
+  const gl = vari.filter((v, i) => i % 2 === 0), su = vari.filter((v, i) => i % 2 === 1);
+  check(new Set(gl).size >= 2 && new Set(su).size >= 2 && gl.every((v, i) => !i || v !== gl[i - 1]) && su.every((v, i) => !i || v !== su[i - 1]), `glada och sura gäster låter olika varje gång (${gl.join(' ')} | ${su.join(' ')})`);
+  await page.evaluate(() => window.__pp.G.goto('start'));
+  await sleep(2800);
+  for (const f of files) if (f.startsWith('miljo/')) check(got.has(f), `miljöslingan ${f} hämtades när scenen visades`);
   // sömmen i musikslingorna: hoppet mellan sista och första provet (efter AAC-tystnaden) jämfört med vanliga steg
   const seams = await page.evaluate(async () => {
     const out = {};
-    for (const n of ['meny', 'dag', 'kvall']) {
-      const ab = await (await fetch(`audio/music/${n}.m4a`)).arrayBuffer();
+    for (const n of ['kok-sorl', 'kok-rush', 'kok-kvall']) {
+      const ab = await (await fetch(`audio/miljo/${n}.m4a`)).arrayBuffer();
       const b = await new OfflineAudioContext(2, 44100, 44100).decodeAudioData(ab);
       const x = b.getChannelData(0); let a = 0, e = x.length - 1;
       while (a < e && Math.abs(x[a]) < 1e-4) a++; while (e > a && Math.abs(x[e]) < 1e-4) e--;
