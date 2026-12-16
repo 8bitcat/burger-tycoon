@@ -58,12 +58,15 @@ const LOOPS = { fras: { f: 'fras', v: 0.3 }, bubbel: { f: 'bubbel', v: 0.28 } };
 // och köket + fullt sorl ≈ −38,4, alltså ~10,5 dB under. Bara slingorna som spelas ligger avkodade (~70 MB per slinga).
 // Carls ja 16 dec 23:18 («Slingor att godkänna»): kok-1 dag och startskärm, kok-2 dag (varvas med kok-1) och kväll 3 dB
 // lägre (−11 dB dag, −14 dB kväll under effekterna).
-const MUSIC = { meny: { f: ['kok-1'], v: 0.12 }, dag: { f: ['kok-1', 'kok-2'], v: 0.17 }, kvall: { f: ['kok-2'], v: 0.12 } };
+// Nivån mätt om 16 dec kväll (python tools/ljud/matt_miljo.py): effekterna ligger på −32,9 LUFS ut (en minut typiskt spel)
+// och −33,8 (högsta momentana per effekt, median), inte −29 som förut. Med 0,17 låg köket bara 6 dB under. Nu: köket dag
+// 0,10 ≈ −44 LUFS (−11 dB), kvällen 0,07 (−14 dB), köket + fullt sorl −43 (−10 dB).
+const MUSIC = { meny: { f: ['kok-1'], v: 0.07 }, dag: { f: ['kok-1', 'kok-2'], v: 0.10 }, kvall: { f: ['kok-2'], v: 0.07 } };
 // Matsalens sorl (Carl 16 dec: restaurangslingorna «bara på senare banor när det är många gäster – inte i början»):
 // ett lager ovanpå köket från Hörndinern (lokal 2), starkare ju fler gäster som är inne; i plåtvagnen bara köket.
 // Bara de godkända restaurang-1/2 (Carls ja 16 dec 23:18, slumpas); restaurang-3–5 väntade på hans OK och togs ur spelet.
-// Upp till −12 dB under effekterna (fullt sorl ligger ~16 dB under), tonas på ~1,5 s.
-const CROWD = ['restaurang-1', 'restaurang-2'], CROWD_V = 0.09, CROWD_TC = 0.5;   // fullt sorl ≈ −44,9 LUFS ut, ovanpå köket
+// Upp till −12 dB under effekterna, tonas på ~1,5 s.
+const CROWD = ['restaurang-1', 'restaurang-2'], CROWD_V = 0.05, CROWD_TC = 0.5;   // fullt sorl ≈ −49,6 LUFS (−16,7 dB)
 // ---------- laddning ----------
 const buf = {};            // nyckel → AudioBuffer (null = gick inte att ladda)
 const pending = {};
