@@ -52,13 +52,15 @@ const LOOPS = { fras: { f: 'fras', v: 0.3 }, bubbel: { f: 'bubbel', v: 0.28 } };
 // «musiken» är miljöljud sedan 1.1.4 (16 dec, Carl: «mäniskor som pratar restaurangkök i bakgrunden»; AI-slingorna
 // underkändes, «ai verkar inte fatta så bra»): riktiga CC0-inspelningar ur D:\GamesProjects\miljoljud\inspelat (delas
 // med andra spel, källorna i KALLOR-burger.md och audio/KALLOR.md). Filerna i audio/miljo/ ligger på −23 LUFS.
-// Köket (kok-1/kok-2, en slumpas varje dag) går hela dagen; startskärmen och kvällen har köket lägre. 0,18 ≈ −39 LUFS
-// ut, klart under effekterna (≈ −33). Bara slingorna som spelas ligger avkodade (3–4 min är ~70 MB i minnet).
-const MUSIC = { meny: { f: ['kok-1'], v: 0.12 }, dag: { f: ['kok-1', 'kok-2'], v: 0.18 }, kvall: { f: ['kok-2'], v: 0.11 } };
+// Köket (kok-1/kok-2, en slumpas varje dag) går hela dagen; startskärmen och kvällen har köket lägre.
+// Nivån (Carl 16 dec: «bakgrundsljudet får inte ta över … men ligga i bakgrunden så man hör det tydligt», 10–14 dB under
+// effekterna): stekbordet, kassan och gästerna ligger på ≈ −29 LUFS ut (högsta momentana, median), köket på 0,17 ≈ −39,4
+// och köket + fullt sorl ≈ −38,4, alltså ~10,5 dB under. Bara slingorna som spelas ligger avkodade (~70 MB per slinga).
+const MUSIC = { meny: { f: ['kok-1'], v: 0.12 }, dag: { f: ['kok-1', 'kok-2'], v: 0.17 }, kvall: { f: ['kok-2'], v: 0.11 } };
 // Matsalens sorl (Carl 16 dec: restaurangslingorna «bara på senare banor när det är många gäster – inte i början»):
 // ett lager ovanpå köket från Hörndinern (lokal 2), starkare ju fler gäster som är inne; i plåtvagnen bara köket.
 // restaurang-1/2 = riktiga restauranger, 3–5 = sorl där inga ord går att urskilja (Carl: «indistinct blabber»).
-const CROWD = ['restaurang-1', 'restaurang-2', 'restaurang-3', 'restaurang-4', 'restaurang-5'], CROWD_V = 0.16;
+const CROWD = ['restaurang-1', 'restaurang-2', 'restaurang-3', 'restaurang-4', 'restaurang-5'], CROWD_V = 0.09;   // fullt sorl ≈ −44,9 LUFS ut, ovanpå köket
 // ---------- laddning ----------
 const buf = {};            // nyckel → AudioBuffer (null = gick inte att ladda)
 const pending = {};

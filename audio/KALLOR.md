@@ -33,7 +33,7 @@ i det delade biblioteket `D:\GamesProjects\miljoljud\inspelat` (tools/inspelat_s
 
 | Fil | Var i spelet | Källor (freesound.org) |
 |---|---|---|
-| miljo/kok-1.m4a | startskärmen (lågt) och dagen | kyles «fast food restaurant ordering counter…» (455769), grupo5upv «Ambiance Kitchen restaurant (100 montaditos)» (261954) |
+| miljo/kok-1.m4a | startskärmen (lågt) och dagen | grupo5upv «Ambiance Kitchen restaurant (100 montaditos)» (261954), kyles «…fast food restaurant… Havana» (362075), Globofonia «Restaurant Kitchen México» (766585) |
 | miljo/kok-2.m4a | dagen och kvällen (lågt) | grupo5upv (261954), kyles «crowd int small lively boomy fast food restaurant… Havana» (362075) |
 | miljo/restaurang-1.m4a | matsalens sorl från Hörndinern | courter «IN-N-OUT (Burgers) - Burbank, California» (467448) |
 | miljo/restaurang-2.m4a | dito | CHallSmith «Restaurant, Diner, Families» (870554), courter (467448) |

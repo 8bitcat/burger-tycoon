@@ -108,7 +108,7 @@ try {
   for (let i = 0; i < 20; i++) { await sleep(1000); const c = (await page.evaluate(() => window.__ppSound.status())).crowd; if (c) { crowdF = c.f; crowdMax = Math.max(crowdMax, c.lv); } }
   st = await page.evaluate(() => window.__ppSound.status());
   const inne = await page.evaluate(() => window.__pp.scene?.name);
-  check(/^restaurang-[1-5]$/.test(crowdF || '') && crowdMax > 0.01 && st.loaded.includes('m_' + crowdF), `Hörndinern: restaurangsorlet ${crowdF} kommer med gästerna (högsta nivå ${crowdMax.toFixed(3)} av 0,16, scen ${inne})`);
+  check(/^restaurang-[1-5]$/.test(crowdF || '') && crowdMax > 0.01 && st.loaded.includes('m_' + crowdF), `Hörndinern: restaurangsorlet ${crowdF} kommer med gästerna (högsta nivå ${crowdMax.toFixed(3)} av 0,09, scen ${inne})`);
   await page.evaluate(() => window.__pp.G.goto('evening'));
   await sleep(2800);
   st = await page.evaluate(() => window.__ppSound.status());
