@@ -37,6 +37,3 @@ i det delade biblioteket `D:\GamesProjects\miljoljud\inspelat` (tools/inspelat_s
 | miljo/kok-2.m4a | dagen och kvällen (lågt) | grupo5upv (261954), kyles «crowd int small lively boomy fast food restaurant… Havana» (362075) |
 | miljo/restaurang-1.m4a | matsalens sorl från Hörndinern | courter «IN-N-OUT (Burgers) - Burbank, California» (467448) |
 | miljo/restaurang-2.m4a | dito | CHallSmith «Restaurant, Diner, Families» (870554), courter (467448) |
-| miljo/restaurang-3.m4a | dito | felix.blume «Restaurant Atmosphere (crowded)» (422097) |
-| miljo/restaurang-4.m4a | dito | SonoRec «Restaurante Ruidoso» (394407), felix.blume (422097) |
-| miljo/restaurang-5.m4a | dito | Matias44 «Murmullo - restaurante» (173920), kintana24 «Cartagena - Gente comiendo en restaurante» (494606), kyles «…dining hall quebecois… Montreal» (453937) |
