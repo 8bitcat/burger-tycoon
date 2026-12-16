@@ -8,7 +8,7 @@ Apple-id 6846572060, bundle io.eightbitcat.burgertycoon. Allt är committat och 
   bygge 3, de sex köpen (nu på 15 språk), 2 topplistor och 12 prestationer. Prestationen egen_burgare väntar
   till nästa version, eftersom bilderna för sv och es-ES föll bort på nätfel: kör `asc-gamecenter.mjs allt` och sedan `inskick` med 1.2.
 - **TestFlight:** bygge 3 är VALID och står som IN_BETA_TESTING. Carl har det INSTALLED.
-- **OTA:** 1.1.2 ute 2026-12-16: «Ljudet spelas nu på iPhone» (Capacitor svarar ljudfiler med status 0; js/sound.js godtar det nu, ebbfc42). Pages och sha256 kontrollerade. Före den kom 1.1.1 2026-12-15 (a784f7d) med Vinterrushen, Game Center-koden, 15 språk, AI-ljud och guiden.
+- **OTA:** 1.1.3 ute 2026-12-16: «Ny, lugnare bakgrundsmusik» (meny/dag/kväll utan trummor, −20 LUFS, musiken klart under effekterna, egen notknapp för musik av/på). Pages och sha256 (d715b142…) kontrollerade. Före den: 1.1.2 2026-12-16: «Ljudet spelas nu på iPhone» (Capacitor svarar ljudfiler med status 0; js/sound.js godtar det nu, ebbfc42). Pages och sha256 kontrollerade. Före den kom 1.1.1 2026-12-15 (a784f7d) med Vinterrushen, Game Center-koden, 15 språk, AI-ljud och guiden.
 - **Ljudet:** behöver lyssnas på i appen efter två starter (hämta 1.1.2, sedan byte). Bygge 3 i granskning har den gamla ljudkoden men får 1.1.2 via OTA. Nästa bygge (1.2) har rättningen. Prov: `node tools/ljud-test.mjs --status0`.
 - **In-App Event «Vinterrushen»** (id 6847628911, 18 dec–6 jan): WAITING_FOR_REVIEW, eget inskick 426ef0ce.
 - **Produktsidetest (PPO)** ae686c54: varianterna «Egen burgare forst» och «Kvallen forst» har bilder på en-US och sv.

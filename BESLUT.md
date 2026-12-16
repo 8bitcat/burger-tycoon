@@ -87,3 +87,9 @@ inte; varje öppen fråga fick det rekommenderade valet nedan.
 - Capacitors filserver svarar ljudfiler med status 0, och `if (!r.ok) throw` i js/sound.js kastade bort alla 29 filer (tyst eller bara syntljud på iPhone). Rättat i ebbfc42: status 0 godtas. js/sound.js är den enda ljudhämtningen. De andra `.ok`-raderna gäller servern och nätet, inte appens egna filer.
 - Nytt prov `node tools/ljud-test.mjs --status0` låtsas vara filservern: den gamla koden får 0 av 29 filer, den rättade får 29 av 29. Alla prov godkända (ljud, ljud --status0, spel, rök, offline, guide, händelse, köp).
 - Släppt med självuppdatering som 1.1.2 «Ljudet spelas nu på iPhone». Pages och sha256 (9b67b861…) stämmer. Rekommenderat val: OTA och inget nytt bygge, eftersom 1.1 (bygge 3) ligger i granskning och inte dras tillbaka. 1.0 och 1.1 får rättningen vid nästa start. Nästa bygge (1.2) har den med sig från repot.
+
+## 2026-12-16 – Ny, lugn bakgrundsmusik (Carl: «för stressiga låtar … låtar i bakgrunden»)
+
+- 1.1.3 (OTA, 4c68d8f): tre nya ACE-Step-låtar utan trummor ersätter surfgitarren/hammonden: meny (startskärmen), dag (köket), kväll (kvällen/designern). Två tagningar per låt (ai-ljud/gen_burger_lugn_musik.py, GPU-jobb 000179). Valet gjordes med burger_lugn_valj.py och föll på meny_2, dag_2 och kvall_2, som hade bäst slingskarv (0,98–1,01), jämnast nivå och minst slagverk. Alla tre kodades till −20 LUFS. Rekommenderat val, Carl tillfrågades inte.
+- Musiken låg ~11 dB över effekterna (−11,7 LUFS × 0,3). Nu är volymen 0,13: musiken ≈ −38 LUFS ut, effekterna ≈ −33. Den nya notknappen under ljudknappen stänger bara av musiken och sparas. Pokalen flyttades till 46,24, så att burgarskylten står fri. Ljudeffekterna är orörda.
+- Minnesvakten på 6 GB dödade ACE-Step vid laddningen (6,3–6,6 GB) i fyra försök. Taket är nu 8 GB i burger_lugn_kedja.sh, som i kc_kedja.sh.
