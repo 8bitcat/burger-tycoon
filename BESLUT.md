@@ -109,3 +109,21 @@ inte; varje öppen fråga fick det rekommenderade valet nedan.
   «Slut på …». **brand:** fettet flammar upp och knastrar (Stable Audio, 2 prompter × 2 tagningar, valt på mått).
 - Källor: audio/KALLOR.md. Alla prov godkända. Släppt som självuppdatering 1.1.4 «Nya ljud»: Pages och sha256 (7fa00038…)
   stämmer. Paketet växte från 3,5 till 26 MB (sju slingor).
+
+## 2026-12-16 kväll – Carls ja till miljöslingorna + regndagar (1.1.5 «Miljöljud»)
+
+- **Slingorna (Carls «Ja, lägg in» 23:18):** restaurang-1/2, kok-1 och kok-2 låg redan i audio/miljo/ (byte-lika med miljoljud/inspelat).
+  restaurang-3–5 hade inget ja och togs ur spelet (finns kvar i miljoljud/inspelat). Paketet 26 → 15 MB. Inget erkännande krävs (CC0).
+- **Nivån, uppmätt om (tools/ljud/matt_miljo.py, en minut med typiska effekter):** effekterna ligger på −32,9 LUFS ut (−33,8 högsta momentana,
+  median), inte −29 som förra mätningen sa. Med köket på 0,17 låg miljön bara ~6 dB under. Rekommenderat val: följa dB-målet i beställningen,
+  inte gain-värdet. Köket dag 0,10 = −44,2/−43,7 LUFS (11,3/10,8 dB under), kväll 0,07 = −46,8 (13,9 dB under), fullt sorl 0,05 = −49,6 (16,7 dB under),
+  köket + fullt sorl −43,1 (10,2 dB under). Startskärmen 0,07. Sorlet tonas på ~1,5 s.
+- **Regndagar (Carls kommentar: «låt dem vara blöta och visa att det regnar i fönstren … skaka av sig och säga kallt brrrrr»), js/regn.js:**
+  ungefär var tredje dag (dag 3 alltid, dag 1–2 aldrig). Den blöta bakgrunden har grå himmel, mörkt grus och pölar med ringar. Det regnar ute i
+  Plåtvagnen, där gästerna sitter, och på glaset i vagnens fönster och dörr. Hörndinern fick ett högt fönster ovanför passet, och lappskenan
+  sitter nu under det röda bandet. Gästerna är blöta: kläderna är mörkare och det droppar från dem. I dinern blir det blöta fläckar efter dem,
+  och en «halt golv»-skylt står vid TA MED-kön. Gästerna skakar av sig innanför dörren och säger «Brrr! Kallt!» med flera repliker. De pratar
+  om regnet medan de äter eller väntar i nedre raden, och när de går. Replikerna finns på 15 språk.
+  Rekommenderade val: inget regnljud (ingen slinga godkänd för det), inget regn hos en vän (gästerna kommer från värden).
+- Prov: REGNTEST GODKÄNT (`node tools/regn-test.mjs`, shots/regn-*.png), och dessutom ljud, spel, rök, guide, händelse, offline, köp, språk, menyplats, dela och samspel, alla med status 0.
+- Släppt som självuppdatering 1.1.5 «Miljöljud». Pages och sha256 (efca9a24…) stämmer.
