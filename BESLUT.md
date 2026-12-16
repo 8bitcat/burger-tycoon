@@ -93,3 +93,19 @@ inte; varje öppen fråga fick det rekommenderade valet nedan.
 - 1.1.3 (OTA, 4c68d8f): tre nya ACE-Step-låtar utan trummor ersätter surfgitarren/hammonden: meny (startskärmen), dag (köket), kväll (kvällen/designern). Två tagningar per låt (ai-ljud/gen_burger_lugn_musik.py, GPU-jobb 000179). Valet gjordes med burger_lugn_valj.py och föll på meny_2, dag_2 och kvall_2, som hade bäst slingskarv (0,98–1,01), jämnast nivå och minst slagverk. Alla tre kodades till −20 LUFS. Rekommenderat val, Carl tillfrågades inte.
 - Musiken låg ~11 dB över effekterna (−11,7 LUFS × 0,3). Nu är volymen 0,13: musiken ≈ −38 LUFS ut, effekterna ≈ −33. Den nya notknappen under ljudknappen stänger bara av musiken och sparas. Pokalen flyttades till 46,24, så att burgarskylten står fri. Ljudeffekterna är orörda.
 - Minnesvakten på 6 GB dödade ACE-Step vid laddningen (6,3–6,6 GB) i fyra försök. Taket är nu 8 GB i burger_lugn_kedja.sh, som i kc_kedja.sh.
+
+## 2026-12-16 – Carls ljudval: restaurangkök i stället för musik, ljud som säger vad som händer (1.1.4)
+
+- **Miljöljud i stället för musik (rekommenderat val, Carl tillfrågades inte):** riktiga CC0-inspelningar (freesound),
+  inte AI. Den första omgången AI-slingor (Stable Audio, job-000186) lades aldrig in, efter Carls «ai verkar inte fatta
+  så bra». Köket (kok-1/kok-2) går hela dagen, startskärmen och kvällen har köket lägre. Matsalens sorl (restaurang-1–5)
+  kommer bara från Hörndinern och växer med antalet gäster inne (Carl: «senare banor när det är många gäster»).
+  3–5 är spanska/franska och fulla salar utan ord som går att urskilja. Slingorna delas i miljoljud/inspelat (fe2b832).
+- **Nivån, uppmätt:** stekbord, kassa och gäster ≈ −29 LUFS ut (högsta momentana, median). Köket 0,17 ≈ −39,4 LUFS,
+  köket + fullt sorl (0,09) ≈ −38,4, alltså ~10,5 dB under (Carl: 10–14 dB, «får inte ta över»). Gain 0,3 hade gett ~5 dB.
+- **Glada och sura gäster:** fyra riktiga människor var (två män, två kvinnor), CC0. AI-rösterna lät som grymtningar och
+  flämtningar enligt AST. Slumpas utan att samma kommer två gånger i rad.
+- **fel:** en riktig «fel svar»-summer (CC0), eftersom AI-tagningen blev ett «ding». **tom** (ny): handen i en tom stållåda vid
+  «Slut på …». **brand:** fettet flammar upp och knastrar (Stable Audio, 2 prompter × 2 tagningar, valt på mått).
+- Källor: audio/KALLOR.md. Alla prov godkända. Släppt som självuppdatering 1.1.4 «Nya ljud»: Pages och sha256 (7fa00038…)
+  stämmer. Paketet växte från 3,5 till 26 MB (sju slingor).
