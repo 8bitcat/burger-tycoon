@@ -1,4 +1,5 @@
-// Ljudtest för Burger Tycoon: node tools/ljud-test.mjs [--iphone]   (port 8971 – aldrig 8792)
+// Ljudtest för Burger Tycoon: node tools/ljud-test.mjs [--iphone] [--status0]   (port 8971 – aldrig 8792)
+// --status0 låtsas vara Capacitors filserver på iPhone: ljudfilerna kommer med status 0 och ok = false (APPLE-FEL.md).
 // Kontrollerar att alla ljudfiler i audio/ laddas utan 404 och avkodas, att musiken byter mellan dag och kväll,
 // att ljud av tystar allt, att ugnens slinga går och tystnar, att musikslingorna har en tät söm, och att konsolen är ren.
 import fs from 'node:fs';
@@ -10,6 +11,7 @@ import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = +(process.env.PP_PORT || 8971);
 const PHONE = process.argv.includes('--iphone');
+const STATUS0 = process.argv.includes('--status0');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const files = ['sfx', 'music'].flatMap((d) => fs.readdirSync(path.join(ROOT, 'audio', d)).filter((f) => f.endsWith('.m4a')).map((f) => `${d}/${f}`));
 const errors = [], bad = [], got = new Set();
@@ -26,6 +28,14 @@ try {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('response', (r) => { const u = r.url(); if (u.includes('/audio/')) { if (r.status() >= 400) bad.push(`${r.status()} ${u}`); else got.add(u.split('/audio/')[1]); } });
+  if (STATUS0) await page.addInitScript(() => {
+    const f0 = window.fetch.bind(window);
+    window.fetch = async (u, o) => {
+      const r = await f0(u, o);
+      if (!String(u?.url || u).includes('audio/')) return r;
+      return { ok: false, status: 0, statusText: '', url: r.url, headers: r.headers, arrayBuffer: () => r.arrayBuffer(), blob: () => r.blob() };
+    };
+  });
   await page.addInitScript(() => { try { localStorage.removeItem('burgertycoon.save'); localStorage.setItem('burgertycoon.lang', 'sv'); localStorage.removeItem('burgertycoon.ljud'); } catch { /* */ } });
   await page.goto(`http://127.0.0.1:${PORT}/index.html`);
   await page.waitForFunction(() => window.__pp?.scene?.name === 'start');
@@ -88,5 +98,5 @@ try {
   srv.close();
 }
 const ok = res.every(([o]) => o);
-console.log(ok ? 'LJUDTEST GODKÄNT' : 'LJUDTEST UNDERKÄNT');
+console.log((ok ? 'LJUDTEST GODKÄNT' : 'LJUDTEST UNDERKÄNT') + (STATUS0 ? ' (status 0 som på iPhone)' : ''));
 process.exit(ok ? 0 : 1);
