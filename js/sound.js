@@ -20,7 +20,7 @@ const SFX = {
   click: { f: 'klick', v: 0.45, j: 0.04 },        // knappar och val
   tap: { f: 'tick', v: 0.4, j: 0.05 },            // små steg i designern
   chalk: { f: 'skylt', v: 0.55, j: 0.06 },        // flikar på bokstavstavlan
-  fel: { f: 'fel', v: 0.5, j: 0.03 },             // går inte: kort nej-summer (16 dec)
+  fel: { f: 'fel', v: 0.45, j: 0.02 },            // går inte: en riktig «fel svar»-summer (16 dec, CC0)
   tom: { f: 'tom', v: 0.6, j: 0.05 },             // slut i lådan: handen tar i en tom stållåda (16 dec)
   bun: { f: 'brod', v: 0.6, j: 0.06 },            // brödet på brädan, toppbrödet på
   sauce: { f: 'sas', v: 0.55, j: 0.06 },          // tubflaskan

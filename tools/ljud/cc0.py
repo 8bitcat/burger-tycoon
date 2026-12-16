@@ -1,4 +1,4 @@
-"""Glada och sura gäster från riktiga CC0-inspelningar (freesound.org, HQ-förhandslyssningarna), som Rödmark gör.
+"""Glada och sura gäster (och nej-summern) från riktiga CC0-inspelningar (freesound.org, HQ-förhandslyssningarna), som Rödmark gör.
 Carl 16 dec (via App Store-läget): «ai verkar inte fatta så bra» – riktiga människor i stället för Stable Audio.
 
   D:/GamesProjects/ai-ljud/venv/Scripts/python.exe -I tools/ljud/cc0.py [--torr]
@@ -44,7 +44,7 @@ def main():
         b = os.path.basename(p)[:-4]
         g, kalla = b.split("_", 1)
         x, sr = las(p)
-        maxs = 1.6 if g == "glad" else 1.8
+        maxs = {"glad": 1.6, "sur": 1.8, "fel": 0.7}[g]
         y = behandla(x, sr, maxs, False, {"tyst": 40, "live": 45})
         sf.write(os.path.join(PROC, b + ".wav"), y, sr, subtype="PCM_16")
         rad[b] = {"grupp": g, "kalla": kalla, "kon": KON.get(kalla, "?"), **matt(x, y, sr, False)}
@@ -52,7 +52,8 @@ def main():
     ast = valj.ast_alla(par)
     for b, d in rad.items():
         d.update(ast[b])
-        d["poang"] = round(3 * d["mal"] - 2 * d["fel_kansla"] - 3 * d["musik"] - 3 * max(0.0, 0.4 - d["sek"]), 3)
+        kort = 0.2 if d["grupp"] == "fel" else 0.4
+        d["poang"] = round(3 * d["mal"] - 2 * d["fel_kansla"] - 3 * d["musik"] - 3 * max(0.0, kort - d["sek"]), 3)
         print(f"  {b}: {d['kon']} {d['sek']}s mål {d['mal']:.2f} fel-känsla {d['fel_kansla']:.2f} -> {d['poang']:+.2f} "
               f"{d['topp']}", flush=True)
     val = {}
@@ -65,12 +66,15 @@ def main():
         valda += [b for b in tag if b not in valda][: 4 - len(valda)]
         for i, b in enumerate(valda, 1):
             val[f"{g}_{i}"] = b
+    fel = sorted((b for b in rad if rad[b]["grupp"] == "fel"), key=lambda b: -rad[b]["poang"])
+    if fel:   # nej-summern: en fil, den som AST hör mest som summer/pip
+        val["fel"] = fel[0]
     print("VAL:", json.dumps(val, ensure_ascii=False), flush=True)
     json.dump({"val": val, "tagningar": rad}, open(os.path.join(ROT, "ut-ljud", "cc0-val.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1, default=float)
     if "--torr" in sys.argv:
         return
-    for f in glob.glob(os.path.join(SFX, "glad*.m4a")) + glob.glob(os.path.join(SFX, "sur*.m4a")):
+    for f in glob.glob(os.path.join(SFX, "glad*.m4a")) + glob.glob(os.path.join(SFX, "sur*.m4a")):   # fel skrivs över
         os.remove(f)
     for ut, b in val.items():
         dst = os.path.join(SFX, ut + ".m4a")
