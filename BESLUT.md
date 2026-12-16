@@ -81,3 +81,9 @@ inte; varje öppen fråga fick det rekommenderade valet nedan.
 - Inskick 8369a255-0887-4b12-a073-221c1666ad8b (AFTER_APPROVAL): 1.1 bygge 3, sex köp (texter på 15 språk, priserna oförändrade), 2 topplistor och 12 prestationer.
 - burger.egen_burgare följer inte med, eftersom två bilder (sv, es-ES) föll bort på nätfel. Den skickas med nästa version. Rekommenderat val: att vänta på bilderna hade kostat ännu en timme ASC-kvot.
 - Byggkön: bygge 3 laddades upp; 429 under bearbetningen gav STOPP efter commit COMPLETE. Bygget blev ändå VALID (asc-xtool bygge --vanta).
+
+## 2026-12-16 – Ljudet på iPhone (superprio, LJUDFIX-16-DEC.md)
+
+- Capacitors filserver svarar ljudfiler med status 0, och `if (!r.ok) throw` i js/sound.js kastade bort alla 29 filer (tyst eller bara syntljud på iPhone). Rättat i ebbfc42: status 0 godtas. js/sound.js är den enda ljudhämtningen. De andra `.ok`-raderna gäller servern och nätet, inte appens egna filer.
+- Nytt prov `node tools/ljud-test.mjs --status0` låtsas vara filservern: den gamla koden får 0 av 29 filer, den rättade får 29 av 29. Alla prov godkända (ljud, ljud --status0, spel, rök, offline, guide, händelse, köp).
+- Släppt med självuppdatering som 1.1.2 «Ljudet spelas nu på iPhone». Pages och sha256 (9b67b861…) stämmer. Rekommenderat val: OTA och inget nytt bygge, eftersom 1.1 (bygge 3) ligger i granskning och inte dras tillbaka. 1.0 och 1.1 får rättningen vid nästa start. Nästa bygge (1.2) har den med sig från repot.
