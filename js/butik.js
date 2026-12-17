@@ -27,6 +27,14 @@ const SAFE = [
   'abc.eff.fe.cda', 'abc..eeee..cda', 'abc........cda', 'abddddddddddda', 'aaaaaaaaaaaaaa', '.hh........hh.',
 ];
 const SAFE_PAL = { a: 0x2a2e36, b: 0x8a94a4, c: 0x6a7484, d: 0x4a525e, e: 0xd8dce4, f: 0xffd23f, g: 0x17151a, h: 0x3a3e46 };
+const VAULT_PAL = { ...SAFE_PAL, a: 0x5a3a10, b: 0xf6d050, c: 0xc89a28, d: 0xa8701a, e: 0xfff0a0, h: 0x7a4a14 };
+const GBURG = ['...aaaa...', '.aabbbbaa.', 'abbbbbbbbc', 'dddddddddd', 'eeeeeeeeee', 'bbbbbbbbcc', '.cccccccc.', '...ffff...', '..gggggg..'];
+const GBURG_PAL = { a: 0xfff8c0, b: 0xf6d050, c: 0xc89a28, d: 0xa8701a, e: 0xffe680, f: 0xc89a28, g: 0x8a5a30 };
+const SPADE = ['.aaaa.', 'abbbbc', 'abbbbc', 'abbbbc', '.cccc.', '..dd..', '..dd..', '..ff..', '..ff..', '..ff..'];
+const BASKET = ['aaaaaaa', 'abababa', 'aaaaaaa', 'abababa', 'aaaaaaa', '.....cc', '......c'];
+const BASKET_PAL = { a: 0x8e98a4, b: 0xf6d040, c: 0x3e434b };
+const TREE = ['....s....', '...sys...', '....a....', '...aab...', '..aabbr..', '...abb...', '..aabbbc.', '.aaybbcc.', '..abbcc..', '.aabbrccd', 'aabbbcccd', '...ttt...'];
+const TREE_PAL = { s: 0xffe060, y: 0xffd23f, a: 0x7ad85a, b: 0x3ea84a, c: 0x2a7a3c, d: 0x1d5a30, r: 0xe8463c, t: 0x7a4a2a };
 const COINS = ['.aab.', 'abbbc', 'abdbc', 'abbbc', '.bcc.'];
 const COIN_PAL = { a: 0xfff0a0, b: 0xf0c040, c: 0xb8801c, d: 0xa8701a };
 
@@ -48,6 +56,11 @@ function drawIcon(ctx, k, cx, cy) {
   } else if (k === 'kassa1') at(mapIcon('pase1', BAG, BAG_PAL), 0, 0);
   else if (k === 'kassa2') { at(mapIcon('pase1', BAG, BAG_PAL), -7, 1); at(mapIcon('pase2', BIGBAG, BAG_PAL), 5, -1); }
   else if (k === 'kassa3') { at(mapIcon('skap', SAFE, SAFE_PAL), -4, 0); at(coin, 12, 5); at(coin, 15, 1); }
+  else if (k === 'dagskassa') { at(coin, -4, 1); at(coin, 3, -1); at(coin, 0, 4); }
+  else if (k === 'kassavalv') { at(mapIcon('valv', SAFE, VAULT_PAL), -5, 0); at(coin, 11, 5); at(coin, 14, 1); at(coin, 17, 5); at(coin, 12, -3); }
+  else if (k === 'inredning') at(mapIcon('guldburg', GBURG, GBURG_PAL), 0, 0);
+  else if (k === 'guldkok') { at(mapIcon('guldspade', SPADE, GBURG_PAL), -6, 0); at(mapIcon('korg', BASKET, BASKET_PAL), 8, 2); }
+  else if (k === 'vinterpass') at(mapIcon('gran', TREE, TREE_PAL), 0, 0);
 }
 
 export function makeButik(G) {
@@ -55,7 +68,7 @@ export function makeButik(G) {
   const say = (m) => { flash = m; flashT = 3; };
   const B = {
     get open() { return open; },
-    show(src = '') { open = true; from = src; page = src === 'inredning' ? 2 : 1; flashT = 0; play('click'); G.st8?.('butik'); G.st8?.('butik_' + (src || 'okand')); },
+    show(src = '') { open = true; from = src; page = ['inredning', 'guldkok', 'vinterpass'].includes(src) ? 2 : 1; flashT = 0; play('click'); G.st8?.('butik'); G.st8?.('butik_' + (src || 'okand')); },
     hide() { open = false; play('click'); G.scene?.onShopClosed?.(); },
     update(dt) { if (flashT > 0) flashT -= dt; },
     draw(ctx) {
@@ -102,6 +115,7 @@ export function makeButik(G) {
         wrap(t(p.name), cw - 6).slice(0, 2).forEach((l, j) => txt(ctx, l, cx + (cw >> 1), cy + 25 + j * 7, '#9e1b22', { align: 'center' }));
         wrap(t(p.desc), cw - 6).slice(0, 3).forEach((l, j) => txt(ctx, l, cx + (cw >> 1), cy + 41 + j * 7, INK, { align: 'center' }));
         if (k === 'kassa2') ribbon(cx + 4, cy - 4, t('Populärast'), GOLD);
+        if (k === 'kassavalv') ribbon(cx + 4, cy - 4, t('Bäst värde'), '#d9433b');
         buyBtn(k, cx + 4, cy + ch - 24, cw - 8, 20, SMALL);
       });
       btn(ctx, 'shop:restore', x + 10, y + h - 18, 100, 14, t('Återställ köp'), { style: 'paper', font: SMALL, disabled: busy });

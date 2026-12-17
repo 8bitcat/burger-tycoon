@@ -22,5 +22,25 @@
  "kassa3": [
   "Tresor",
   "8.000 kr in deiner Kasse"
+ ],
+ "inredning": [
+  "Gold-Deko",
+  "Pflanzen, Neon, Blumen und Goldrand"
+ ],
+ "guldkok": [
+  "Goldküche",
+  "Grill 20 % schneller und ein Extrakorb"
+ ],
+ "vinterpass": [
+  "Winterpass",
+  "Baum, doppelte Geschenke, Weihnachtsmenü"
+ ],
+ "dagskassa": [
+  "Tageskasse",
+  "400 kr in deiner Kasse"
+ ],
+ "kassavalv": [
+  "Großer Tresor",
+  "20.000 kr in deiner Kasse"
  ]
 }

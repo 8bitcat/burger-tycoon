@@ -66,7 +66,9 @@ export const LANE = { x0: 262, top: 190, y: 212 };
 export const DRIVE = [{ x: 300, y: 212 }, { x: 356, y: 212 }];
 export const MENU = { x: 279, y: 24, w: 102, h: 52 };
 export const grill = (stage) => GRS[stage >= 2 ? 1 : 0];
-export const fryer = (stage) => FRS[stage >= 2 ? 1 : 0];
+// Guldköket (köp): en korg till i frityren
+export const FRS_EXTRA = [{ x0: 132, x1: 166, baskets: [141, 157] }, { x0: 128, x1: 172, baskets: [136, 150, 164] }];
+export const fryer = (stage, extra = false) => (extra ? FRS_EXTRA : FRS)[stage >= 2 ? 1 : 0];
 // fler än fem rätter: tätare rader och en lite längre tavla; fler än sex (köpta menyplatser, upp till 12): två
 // spalter med bild och pris, utan namn (namnen står på receptkortet)
 export const menuCols = (menu) => (menu.length > 6 ? 2 : 1);
@@ -352,7 +354,7 @@ export function paintRoom(stage, menu = [], opt = {}) {
   if (s2) { paintDinerLeft(P); paintNeon(P); paintPillar2(P); paintDinerWindow(P); } else { paintTruckLeft(P); paintWindow(P); paintBulb(P); paintDoor(P); }
   paintHood(P, s2);
   paintGriddle(P, s2);
-  paintFryer(P, s2);
+  paintFryer(P, s2, !!opt.extraBasket);
   paintWarmer(P, s2);
   paintPass(P, s2);
   paintTrash(P, s2);
@@ -809,8 +811,9 @@ function paintGriddle(P, s2) {
   for (const lx of [x0 + 2, x1 - 4]) { P.rect(lx, GR_BOT, 2, 3, 0x4a525c); P.px(lx, GR_BOT, 0x8e98a4); }
 }
 // ---------- frityren ----------
-function paintFryer(P, s2) {
-  const { x0, x1, baskets } = fryer(s2 ? 2 : 1);
+function paintFryer(P, s2, extra = false) {
+  const { x0, x1, baskets } = fryer(s2 ? 2 : 1, extra);
+  const walls = baskets.slice(1).map((b, i) => (b + baskets[i]) >> 1);   // skiljeväggarna mellan brunnarna
   P.ell((x0 + x1) / 2, 98, (x1 - x0) / 2 + 3, 2.5, 0x1e1418, 0.45);
   // stången för korgarna
   P.rect(x0 - 3, FR_RAIL - 1, 2, 4, 0x3e434b); P.rect(x1 + 1, FR_RAIL - 1, 2, 4, 0x3e434b);
@@ -826,7 +829,7 @@ function paintFryer(P, s2) {
   const mid = (x0 + x1) >> 1;
   for (let y = FR_OIL; y < FR_FRONT; y++) for (let x = x0; x < x1; x++) {
     let c;
-    const rim = y === FR_OIL || x === x0 || x === x1 - 1 || (baskets.length > 1 && (x === mid || x === mid - 1));
+    const rim = y === FR_OIL || x === x0 || x === x1 - 1 || walls.some((w) => x === w || x === w - 1);
     if (rim) c = y === FR_OIL ? 0xf6fafc : x === x1 - 1 ? 0x8e98a4 : 0xdde3e9;
     else { c = mix(0xd09a30, 0x8a5810, (y - FR_OIL) / 6); if (hash(x, y, 7) < 0.12) c = 0xf0c858; if (y === FR_OIL + 1) c = mul(c, 0.7); }
     P.px(x, y, c);
@@ -1093,10 +1096,16 @@ const GOLD_BURGER = [
   '...aaaa...', '.aabbbbaa.', 'abbbbbbbbc', 'bbbbbbbbcc', 'dddddddddd', 'eeeeeeeeee', 'bbbbbbbbcc', '.cccccccc.',
   '...ffff...', '....ff....', '..gggggg..', '.gggggghh.',
 ];
+const TREE = [
+  '.....s.....', '....sys....', '.....a.....', '....aab....', '...aabbr...', '....abb....', '...aabbbc..', '..aaybbcc..', '...abbcc...',
+  '..aabbrccd.', '.aabbbcccd.', '..abbccdd..', '.aaybbccrdd', 'aabbbcccddd', '....ttt....', '...uuuuu...',
+];
+const TREE_PAL = { s: 0xffe060, y: 0xffd23f, a: 0x7ad85a, b: 0x3ea84a, c: 0x2a7a3c, d: 0x1d5a30, r: 0xe8463c, t: 0x7a4a2a, u: 0xc8302a };
 const GOLD_PAL = { a: 0xfff8c0, b: 0xf6d050, c: 0xc89a28, d: 0xa8701a, e: 0xffe680, f: 0xc89a28, g: 0x8a5a30, h: 0x5a3a20 };
 function paintDecorItems(P, s2, d, mh) {
   const floor = s2 ? 104 : 112;
   if (d.vaxter) for (const cx of s2 ? [300, 372] : [274, 372]) { P.ell(cx, floor, 6, 1.6, 0x1e1418, 0.35); stampMap(P, cx - 5, floor - PLANT.length, PLANT, PLANT_PAL); }
+  if (d.gran) { const cx = s2 ? 311 : 300; P.ell(cx, floor, 6, 1.6, 0x1e1418, 0.35); stampMap(P, cx - 5, floor - TREE.length, TREE, TREE_PAL); }
   if (d.guld) { const cx = s2 ? 353 : 330; P.ell(cx, floor, 6, 1.6, 0x1e1418, 0.35); stampMap(P, cx - 5, floor - GOLD_BURGER.length, GOLD_BURGER, GOLD_PAL); }
   if (d.neon) {
     // rosa neonrör runt menytavlan: ytterkant mörkare rosa, inre rad nästan vit

@@ -1,1 +1,46 @@
-{"starter":["Aloituspaketti","1 500 kr kassaan ja kultalasta"],"gourmet":["Gourmet-varasto","Wagyu, tryffelimajo, karamellisipuli, home"],"menu":["Lisää menupaikkoja","+2 burgeria menuun joka paikassa"],"kassa1":["Pieni rahapussi","1 000 kr kassaasi"],"kassa2":["Rahapussi","2 500 kr kassaasi"],"kassa3":["Kassakaappi","8 000 kr kassaasi"]}
+{
+ "starter": [
+  "Aloituspaketti",
+  "1 500 kr kassaan ja kultalasta"
+ ],
+ "gourmet": [
+  "Gourmet-varasto",
+  "Wagyu, tryffelimajo, karamellisipuli, home"
+ ],
+ "menu": [
+  "Lisää menupaikkoja",
+  "+2 burgeria menuun joka paikassa"
+ ],
+ "kassa1": [
+  "Pieni rahapussi",
+  "1 000 kr kassaasi"
+ ],
+ "kassa2": [
+  "Rahapussi",
+  "2 500 kr kassaasi"
+ ],
+ "kassa3": [
+  "Kassakaappi",
+  "8 000 kr kassaasi"
+ ],
+ "inredning": [
+  "Kultasisustus",
+  "Kasvit, neon, kukat ja kultareunus"
+ ],
+ "guldkok": [
+  "Kultakeittiö",
+  "Grilli 20 % nopeampi ja lisäkori"
+ ],
+ "vinterpass": [
+  "Talvipassi",
+  "Kuusi, tuplat talvilahjat ja joulumenu"
+ ],
+ "dagskassa": [
+  "Päivän kassa",
+  "400 kr kassaasi"
+ ],
+ "kassavalv": [
+  "Kassaholvi",
+  "20 000 kr kassaasi"
+ ]
+}

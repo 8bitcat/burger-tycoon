@@ -319,3 +319,24 @@ Carl valde alla 47 förslagen (tornet 08:38) och de byggs i hans ordning.
   - Erbjudandet mäts med `erbjudande_visat`, `erbjudande_butik` och `erbjudande_kop`.
 - Prov: ERBJUDANDETEST är nytt. KÖPTEST, KVÄLLSTEST, STARTTEST, RÖKTEST, INREDNINGSTEST och MENYPLATSTEST är godkända, och SPRÅKEN GODKÄNDA.
 - Pages och sha256 (0bbfbc77…) är kontrollerade.
+
+## Del 45, 46 och 47 ute i 1.1.14 (17 dec, självuppdatering; köpen väntar på Apples granskning)
+- **Butikens sida 2** («Fler köp») har nu fem köp: Guldinredning (del 36), Guldköket, Vinterpasset, Dagskassan och Kassavalvet.
+  - Ett nytt köp visar «Kommer snart» tills App Store ger ett pris, så självuppdateringen kan gå ut innan Apple har godkänt köpen.
+- **Del 45, Dagskassan och Kassavalvet.**
+  - Dagskassan kostar $0.99 och ger 400 kr. Kassavalvet kostar $19.99, ger 20 000 kr och har bandet «Bäst värde».
+  - Rekommenderat val: de gamla kassapåsarna behåller sina priser, eftersom de redan är ute.
+- **Del 46, Guldköket ($2.99).**
+  - Hällen steker 20 % snabbare och fritösen får en korg till: två i vagnen och tre i dinern och kedjan. Korgarna har väggar emellan.
+  - Köket har en knapp «Guldköket» som öppnar butikens sida 2.
+- **Del 47, Vinterpasset ($2.99).**
+  - En julgran står i lokalen och ger gästerna 2 s mer tålamod.
+  - Vintergåvan och priset för dagens utmaning blir dubbla. Pepparkaksbrödet och glögg-BBQ finns kvar efter Vinterrushen.
+  - På vintertavlan står «Vinterpass x2», eller en knapp «Vinterpass» som öppnar butiken.
+  - Rekommenderat val: passet är ett engångsköp och inte en prenumeration, så det fungerar utan konto och med «Återställ köp».
+- **Språken:**
+  - Pixeltypsnittet saknar «×», därför står det «x2».
+  - Kassavalvet har fått ett eget namn i cs/da/de/nb, där det förut hette som Kassaskåpet.
+  - Beskrivningarna är kortade, så att de ryms på tre rader på kortet på alla 15 språken.
+- **App Store Connect:** de fem köpen finns i `app/tools/asc-iap.mjs` med 15 språk, pris, alla länder utom Kina, Review Notes och granskningsbilden `app/store/iap/granskning2.jpg` (`tools/iap-bild.mjs --sida2`).
+  - 1.1 väntar fortfarande på granskning. Köpen skickas därför in i samma veva som nästa version, tillsammans med veckotopplistan.

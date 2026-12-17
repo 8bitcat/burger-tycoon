@@ -196,7 +196,8 @@ export function buyKitchen(s, id) {
 export function kitchenFx(s) {
   const L = (id) => kitchenLevel(s, id);
   return {
-    heat: [1, 1.15, 1.3][L('grill')],
+    heat: [1, 1.15, 1.3][L('grill')] * (owns('guldkok') ? 1.2 : 1),   // Guldköket (köp, rapporten 17 dec, p7): +20 %
+    extraBasket: owns('guldkok') ? 1 : 0,                               // … och en extra frityrkorg
     fryBatch: FRY_BATCH + (L('fry') >= 1 ? 2 : 0),
     frySpeed: L('fry') >= 2 ? 1.25 : 1,
     warmMax: WARM_MAX + (L('lamp') >= 1 ? 4 : 0),
@@ -213,9 +214,9 @@ export function buyDecor(s, id) {
   s.cash -= d.cost; s.decor = { ...(s.decor || {}), [id]: 1 };
   return true;
 }
-export const decorPatience = (s) => DECOR.reduce((a, d) => a + (hasDecor(s, d.id) ? d.pat : 0), 0);
+export const decorPatience = (s) => DECOR.reduce((a, d) => a + (hasDecor(s, d.id) ? d.pat : 0), 0) + (owns('vinterpass') ? 2 : 0);   // julgranen (Vinterpasset)
 // det rummet ritar: { vaxter, neon, blommor, guld }
-export const decorLook = (s) => { const o = { guld: goldDecor() }; for (const d of DECOR) o[d.id] = hasDecor(s, d.id); return o; };
+export const decorLook = (s) => { const o = { guld: goldDecor(), gran: owns('vinterpass') }; for (const d of DECOR) o[d.id] = hasDecor(s, d.id); return o; };
 
 // ---------- personalen ----------
 // Två roller (Carl 2026-12-13): kocken steker och friterar, servitören bär ut och tar betalt. En av varje.

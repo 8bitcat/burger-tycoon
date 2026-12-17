@@ -1,1 +1,46 @@
-{"starter":["Paket Pemula","1.500 kr kas dan spatula emas"],"gourmet":["Dapur Gourmet","Wagyu, mayo truffle, selai bawang, keju biru"],"menu":["Slot Menu Tambahan","+2 burger di menu tiap tempat"],"kassa1":["Kantong Uang Kecil","1.000 kr untuk kasmu"],"kassa2":["Kantong Uang","2.500 kr untuk kasmu"],"kassa3":["Brankas Uang","8.000 kr untuk kasmu"]}
+{
+ "starter": [
+  "Paket Pemula",
+  "1.500 kr kas dan spatula emas"
+ ],
+ "gourmet": [
+  "Dapur Gourmet",
+  "Wagyu, mayo truffle, selai bawang, keju biru"
+ ],
+ "menu": [
+  "Slot Menu Tambahan",
+  "+2 burger di menu tiap tempat"
+ ],
+ "kassa1": [
+  "Kantong Uang Kecil",
+  "1.000 kr untuk kasmu"
+ ],
+ "kassa2": [
+  "Kantong Uang",
+  "2.500 kr untuk kasmu"
+ ],
+ "kassa3": [
+  "Brankas Uang",
+  "8.000 kr untuk kasmu"
+ ],
+ "inredning": [
+  "Dekorasi Emas",
+  "Tanaman, neon, bunga, dan bingkai emas"
+ ],
+ "guldkok": [
+  "Dapur Emas",
+  "Panggangan 20% lebih cepat + keranjang"
+ ],
+ "vinterpass": [
+  "Pass Musim Dingin",
+  "Pohon Natal, hadiah ganda, menu Natal"
+ ],
+ "dagskassa": [
+  "Kas Harian",
+  "400 kr di kas kamu"
+ ],
+ "kassavalv": [
+  "Brankas Besar",
+  "20.000 kr di kas kamu"
+ ]
+}

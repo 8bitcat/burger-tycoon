@@ -5,7 +5,7 @@ import { BIG, SMALL, ctxText } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, wrap, fit, dim, chalkboard, card, ICONS, GOLD, INK, CHALK, CHALK_DIM, bennySprite, grid, gset, outlined, gCanvas } from '../ui.js';
 import { burgerSprite, cached } from '../burger-art.js';
 import { makeStreet } from './gata.js';
-import { aktiv as vinterAktiv, dagarKvar, mal as vinterMal, gavaTagen, utmaningTagen, taGava, ht, GAVA_KR, PRIS_KR } from '../handelse.js';
+import { aktiv as vinterAktiv, dagarKvar, mal as vinterMal, gavaTagen, utmaningTagen, taGava, ht, gavaKr, prisKr, pass as vinterPass } from '../handelse.js';
 import { gift, claim, CARDS, bonusPct } from '../gava.js';
 import { COOK_LOOK } from './day.js';
 import { play, isMuted, setMuted, isMusicOff, setMusicOff, music } from '../sound.js';
@@ -175,15 +175,18 @@ export function makeStart(G) {
     txt(ctx, ht('gava'), x + 40, gy + 6, '#9e1b22', { font: BIG });
     if (!s) txt(ctx, ht('spela'), x + 40, gy + 20, '#6a6050');
     else if (gavaTagen(s)) { ctx.drawImage(ICONS.check, x + 40, gy + 21); txt(ctx, ht('tagen'), x + 50, gy + 20, '#1d5a2c'); }
-    else btn(ctx, 'vgava', x + 40, gy + 19, 120, 18, ht('ta', kr(GAVA_KR)), { style: 'tomato', font: SMALL, icon: ICONS.coin });
-    if (vMsgT > 0) txt(ctx, '+' + kr(GAVA_KR), x + w - 18, gy + 24, '#2f8f46', { font: BIG, align: 'right' });
+    else btn(ctx, 'vgava', x + 40, gy + 19, 120, 18, ht('ta', kr(gavaKr())), { style: 'tomato', font: SMALL, icon: ICONS.coin });
+    // Vinterpasset (p8): dubbla gåvor och priser
+    if (vinterPass()) txt(ctx, t('Vinterpass x2'), x + w - 16, gy + 6, '#2f8f46', { align: 'right' });
+    else btn(ctx, 'vpass', x + w - 84, gy + 4, 70, 13, t('Vinterpass'), { style: 'basil', font: SMALL, icon: ICONS.star });
+    if (vMsgT > 0) txt(ctx, '+' + kr(gavaKr()), x + w - 18, gy + 24, '#2f8f46', { font: BIG, align: 'right' });
     // dagens utmaning
     const uy = gy + 58;
     card(ctx, x + 10, uy, w - 20, 62, { tape: false, line: false, tint: 0xfbf6ea });
     ctx.drawImage(ICONS.smile, x + 20, uy + 8);
     txt(ctx, ht('utm'), x + 40, uy + 6, '#9e1b22', { font: BIG });
     wrap(ht('utmText', vinterMal(s)), w - 60).slice(0, 2).forEach((l, i) => txt(ctx, l, x + 40, uy + 20 + i * 8, INK));
-    txt(ctx, ht('pris', kr(PRIS_KR)), x + 40, uy + 38, '#6a6050');
+    txt(ctx, ht('pris', kr(prisKr())), x + 40, uy + 38, '#6a6050');
     if (s && utmaningTagen(s)) { ctx.drawImage(ICONS.check, x + 40, uy + 49); txt(ctx, ht('klar'), x + 50, uy + 48, '#1d5a2c'); }
     txt(ctx, fit(ht('jul'), w - 20), x + w / 2, uy + 67, '#8ad8ff', { align: 'center' });   // julmenyn i designern (s9)
   }
@@ -361,6 +364,7 @@ export function makeStart(G) {
         }
         return;
       }
+      if (r.id === 'vpass') { G.st8?.('vinterpass_tavla'); G.openShop?.('vinterpass'); return; }
       if (r.id === 'vinter') { vopen = true; play('click'); G.st8?.('handelse_oppnad'); return; }
       if (langs) {
         if (r.id === 'closelangs') { langs = false; play('click'); }

@@ -22,5 +22,25 @@
  "kassa3": [
   "Sejf",
   "8 000 kr w twojej kasie"
+ ],
+ "inredning": [
+  "Złoty wystrój",
+  "Rośliny, neon, kwiaty i złote zdobienia"
+ ],
+ "guldkok": [
+  "Złota kuchnia",
+  "Grill o 20% szybszy i dodatkowy kosz"
+ ],
+ "vinterpass": [
+  "Karnet zimowy",
+  "Choinka, podwójne prezenty, menu świąt"
+ ],
+ "dagskassa": [
+  "Dzienny utarg",
+  "400 kr w Twojej kasie"
+ ],
+ "kassavalv": [
+  "Skarbiec",
+  "20 000 kr w Twojej kasie"
  ]
 }

@@ -1,5 +1,6 @@
 // Granskningsbilden till köpen i App Store Connect: butiken i spelet på en iPhone (2208×1242, JPEG), engelska.
 //   node tools/iap-bild.mjs   → app/store/iap/granskning.jpg   (laddas upp med node app/tools/asc-iap.mjs allt / bild)
+//   node tools/iap-bild.mjs --sida2   → app/store/iap/granskning2.jpg   (butikens sida 2: Gold Decor, Gold Kitchen, Winter Pass, Day's Takings, The Vault)
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 
 const PORT = +(process.env.PP_PORT || 8976);   // aldrig 8792
-const UT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app', 'store', 'iap', 'granskning.jpg');
+const SIDA2 = process.argv.includes('--sida2');
+const UT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app', 'store', 'iap', SIDA2 ? 'granskning2.jpg' : 'granskning.jpg');
 fs.mkdirSync(path.dirname(UT), { recursive: true });
 const srv = await startServer(PORT);
 const browser = await chromium.launch();
@@ -18,7 +20,7 @@ try {
   await page.goto(`http://127.0.0.1:${PORT}/index.html?testkop=1`);
   await page.waitForFunction(() => window.__pp?.scene?.name === 'start');
   // ett spel på gång (kassan syns i butiken), sedan butiken från kvällsmenyn
-  await page.evaluate(() => { const G = window.__pp.G; G.newGame(); G.save.phase = 'evening'; G.save.day = 4; G.save.cash = 1460; G.goto('evening', { tab: 'meny' }); G.openShop('kvall'); });
+  await page.evaluate((SIDA2) => { const G = window.__pp.G; G.newGame(); G.save.phase = 'evening'; G.save.day = 4; G.save.cash = 1460; G.goto('evening', { tab: 'meny' }); G.openShop(SIDA2 ? 'inredning' : 'kvall'); }, SIDA2);
   await page.waitForTimeout(600);
   await page.screenshot({ path: UT, type: 'jpeg', quality: 92 });
   console.log('✓', UT);

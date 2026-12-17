@@ -14,8 +14,12 @@ export const PRODUCTS = {
   kassa3: { usd: '$9.99', cash: 8000, name: 'Kassaskåpet', desc: '8 000 kr i kassan' },
   // nya köp (rapporten 17 dec): page 2 i butiken; nytt = syns som «Kommer snart» i appen tills StoreKit har priset
   inredning: { once: true, nytt: true, usd: '$1.99', name: 'Guldinredning', desc: 'Växter, neon, blommor och guldkant' },
+  guldkok: { once: true, nytt: true, usd: '$2.99', name: 'Guldköket', desc: 'Snabbare häll och en korg till' },
+  vinterpass: { once: true, nytt: true, usd: '$2.99', name: 'Vinterpasset', desc: 'Julgran, dubbla gåvor, julmeny' },
+  dagskassa: { nytt: true, usd: '$0.99', cash: 400, name: 'Dagskassan', desc: '400 kr i kassan' },
+  kassavalv: { nytt: true, usd: '$19.99', cash: 20000, name: 'Kassavalvet', desc: '20 000 kr i kassan' },
 };
-export const ORDER2 = ['inredning'];
+export const ORDER2 = ['inredning', 'guldkok', 'vinterpass', 'dagskassa', 'kassavalv'];
 export const ORDER = ['starter', 'gourmet', 'menu', 'kassa1', 'kassa2', 'kassa3'];
 
 function read() {

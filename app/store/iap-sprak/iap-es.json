@@ -1,1 +1,46 @@
-{"starter":["Pack inicial","1.500 kr en caja y una espátula dorada"],"gourmet":["Despensa gourmet","Wagyu, mayo de trufa, cebolla y queso azul"],"menu":["Más huecos en el menú","+2 hamburguesas en el menú en cada local"],"kassa1":["Bolsita de dinero","1.000 kr en tu caja registradora"],"kassa2":["Saco de dinero","2.500 kr en tu caja registradora"],"kassa3":["Caja fuerte","8.000 kr en tu caja registradora"]}
+{
+ "starter": [
+  "Pack inicial",
+  "1.500 kr en caja y una espátula dorada"
+ ],
+ "gourmet": [
+  "Despensa gourmet",
+  "Wagyu, mayo de trufa, cebolla y queso azul"
+ ],
+ "menu": [
+  "Más huecos en el menú",
+  "+2 hamburguesas en el menú en cada local"
+ ],
+ "kassa1": [
+  "Bolsita de dinero",
+  "1.000 kr en tu caja registradora"
+ ],
+ "kassa2": [
+  "Saco de dinero",
+  "2.500 kr en tu caja registradora"
+ ],
+ "kassa3": [
+  "Caja fuerte",
+  "8.000 kr en tu caja registradora"
+ ],
+ "inredning": [
+  "Decoración dorada",
+  "Plantas, neón, flores y detalles dorados"
+ ],
+ "guldkok": [
+  "Cocina de oro",
+  "Plancha 20 % más rápida y una cesta extra"
+ ],
+ "vinterpass": [
+  "Pase de invierno",
+  "Árbol, regalos dobles y menú navideño"
+ ],
+ "dagskassa": [
+  "Caja del día",
+  "400 kr en tu caja"
+ ],
+ "kassavalv": [
+  "Cámara acorazada",
+  "20.000 kr en tu caja"
+ ]
+}

@@ -16,7 +16,7 @@ import { drawHud } from '../hud.js';
 import { cashierLook as waiterLook, chefLook, nameOf } from './day.js';
 import { play, music } from '../sound.js';
 import { t, kr } from '../i18n.js';
-import { ht, aktiv as vinterAktiv } from '../handelse.js';
+import { ht, julOk } from '../handelse.js';
 import { paintRoom, paintBench, paintTable, paintChair, paintDecor, lampGlow, drawLights, TABLES_ALL, AISLE_Y } from '../room.js';
 // nästa lokal som en liten bild (rapporten 17 dec, u8): rummet målat en gång och nedskalat till en fjärdedel
 const thumbs = {};
@@ -176,7 +176,7 @@ export function makeEvening(G, opts = {}) {
     btn(ctx, 'restock', X0 + 4, Y0 + 16, 170, 18, est ? t('Fyll på menyns råvaror ({0})', kr(est)) : t('Menyns råvaror är påfyllda'), { style: 'basil', font: SMALL, disabled: !est || s.cash < Math.min(...[...used].map(packPrice)) });
     txt(ctx, t('+{0} portioner per köp', PACK), X0 + 182, Y0 + 22, CHALK_DIM);
     // gourmetpåläggen (köp i appen) står bara här när de är köpta; då blir raderna tätare
-    const all = INGREDIENTS.filter((ing) => (!ing.gourmet || owns('gourmet') || s.stock[ing.id] > 0) && (!ing.jul || vinterAktiv() || used.has(ing.id) || s.stock[ing.id] > 0));
+    const all = INGREDIENTS.filter((ing) => (!ing.gourmet || owns('gourmet') || s.stock[ing.id] > 0) && (!ing.jul || julOk() || used.has(ing.id) || s.stock[ing.id] > 0));
     const list = [...all.filter((ing) => used.has(ing.id)), ...all.filter((ing) => !used.has(ing.id))];
     const per = Math.ceil(list.length / 3), pitch = per > 8 ? 15 : 16;
     list.forEach((ing, i) => {
@@ -319,6 +319,10 @@ export function makeEvening(G, opts = {}) {
   function drawKoket(ctx) {
     btn(ctx, 'kpage:kok', X0 + 4, Y0 + 1, 64, 14, t('Köket'), { style: 'dark', font: SMALL, sel: kpage === 'kok' });
     btn(ctx, 'kpage:inr', X0 + 72, Y0 + 1, 76, 14, t('Inredning'), { style: 'dark', font: SMALL, sel: kpage === 'inr' });
+    if (kpage === 'kok') {   // Guldköket (köp, p7)
+      if (owns('guldkok')) { ctx.drawImage(ICONS.check, X0 + 196, Y0 + 5); txt(ctx, fit(t('Guldköket'), 66), X0 + 206, Y0 + 5, GOLD); }
+      else btn(ctx, 'shop:guldkok', X0 + 196, Y0 + 1, 80, 14, t('Guldköket'), { style: 'basil', font: SMALL, icon: ICONS.star });
+    }
     if (kpage === 'inr') { drawInredning(ctx); return; }
     KITCHEN.forEach((k, i) => {
       const y = Y0 + 18 + i * 40, lv = kitchenLevel(s, k.id), nx = kitchenNext(s, k.id);
@@ -608,7 +612,7 @@ export function makeEvening(G, opts = {}) {
         return;
       }
       if (id.startsWith('tab:')) { tab = id.slice(4); play('chalk'); }
-      else if (id.startsWith('shop:')) G.openShop?.(id === 'shop:meny' ? 'meny' : id === 'shop:inredning' ? 'inredning' : 'kvall');
+      else if (id.startsWith('shop:')) G.openShop?.(id === 'shop:meny' ? 'meny' : id === 'shop:inredning' ? 'inredning' : id === 'shop:guldkok' ? 'guldkok' : 'kvall');
       else if (id.startsWith('kpage:')) { kpage = id.slice(6); play('click'); }
       else if (id.startsWith('dbuy:')) { if (buyDecor(s, r.data)) { G.persist(); play('buy'); say(t('Köpt! Gästerna väntar längre.')); G.st8?.('inredning_' + r.data); } else play('fel'); }
       else if (id === 'next') { play('click'); G.goto('day'); }

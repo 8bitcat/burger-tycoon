@@ -8,9 +8,15 @@
 // Datumen gäller telefonens lokala tid. ?datum=2026-12-20 i URL:en tvingar dagens datum (prov och skärmbilder).
 // Texterna finns här på alla 15 språk (inte i js/i18n/), så att händelsen kan bytas ut utan att röra språkfilerna.
 import { LANG, kr } from './i18n.js';
+import { owns } from './kop.js';
 
 export const HANDELSE = { id: 'vinterrush', start: '2026-12-18', slut: '2027-01-06' };
 export const GAVA_KR = 150, PRIS_KR = 300, PRIS_POMMES = 10;
+// Vinterpasset (köp, rapporten 17 dec, p8): dubbla vintergåvor och utmaningspriser, och julmenyn för alltid
+export const pass = () => owns('vinterpass');
+export const gavaKr = () => GAVA_KR * (pass() ? 2 : 1);
+export const prisKr = () => PRIS_KR * (pass() ? 2 : 1);
+export const julOk = (d = idag()) => aktiv(d) || pass();
 export const mal = (s) => ((s?.stage || 1) >= 2 ? 20 : 12);
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -32,8 +38,9 @@ export const utmaningTagen = (s, d = idag()) => !!s && hs(s).utmaning === d;
 // dagens vintergåva: +150 kr i kassan. Ger beloppet, eller 0 om den redan är tagen, händelsen inte pågår eller sparfil saknas.
 export function taGava(s, d = idag()) {
   if (!s || !aktiv(d) || gavaTagen(s, d)) return 0;
-  s.cash += GAVA_KR; hs(s).gava = d;
-  return GAVA_KR;
+  const k = gavaKr();
+  s.cash += k; hs(s).gava = d;
+  return k;
 }
 // efter dagen (day.js finish, efter endDay): klarade spelaren utmaningen? Lägger priset i sparfilen och ger
 // { kr, fries, happy, mal } till kvällens ruta, annars null.
@@ -41,10 +48,11 @@ export function utmaningEfterDag(s, row, d = idag()) {
   if (!s || !row || !aktiv(d) || utmaningTagen(s, d)) return null;
   const n = row.stage >= 2 ? 20 : 12;
   if ((row.happy || 0) < n) return null;
-  s.cash += PRIS_KR;
+  const k = prisKr();
+  s.cash += k;
   s.stock.potatis = (s.stock.potatis || 0) + PRIS_POMMES;
   hs(s).utmaning = d;
-  return { kr: PRIS_KR, fries: PRIS_POMMES, happy: row.happy, mal: n };
+  return { kr: k, fries: PRIS_POMMES, happy: row.happy, mal: n };
 }
 
 // ---------- texterna (15 språk; versalerna ritas av pixeltypsnittet, kolla med node tools/handelse-test.mjs --tecken) ----------

@@ -16,8 +16,8 @@ import { fileURLToPath } from 'url';
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'store');
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846572060';   // Burger Tycoon: Fast Food
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
-const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 2208×1242 (tools/iap-bild.mjs)
-const REVIEW = 'Open the shop with SHOP at the top of the start screen, or the SHOP tab in the evening menu (after the first day). Starter Pack: 1,500 kr in-game cash + a golden spatula (cosmetic). Gourmet Pantry: four extra ingredients (wagyu patty, truffle mayo, caramelised onion, blue cheese) in the burger designer and at the wholesaler. More Menu Slots: +2 burgers on the menu in every location. Cash bags add in-game cash (kr) to the current game. Non-consumables can be restored with RESTORE PURCHASES at the bottom of the shop. No account needed.';
+const BILD = path.join(STORE, 'iap', 'granskning.jpg'), BILD2 = path.join(STORE, 'iap', 'granskning2.jpg');   // butiken i spelet, iPhone 2208×1242 (tools/iap-bild.mjs)
+const REVIEW = 'Open the shop with SHOP at the top of the start screen, or the SHOP tab in the evening menu (after the first day). Starter Pack: 1,500 kr in-game cash + a golden spatula (cosmetic). Gourmet Pantry: four extra ingredients (wagyu patty, truffle mayo, caramelised onion, blue cheese) in the burger designer and at the wholesaler. More Menu Slots: +2 burgers on the menu in every location. Cash bags, Day\'s Takings and The Vault add in-game cash (kr) to the current game. Page 2 of the shop (MORE at the bottom): Gold Decor = plants, neon, flowers and gold trim in the restaurant (+ guest patience); Gold Kitchen = grill 20% faster and one extra fryer basket; Winter Pass = Christmas tree decoration, double winter-event gifts and challenge rewards, and the holiday ingredients kept after the event. Non-consumables can be restored with RESTORE PURCHASES at the bottom of the shop. No account needed.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -55,6 +55,17 @@ const PRODUKTER = [
     'en-US': ['Cash Bag', '2,500 kr in your cash register'], sv: ['Kassapåse', '2 500 kr i kassan'] } },
   { sku: PFX + 'kassa3', typ: 'CONSUMABLE', usd: 9.99, loc: {
     'en-US': ['Cash Safe', '8,000 kr in your cash register'], sv: ['Kassaskåpet', '8 000 kr i kassan'] } },
+  // rapporten 17 dec (del 36, 45–47): butikens sida 2, granskningsbild granskning2.jpg (tools/iap-bild.mjs --sida2)
+  { sku: PFX + 'inredning', typ: 'NON_CONSUMABLE', usd: 1.99, bild: 2, loc: {
+    'en-US': ['Gold Decor', 'Plants, neon, flowers and gold trim'], sv: ['Guldinredning', 'Växter, neon, blommor och guldkant'] } },
+  { sku: PFX + 'guldkok', typ: 'NON_CONSUMABLE', usd: 2.99, bild: 2, loc: {
+    'en-US': ['Gold Kitchen', 'Grill 20% faster and an extra fryer basket'], sv: ['Guldköket', 'Hällen 20 % snabbare och en extra frityrkorg'] } },
+  { sku: PFX + 'vinterpass', typ: 'NON_CONSUMABLE', usd: 2.99, bild: 2, loc: {
+    'en-US': ['Winter Pass', 'Tree, double winter gifts and holiday menu'], sv: ['Vinterpasset', 'Julgran, dubbla vintergåvor och julmenyn'] } },
+  { sku: PFX + 'dagskassa', typ: 'CONSUMABLE', usd: 0.99, bild: 2, loc: {
+    'en-US': ["Day's Takings", '400 kr in your cash register'], sv: ['Dagskassan', '400 kr i kassan'] } },
+  { sku: PFX + 'kassavalv', typ: 'CONSUMABLE', usd: 19.99, bild: 2, loc: {
+    'en-US': ['The Vault', '20,000 kr in your cash register'], sv: ['Kassavalvet', '20 000 kr i kassan'] } },
 ];
 // 1.1 (15 dec): de 13 nya språken ur app/store/iap-sprak/iap-<id>.json ({ starter: [namn, beskrivning], … })
 const IAPSPRAK = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };
@@ -169,9 +180,10 @@ if (cmd === 'allt') {
     const avail = await tyst404(call('GET', `/v2/inAppPurchases/${id}/inAppPurchaseAvailability`));
     if (!avail?.data) { await call('POST', '/v1/inAppPurchaseAvailabilities', { data: { type: 'inAppPurchaseAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id } }, availableTerritories: { data: terr.map((t) => ({ type: 'territories', id: t.id })) } } } }); console.log(`  + ${terr.length} länder (inte Kina)`); }
     // granskningsbilden, när den finns
-    if (fs.existsSync(BILD)) {
+    const B = P.bild === 2 ? BILD2 : BILD;
+    if (fs.existsSync(B)) {
       const bild = await tyst404(call('GET', `/v2/inAppPurchases/${id}/appStoreReviewScreenshot`));
-      if (!bild?.data) console.log('  + granskningsbild:', await laddaUppBild(id, BILD));
+      if (!bild?.data) console.log('  + granskningsbild:', await laddaUppBild(id, B));
     }
   }
   console.log('--- läget nu:');

@@ -22,5 +22,25 @@
  "kassa3": [
   "Trezor",
   "8 000 kr do tvé kasy"
+ ],
+ "inredning": [
+  "Zlatá výzdoba",
+  "Rostliny, neon, květiny a zlatý lem"
+ ],
+ "guldkok": [
+  "Zlatá kuchyně",
+  "Gril o 20 % rychlejší a koš navíc"
+ ],
+ "vinterpass": [
+  "Zimní pas",
+  "Stromek, dvojité dárky a vánoční menu"
+ ],
+ "dagskassa": [
+  "Denní tržba",
+  "400 kr do tvé kasy"
+ ],
+ "kassavalv": [
+  "Velký trezor",
+  "20 000 kr do tvé kasy"
  ]
 }

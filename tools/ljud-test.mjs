@@ -55,15 +55,19 @@ try {
   check(st.musicVol * st.musicBus <= 0.5 * st.sfxBus, `musiken lägre än effekterna (musik ${st.musicVol} × ${st.musicBus}, effektbuss ${st.sfxBus})`);
   // musiken av med notknappen på startskärmen: musikbussen tystnar, effekterna låter, valet sparas
   const tapAt = async (x, y) => { const [a, b] = await page.evaluate(([x, y]) => window.__pp.toClient(x, y), [x, y]); if (PHONE) await page.touchscreen.tap(a, b); else await page.mouse.click(a, b); };
-  await tapAt(77, 31);
+  // sedan rapportdel 1–9 ligger Musik under kugghjulet (inställningarna): tryck på de riktiga knapparna
+  const tapId = async (id) => { const r = await page.evaluate((id) => window.__pp.ui.all().find((q) => q.id === id), id); if (!r) throw new Error('ingen knapp ' + id); await tapAt(r.x + r.w / 2, r.y + r.h / 2); await sleep(200); };
+  await tapId('sett');
+  await tapId('musik');
   await sleep(300);
   st = await page.evaluate(() => window.__ppSound.status());
   check(st.musicOff && st.musicBus < 0.01 && st.master > 0.5 && !st.muted, `notknappen stänger av musiken men inte effekterna (musikbuss ${st.musicBus}, huvudvolym ${st.master})`);
   check(await page.evaluate(() => localStorage.getItem('burgertycoon.musik')) === 'av', 'musik av sparas i telefonen');
-  await tapAt(77, 31);
+  await tapId('musik');
   await sleep(300);
   st = await page.evaluate(() => window.__ppSound.status());
   check(!st.musicOff && st.musicBus > 0.99, `notknappen sätter på musiken igen (musikbuss ${st.musicBus})`);
+  await tapId('s_close');
 
   // ugnens slinga (filen) på startskärmen, där ingen bildruta styr den
   await page.evaluate(async () => (await import('/js/sound.js')).loop('fras', 1));

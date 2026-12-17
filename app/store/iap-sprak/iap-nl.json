@@ -22,5 +22,25 @@
  "kassa3": [
   "Kluis",
   "8.000 kr in je kassa"
+ ],
+ "inredning": [
+  "Gouden inrichting",
+  "Planten, neon, bloemen en goudrand"
+ ],
+ "guldkok": [
+  "Gouden keuken",
+  "Grill 20% sneller en een extra mand"
+ ],
+ "vinterpass": [
+  "Winterpas",
+  "Kerstboom, dubbele cadeaus en kerstmenu"
+ ],
+ "dagskassa": [
+  "Dagkassa",
+  "400 kr in je kassa"
+ ],
+ "kassavalv": [
+  "Grote kluis",
+  "20.000 kr in je kassa"
  ]
 }

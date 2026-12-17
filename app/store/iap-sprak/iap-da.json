@@ -22,5 +22,25 @@
  "kassa3": [
   "Pengeskabet",
   "8.000 kr i din kasse"
+ ],
+ "inredning": [
+  "Guldindretning",
+  "Planter, neon, blomster og guldkant"
+ ],
+ "guldkok": [
+  "Guldkøkkenet",
+  "Grill 20 % hurtigere og en ekstra kurv"
+ ],
+ "vinterpass": [
+  "Vinterpasset",
+  "Juletræ, dobbelte vintergaver og julemenu"
+ ],
+ "dagskassa": [
+  "Dagskassen",
+  "400 kr i kassen"
+ ],
+ "kassavalv": [
+  "Bankboksen",
+  "20.000 kr i kassen"
  ]
 }

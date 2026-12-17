@@ -11,7 +11,7 @@ import {
   sideState, pattyQuality, ingIcon,
 } from '../burger-art.js';
 import {
-  FW, FH, WALL_B, MENU, menuH, menuIndexAt, GRS, GR_TOP, GR_FRONT, FRS, FR_OIL, FR_RAIL, WARM, PASS, ISL, WS, STAND_Y, BINS, AISLE_Y, TABLES_ALL, TAKE, SIGN, LANE, DRIVE, carSprite,
+  FW, FH, WALL_B, MENU, menuH, menuIndexAt, GRS, GR_TOP, GR_FRONT, FRS, FRS_EXTRA, FR_OIL, FR_RAIL, WARM, PASS, ISL, WS, STAND_Y, BINS, AISLE_Y, TABLES_ALL, TAKE, SIGN, LANE, DRIVE, carSprite,
   paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, lampGlow, drawLights, railY,
 } from '../room.js';
 import { regnDag, makeRegn, drawWet, drawSay, regnRad, paintWetSign } from '../regn.js';
@@ -108,8 +108,8 @@ export function makeDay(G, opts = {}) {
     });
     ctx.globalAlpha = 1;
   }   // drive-in: take-away-gästerna kommer med bil (rapporten 17 dec, s1)
-  const GR = GRS[Math.min(GRS.length, stageN) - 1], FR = FRS[Math.min(FRS.length, stageN) - 1];
-  const SLOT_X = GR.slots.slice(0, st.grill), BASK_X = FR.baskets.slice(0, st.fry);
+  const GR = GRS[Math.min(GRS.length, stageN) - 1], FR = (KF.extraBasket ? FRS_EXTRA : FRS)[Math.min(FRS.length, stageN) - 1];
+  const SLOT_X = GR.slots.slice(0, st.grill), BASK_X = FR.baskets.slice(0, st.fry + (KF.extraBasket || 0));   // Guldköket: en korg till
   let walker = createWalker({ top: 96, bottom: FH - 5, spawn: [WS.x, STAND_Y] });   // let: withB() byter in en väns kock
   const obstacles = [
     [2, 84, 21, 97], [GR.x0 - 2, 84, GR.x1 + 2, 95], [FR.x0 - 1, 84, FR.x1 + 1, 95], [WARM.x0, 84, WARM.x1, 95], [PASS.x0, 84, PASS.x1, 93],
@@ -142,7 +142,7 @@ export function makeDay(G, opts = {}) {
   const regn = !besok && regnDag(s), R = regn ? makeRegn(stageN) : null;
   let regnT = 5;
   const say = (k, kind) => { k.say = { s: regnRad(kind), t: 2.8 }; };
-  const bg = () => (cache.bg ||= paintRoom(stageN, s.menu, { regn, decor: DECO }));
+  const bg = () => (cache.bg ||= paintRoom(stageN, s.menu, { regn, decor: DECO, extraBasket: !!KF.extraBasket }));
   const benchImg = () => (cache.bench ||= paintBench(stageN));
   const tableImg = () => (cache.table ||= paintTable(stageN, DECO));
   const chairImg = () => (cache.chair ||= paintChair(stageN));
@@ -511,7 +511,7 @@ export function makeDay(G, opts = {}) {
   function stationAt(x, y) {
     if (y >= 40 && y < 97) {
       for (let i = 0; i < SLOT_X.length; i++) if (Math.abs(x - SLOT_X[i]) <= Math.max(10, (GR.x1 - GR.x0) / SLOT_X.length / 2) && x >= GR.x0 - 2 && x < GR.x1 + 2) return { k: 'grill', slot: i, name: grill[i] ? (grill[i].parked ? t('Ta biffen') : grill[i].side === 'a' ? t('Vänd biffen') : t('Ta av biffen')) : t('Stekhällen') };
-      for (let i = 0; i < BASK_X.length; i++) if (Math.abs(x - BASK_X[i]) <= (BASK_X.length > 1 ? 11 : 17) && x >= FR.x0 - 2 && x < FR.x1 + 2) return { k: 'fry', slot: i, name: baskets[i].down ? t('Lyft korgen') : t('Frityren') };
+      for (let i = 0; i < BASK_X.length; i++) if (Math.abs(x - BASK_X[i]) <= (BASK_X.length > 2 ? 7 : BASK_X.length > 1 ? 11 : 17) && x >= FR.x0 - 2 && x < FR.x1 + 2) return { k: 'fry', slot: i, name: baskets[i].down ? t('Lyft korgen') : t('Frityren') };
       if (x >= WARM.x0 && x < WARM.x1) return { k: 'warm', name: t('Pommes ({0})', warm) };
       if (x >= PASS.x0 && x < PASS.x1 && y >= 40) return x < PASS.x0 + 26 ? { k: 'bricka', name: t('Brickor') } : { k: 'pase', name: t('Påsar') };
     }

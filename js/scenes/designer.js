@@ -8,7 +8,7 @@ import { ui, btn, txt, tw, fit, wrap, card, woodBench, cloth, stars, groupIcon, 
 import { burgerSprite, perfect, ingIcon, bubble, ICON } from '../burger-art.js';
 import { BUNS, PATTIES, SAUCES, CHEESES, TOPPINGS, BENCH_LEFT, BENCH_RIGHT, MAX_TOPS, GROUPS, ING, TASTE_AXES, TASTE_NAME, costOf, suggestPrice } from '../data.js';
 import { setMenuBurger, removeMenuBurger, menuIngredients } from '../state.js';
-import { aktiv as vinterAktiv } from '../handelse.js';
+import { julOk } from '../handelse.js';
 import { owns } from '../kop.js';
 import { profileOf, ratingsOf, starsFor, commentFor, nameIdeas } from '../taste.js';
 import { drawHud } from '../hud.js';
@@ -37,7 +37,7 @@ export function makeDesigner(G, { slot = 0 } = {}) {
   let panel = null, flash = null, flashT = 0, tm = 0, editing = false, page = 'bas', delAsk = 0;
   const locked = (id) => ING[id]?.gourmet && !owns('gourmet');
   // julmenyn (s9): bara under Vinterrushen, eller om menyn eller burgaren redan har den
-  const julSyns = (id, cur) => !id || !ING[id]?.jul || vinterAktiv() || cur === id || menuIngredients(s).has(id);
+  const julSyns = (id, cur) => !id || !ING[id]?.jul || julOk() || cur === id || menuIngredients(s).has(id);
   const say = (m) => { flash = m; flashT = 2.4; };
   function changed() {
     ideas = nameIdeas(p);

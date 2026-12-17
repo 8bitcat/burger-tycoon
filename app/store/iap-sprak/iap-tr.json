@@ -1,1 +1,46 @@
-{"starter":["Başlangıç Paketi","Kasaya 1.500 kr ve altın spatula"],"gourmet":["Gurme Kiler","Wagyu, trüf mayo, soğan reçeli, rokfor"],"menu":["Daha Fazla Menü Yeri","Her mekanda menüye +2 burger"],"kassa1":["Küçük Para Kesesi","Kasana 1.000 kr"],"kassa2":["Para Kesesi","Kasana 2.500 kr"],"kassa3":["Para Kasası","Kasana 8.000 kr"]}
+{
+ "starter": [
+  "Başlangıç Paketi",
+  "Kasaya 1.500 kr ve altın spatula"
+ ],
+ "gourmet": [
+  "Gurme Kiler",
+  "Wagyu, trüf mayo, soğan reçeli, rokfor"
+ ],
+ "menu": [
+  "Daha Fazla Menü Yeri",
+  "Her mekanda menüye +2 burger"
+ ],
+ "kassa1": [
+  "Küçük Para Kesesi",
+  "Kasana 1.000 kr"
+ ],
+ "kassa2": [
+  "Para Kesesi",
+  "Kasana 2.500 kr"
+ ],
+ "kassa3": [
+  "Para Kasası",
+  "Kasana 8.000 kr"
+ ],
+ "inredning": [
+  "Altın Dekor",
+  "Bitkiler, neon, çiçekler ve altın kenar"
+ ],
+ "guldkok": [
+  "Altın Mutfak",
+  "Izgara %20 daha hızlı ve ekstra sepet"
+ ],
+ "vinterpass": [
+  "Kış Bileti",
+  "Çam ağacı, çift hediye ve yılbaşı menüsü"
+ ],
+ "dagskassa": [
+  "Günün Kasası",
+  "Kasana 400 kr"
+ ],
+ "kassavalv": [
+  "Kasa Odası",
+  "Kasana 20.000 kr"
+ ]
+}
