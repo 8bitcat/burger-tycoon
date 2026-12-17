@@ -340,3 +340,7 @@ Carl valde alla 47 förslagen (tornet 08:38) och de byggs i hans ordning.
   - Beskrivningarna är kortade, så att de ryms på tre rader på kortet på alla 15 språken.
 - **App Store Connect:** de fem köpen finns i `app/tools/asc-iap.mjs` med 15 språk, pris, alla länder utom Kina, Review Notes och granskningsbilden `app/store/iap/granskning2.jpg` (`tools/iap-bild.mjs --sida2`).
   - 1.1 väntar fortfarande på granskning. Köpen skickas därför in i samma veva som nästa version, tillsammans med veckotopplistan.
+- Prov: KÖPTEST 2 är nytt (sida 2, korgarna, hällen, gåvan, priset, granen; skärmbilder på sv/de/pl). Alla 23 webbprov är godkända, och SPRÅKEN GODKÄNDA.
+  - LJUDTEST hade fallerat sedan UX-delarna, eftersom det tryckte där notknappen låg förut. Nu trycker det på Musik under kugghjulet och är godkänt.
+- App Store Connect: alla fem köpen står som READY_TO_SUBMIT med 15 språk, pris, 174 länder och granskningsbild.
+- Pages och sha256 (f6ab7f97…) är kontrollerade. Commits 3445ef3 och 81ce3b1.
