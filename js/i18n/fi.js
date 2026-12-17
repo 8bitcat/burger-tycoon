@@ -545,6 +545,8 @@ export default {
     "Ta bort från menyn": "Poista listalta",
     "Saknas {0}": "Puuttuu {0}",
     "Bygg om": "Remontoi",
+    "Bränd! Släng den": "Palanut! Heitä pois",
+    "Bränd! Ta av och släng": "Palanut! Ota pois ja heitä",
   },
   idea: {
     "n_kyckling": "Kanaburgeri",

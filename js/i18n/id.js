@@ -545,6 +545,8 @@ export default {
     "Ta bort från menyn": "Hapus dari menu",
     "Saknas {0}": "Kurang {0}",
     "Bygg om": "Renovasi",
+    "Bränd! Släng den": "Gosong! Buang",
+    "Bränd! Ta av och släng": "Gosong! Angkat dan buang",
   },
   idea: {
     "n_kyckling": "Burger Ayam",

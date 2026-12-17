@@ -545,6 +545,8 @@ export default {
     "Ta bort från menyn": "Aus dem Menü",
     "Saknas {0}": "Es fehlen {0}",
     "Bygg om": "Umbauen",
+    "Bränd! Släng den": "Verbrannt! Weg damit",
+    "Bränd! Ta av och släng": "Verbrannt! Runter und weg",
   },
   idea: {
     "n_kyckling": "Hähnchenburger",

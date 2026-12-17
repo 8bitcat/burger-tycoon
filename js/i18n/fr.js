@@ -545,6 +545,8 @@ export default {
     "Ta bort från menyn": "Retirer du menu",
     "Saknas {0}": "Il manque {0}",
     "Bygg om": "Rénover",
+    "Bränd! Släng den": "Brûlé ! Jette-le",
+    "Bränd! Ta av och släng": "Brûlé ! Retire et jette",
   },
   idea: {
     "n_kyckling": "Burger poulet",

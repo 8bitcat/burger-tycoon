@@ -545,6 +545,8 @@ export default {
     "Ta bort från menyn": "Quitar del menú",
     "Saknas {0}": "Faltan {0}",
     "Bygg om": "Reformar",
+    "Bränd! Släng den": "¡Quemada! Tírala",
+    "Bränd! Ta av och släng": "¡Quemada! Sácala y tírala",
   },
   idea: {
     "n_kyckling": "Burger de pollo",

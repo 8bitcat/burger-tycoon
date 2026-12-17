@@ -545,6 +545,8 @@ export default {
     "Ta bort från menyn": "Odebrat z menu",
     "Saknas {0}": "Chybí {0}",
     "Bygg om": "Přestavět",
+    "Bränd! Släng den": "Spálené! Vyhoď",
+    "Bränd! Ta av och släng": "Spálené! Sundej a vyhoď",
   },
   idea: {
     "n_kyckling": "Kuřecí burger",

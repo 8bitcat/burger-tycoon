@@ -545,6 +545,8 @@ export default {
     "Ta bort från menyn": "Tirar do cardápio",
     "Saknas {0}": "Faltam {0}",
     "Bygg om": "Reformar",
+    "Bränd! Släng den": "Queimou! Jogue fora",
+    "Bränd! Ta av och släng": "Queimou! Tire e jogue fora",
   },
   idea: {
     "n_kyckling": "Burger de Frango",

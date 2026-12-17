@@ -545,6 +545,8 @@ export default {
     "Ta bort från menyn": "Fjern fra menyen",
     "Saknas {0}": "Mangler {0}",
     "Bygg om": "Bygg om",
+    "Bränd! Släng den": "Brent! Kast den",
+    "Bränd! Ta av och släng": "Brent! Ta av og kast",
   },
   idea: {
     "n_kyckling": "Kyllingburger",

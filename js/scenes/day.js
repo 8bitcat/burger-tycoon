@@ -326,6 +326,11 @@ export function makeDay(G, opts = {}) {
       if (!id) { hint(t('Slut på biffar!'), SLOT_X[i], 66); play('tom'); return; }
       putOnGrill(id, i); return;
     }
+    if (g.side === 'a' && sideState(g.ta, g.okA, g.burnA) === 3 && !carry) {   // bränd redan på första sidan: av hällen, för att slängas (rapporten 17 dec, a2)
+      carry = { k: 'patty', id: g.id, pq: { a: 3, b: 3 } }; grill[i] = null; play('pattyoff'); work();
+      pops.add(SLOT_X[i], 66, t('Bränd! Släng den'), '#ff6a6a');
+      return;
+    }
     if (g.side === 'a') {
       g.a = sideState(g.ta, g.okA, g.burnA); g.side = 'b';
       play('flip'); work();
@@ -622,25 +627,38 @@ export function makeDay(G, opts = {}) {
   // mätaren under en biff/korg: gult = för tidigt, grönt = gyllene, rött = bränt
   // mätarna ritas efter personerna, så kocken aldrig skymmer dem (rapporten 17 dec, a3)
   const gaugeQ = [];
-  function gauge(ctx, ...a) { gaugeQ.push(a); }
+  function gauge(ctx, cx, y, tNow, ok, burn) { gaugeQ.push([cx, y, tNow, ok, burn, y === GAUGE_Y || cx < GR.x1 + 2 && cx > GR.x0 - 2 ? GW_G : GW_F]); }
   function flushGauges(ctx) { for (const a of gaugeQ) gaugeNow(ctx, ...a); gaugeQ.length = 0; }
-  function gaugeNow(ctx, cx, y, tNow, ok, burn) {
-    const x = cx - 9, TMAX = burn + 2;
-    ctx.fillStyle = '#1e1418'; ctx.fillRect(x - 1, y - 1, 20, 4);
-    const okW = Math.round(18 * ok / TMAX), bW = Math.round(18 * burn / TMAX);
-    ctx.fillStyle = '#5a4a24'; ctx.fillRect(x, y, okW, 2);
-    ctx.fillStyle = '#28502c'; ctx.fillRect(x + okW, y, bW - okW, 2);
-    ctx.fillStyle = '#5a2620'; ctx.fillRect(x + bW, y, 18 - bW, 2);
-    const g = sideState(tNow, ok, burn), p = Math.min(18, Math.round(18 * tNow / TMAX));
+  // mätaren: dubbelt så stor som förut (rapporten 17 dec, a3), så bred som stationerna tillåter
+  const gwOf = (A) => (A.length > 1 ? Math.min(34, A[1] - A[0] - 4) : 28), GW_G = gwOf(SLOT_X), GW_F = gwOf(BASK_X);
+  function gaugeNow(ctx, cx, y, tNow, ok, burn, W2 = 18) {
+    const x = cx - (W2 >> 1), TMAX = burn + 2;
+    ctx.fillStyle = '#1e1418'; ctx.fillRect(x - 1, y - 1, W2 + 2, 6);
+    const okW = Math.round(W2 * ok / TMAX), bW = Math.round(W2 * burn / TMAX);
+    ctx.fillStyle = '#5a4a24'; ctx.fillRect(x, y, okW, 4);
+    ctx.fillStyle = '#28502c'; ctx.fillRect(x + okW, y, bW - okW, 4);
+    ctx.fillStyle = '#5a2620'; ctx.fillRect(x + bW, y, W2 - bW, 4);
+    const g = sideState(tNow, ok, burn), p = Math.min(W2, Math.round(W2 * tNow / TMAX));
     const blink = g === 2 && (tm * 4 | 0) % 2;
     ctx.fillStyle = g < 2 ? '#f0c040' : g === 2 ? (blink ? '#b8ffb0' : '#5ee06a') : '#ff5a3a';
-    ctx.fillRect(x, y, p, 2);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(x + Math.min(17, p), y - 1, 1, 4);
+    ctx.fillRect(x, y, p, 4);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x + Math.min(W2 - 1, p), y - 1, 1, 6);
+  }
+  const GAUGE_Y = PATTY_Y - 11;   // ovanför biffen
+  // bränd biff: mörknar i tre steg och får små lågor (rapporten 17 dec, a2)
+  function burnFx(ctx, x, over) {
+    const step = over < 1.5 ? 1 : over < 3 ? 2 : 3;
+    ctx.fillStyle = 'rgba(20,10,8,' + (0.25 + 0.2 * step) + ')'; ctx.fillRect(x - 6, PATTY_Y - 2, 12, 4); ctx.fillRect(x - 5, PATTY_Y - 3, 10, 6);
+    for (let n = 0; n < step + 1; n++) {
+      const fx = x - 5 + ((hash(n, (tm * 9) | 0, 7) * 10) | 0), fh = 2 + ((hash(n, (tm * 12) | 0, 3) * 3) | 0);
+      ctx.fillStyle = '#ffd23f'; ctx.fillRect(fx, PATTY_Y - 3 - fh, 1, fh);
+      ctx.fillStyle = '#ff5a3a'; ctx.fillRect(fx, PATTY_Y - 3 - fh, 1, 1);
+    }
   }
   function drawGrill(ctx) {
     SLOT_X.forEach((x, i) => {
       const g = grill[i];
-      if (!g) { gauge(ctx, x, GR_FRONT + 4, 0, 1, 2); return; }
+      if (!g) { gauge(ctx, x, GR_FRONT + 3, 0, 1, 2); return; }
       const down = g.side === 'a' ? sideState(g.ta, g.okA, g.burnA) : sideState(g.tb, g.okB, g.burnB);
       const up = g.side === 'a' ? 0 : g.a;
       const sp = pattyTop(g.id, up, down);
@@ -651,7 +669,8 @@ export function makeDay(G, opts = {}) {
         return;
       }
       if (g.side === 'b' && (tm * 3 + i) % 2 < 1) { ctx.fillStyle = '#ffe07a'; ctx.fillRect(x - 1, PATTY_Y - 8, 2, 1); }   // vänd-markering
-      if (g.side === 'a') gauge(ctx, x, GR_FRONT + 4, g.ta, g.okA, g.burnA); else gauge(ctx, x, GR_FRONT + 4, g.tb, g.okB, g.burnB);
+      if (down === 3) burnFx(ctx, x, (g.side === 'a' ? g.ta - g.burnA : g.tb - g.burnB));
+      if (g.side === 'a') gauge(ctx, x, GAUGE_Y, g.ta, g.okA, g.burnA); else gauge(ctx, x, GAUGE_Y, g.tb, g.okB, g.burnB);
     });
   }
   function drawFryer(ctx) {
@@ -666,11 +685,11 @@ export function makeDay(G, opts = {}) {
           ctx.fillStyle = ph < 0.5 ? '#fff4c0' : '#e8c060';
           ctx.fillRect(bx, FR_OIL + 1 + ((ph * 3) | 0), 1, 1);
         }
-        gauge(ctx, x, GR_FRONT + 4, B.t, FRY_OK, FRY_BURN);
+        gauge(ctx, x, GR_FRONT + 3, B.t, FRY_OK, FRY_BURN);
       } else {
         const sp = basketSprite(-1);
         ctx.drawImage(sp, x - 7, FR_RAIL + 1);
-        gauge(ctx, x, GR_FRONT + 4, 0, 1, 2);
+        gauge(ctx, x, GR_FRONT + 3, 0, 1, 2);
       }
     });
   }
@@ -802,6 +821,7 @@ export function makeDay(G, opts = {}) {
       for (let i = 0; i < grill.length; i++) {
         const g = grill[i];
         if (!g || g.parked) continue;
+        if (sideState(g.side === 'a' ? g.ta : g.tb, g.side === 'a' ? g.okA : g.okB, g.side === 'a' ? g.burnA : g.burnB) === 3 && !carry) return grillT(i, t('Bränd! Ta av och släng'));
         if (g.side === 'a' && sideState(g.ta, g.okA, g.burnA) >= 2) return grillT(i, t('Gyllene! Vänd biffen'));
         if (g.side === 'b' && sideState(g.tb, g.okB, g.burnB) >= 2 && !carry && board && !board.hasPatty) return grillT(i, t('Klar! Ta av biffen'));
       }
@@ -810,6 +830,7 @@ export function makeDay(G, opts = {}) {
     })();
     if (carry) {
       if (carry.k === 'raw') return grillT(Math.max(0, firstFree()), t('Vänta, biffen läggs på hällen'));
+      if (carry.k === 'patty' && pattyQuality(carry.pq) === 3) return trashT2(t('Bränd biff: släng den och gör en ny'));
       if (carry.k === 'patty') return board && !board.hasPatty ? { x: WS.x, y: 104, msg: t('Lägg biffen på brödet') } : !board ? binT(r.bun, t('Ta ett bröd')) : trashT2(t('Släng biffen'));
       if (kindOf(carry.b) !== k.wish) return trashT2(t('Fel burgare: släng den'));
       if (pattyQuality(carry.b.pq) === 3) return trashT2(t('Bränd biff: släng den och gör en ny'));
@@ -855,7 +876,7 @@ export function makeDay(G, opts = {}) {
     const b = Math.round(Math.abs(Math.sin(tm * 5)) * 3);
     if (lab) {   // hela steget vid pilen, med den stora stilen när den ryms (rapporten 17 dec, m-guiden)
       const big = textW(BIG, lab) <= 230, F = big ? BIG : SMALL, h = big ? 13 : 9;
-      const w = textW(F, lab) + 8, lx = Math.max(1, Math.min(FW - w - 1, x - (w >> 1))), ly = Math.max(20, y - 21 - h - b);
+      const w = textW(F, lab) + 8, ly = Math.max(20, y - 21 - h - b), lx = Math.max(ly < 47 ? 31 : 1, Math.min(FW - w - 1, x - (w >> 1)));   // inte under ⏸
       ctx.fillStyle = '#17151a'; ctx.fillRect(lx - 1, ly - 1, w + 2, h + 2);
       ctx.fillStyle = 'rgba(42,28,30,0.96)'; ctx.fillRect(lx, ly, w, h);
       ctxText(ctx, F, lab, lx + 4, ly + (big ? 3 : 2), GOLD);
@@ -1061,10 +1082,12 @@ export function makeDay(G, opts = {}) {
         if (g.side === 'a') g.ta += dt; else g.tb += dt;
         const after = sideState(g.side === 'a' ? g.ta : g.tb, ok, burn);
         if (before < 2 && after === 2) { play('ok'); pops.add(SLOT_X[i], 66, g.side === 'a' ? t('Vänd!') : t('Klar!'), '#8ee03c'); }
-        if (before < 3 && after === 3) { play('burnt'); pops.add(SLOT_X[i], 66, t('Bränns!'), '#ff6a6a'); }
+        if (before < 3 && after === 3) { play('burnt'); pops.add(SLOT_X[i], 66, t('Bränd! Släng den'), '#ff6a6a'); }
+        // fräs och ånga ökar mot gyllene (rapporten 17 dec, a3)
+        const fr = Math.min(1, (g.side === 'a' ? g.ta : g.tb) / ok);
         if (after === 3 && Math.random() < dt * 8) smoke(SLOT_X[i], PATTY_Y - 4);
-        else if (Math.random() < dt * 3) steam(SLOT_X[i], PATTY_Y - 3);
-        if (Math.random() < dt * 4) spit(SLOT_X[i], PATTY_Y - 2);
+        else if (Math.random() < dt * (1.5 + 5 * fr)) steam(SLOT_X[i], PATTY_Y - 3);
+        if (Math.random() < dt * (2 + 7 * fr)) spit(SLOT_X[i], PATTY_Y - 2);
       });
       baskets.forEach((B, i) => {
         if (!B.down) return;

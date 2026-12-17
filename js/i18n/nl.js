@@ -545,6 +545,8 @@ export default {
     "Ta bort från menyn": "Van menu halen",
     "Saknas {0}": "Nog {0} nodig",
     "Bygg om": "Verbouwen",
+    "Bränd! Släng den": "Verbrand! Weggooien",
+    "Bränd! Ta av och släng": "Verbrand! Eraf en weg",
   },
   idea: {
     "n_kyckling": "Kipburger",

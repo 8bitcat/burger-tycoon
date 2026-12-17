@@ -545,6 +545,8 @@ export default {
     "Ta bort från menyn": "Menüden çıkar",
     "Saknas {0}": "{0} eksik",
     "Bygg om": "Yenile",
+    "Bränd! Släng den": "Yandı! At onu",
+    "Bränd! Ta av och släng": "Yandı! Al ve at",
   },
   idea: {
     "n_kyckling": "Tavuk Burger",

@@ -545,6 +545,8 @@ export default {
     "Ta bort från menyn": "Usuń z menu",
     "Saknas {0}": "Brakuje {0}",
     "Bygg om": "Przebuduj",
+    "Bränd! Släng den": "Spalone! Wyrzuć",
+    "Bränd! Ta av och släng": "Spalone! Zdejmij i wyrzuć",
   },
   idea: {
     "n_kyckling": "Burger z kurczakiem",

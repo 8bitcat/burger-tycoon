@@ -545,6 +545,8 @@ export default {
     "Ta bort från menyn": "Togli dal menù",
     "Saknas {0}": "Mancano {0}",
     "Bygg om": "Ristruttura",
+    "Bränd! Släng den": "Bruciato! Buttalo",
+    "Bränd! Ta av och släng": "Bruciato! Toglilo e buttalo",
   },
   idea: {
     "n_kyckling": "Burger di pollo",

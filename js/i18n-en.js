@@ -571,4 +571,6 @@ export const EN = {
   "Ta bort från menyn": "Remove from menu",
   "Saknas {0}": "{0} short",
   "Bygg om": "Rebuild",
+  "Bränd! Släng den": "Burnt! Bin it",
+  "Bränd! Ta av och släng": "Burnt! Take it off and bin it",
 };
