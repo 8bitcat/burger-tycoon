@@ -50,6 +50,21 @@ for (const [W, H] of [[844, 390], [932, 430]]) {
   ok((await page.evaluate(() => window.__pp.scene.name)) === 'start', `${W}: Börja om frågar först`);
   await tap('s_close');
   ok(!(await all()).some((r) => r.id === 's_close'), `${W}: ✕ stänger Inställningar`);
+  // dagens gåva: mynten flyger till kassan (del 30)
+  if (W === 844) {
+    await tap('gava'); await page.waitForTimeout(200);
+    if (await tap('takegava')) {
+      const f0 = await page.evaluate(() => window.__pp.scene._debug.fx());
+      ok(f0 && f0.amt > 0, `${W}: mynten flyger från gåvan (${f0 ? f0.amt + ' kr' : 'inga'})`);
+      await page.waitForTimeout(650);
+      await page.screenshot({ path: path.join(OUT, `start-gava-mynt.png`) });
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: path.join(OUT, `start-gava-kassa.png`) });
+      await page.waitForTimeout(2200);
+      ok(!(await page.evaluate(() => window.__pp.scene._debug.fx())), `${W}: mynten har landat och kassan försvinner`);
+      await tap('closegava');
+    } else ok(false, `${W}: dagens gåva gick inte att ta emot`);
+  }
   await page.close();
 }
 ok(errs.length === 0, `inga sidfel ${errs.slice(0, 3).join(' | ')}`);

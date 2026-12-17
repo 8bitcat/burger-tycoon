@@ -263,9 +263,30 @@ export function makeStart(G) {
   }
   const hero = { bun: 'sesam', patty: 'notbiff', pq: { a: 2, b: 2 }, cheese: 'cheddar', sauce: 'ketchup', tops: ['sallad', 'tomat', 'rodlok'], closed: true };
   let gopen = false, got = null, gotT = 0;
+  // Mynten flyger från gåvan till kassan, som räknar upp (rapporten 17 dec, del 30). Startskärmen har ingen kassa,
+  // så en liten kassa visas uppe till vänster medan mynten landar.
+  let fx = null;
+  const FX_FLY = 0.8, PILL = { x: 4, y: 4, w: 90, h: 15 };   // över Butik, ovanför gåvans ruta
+  function startFx(r, amt) { if (amt > 0) fx = { x0: r.x + (r.w >> 1), y0: r.y + (r.h >> 1), amt, base: G.save.cash - amt, t: 0, coin: false }; }
+  function drawFx(ctx) {
+    if (!fx) return;
+    const tx = PILL.x + 8, ty = PILL.y + 7;
+    for (let i = 0; i < 9; i++) {
+      const q = (fx.t - i * 0.05) / (FX_FLY - 0.4); if (q <= 0 || q >= 1) continue;
+      const e = q * q * (3 - 2 * q), x = fx.x0 + (tx - fx.x0) * e + Math.sin(i * 2.3) * 14 * (1 - e), y = fx.y0 + (ty - fx.y0) * e - Math.sin(q * Math.PI) * 24;
+      ctx.drawImage(ICONS.coin, Math.round(x) - 3, Math.round(y) - 3);
+    }
+    const p = Math.max(0, Math.min(1, (fx.t - FX_FLY * 0.6) / 0.6)), val = Math.round(fx.base + fx.amt * p);
+    const pop = fx.t >= FX_FLY && fx.t < FX_FLY + 0.15 ? 1 : 0;
+    ctx.fillStyle = INK; ctx.fillRect(PILL.x - pop, PILL.y - pop, PILL.w + pop * 2, PILL.h + pop * 2);
+    ctx.fillStyle = '#3a2a1e'; ctx.fillRect(PILL.x + 1, PILL.y + 1, PILL.w - 2, PILL.h - 2);
+    ctx.drawImage(ICONS.coin, PILL.x + 4, PILL.y + 4);
+    txt(ctx, kr(val), PILL.x + PILL.w - 4, PILL.y + 4, GOLD, { font: BIG, align: 'right' });
+    if (p > 0) txt(ctx, '+' + kr(fx.amt), PILL.x + PILL.w - 4, PILL.y + PILL.h + 2 - Math.round(p * 3), '#8ee03c', { align: 'right', shadow: INK });
+  }
   return {
     name: 'start',
-    update(dt) { tm += dt; if (vMsgT > 0) vMsgT -= dt; gotT += dt; if (moreMsgT > 0) moreMsgT -= dt; street.update(Math.min(dt, 0.1)); if (confirmNew > 0) confirmNew -= dt; },
+    update(dt) { if (fx) { fx.t += dt; if (!fx.coin && fx.t >= FX_FLY) { fx.coin = true; play('coin'); } if (fx.t > FX_FLY + 1.8) fx = null; } tm += dt; if (vMsgT > 0) vMsgT -= dt; gotT += dt; if (moreMsgT > 0) moreMsgT -= dt; street.update(Math.min(dt, 0.1)); if (confirmNew > 0) confirmNew -= dt; },
     draw(ctx) {
       street.draw(ctx);
       // neonskylten på taket: BURGER (BIG i 3×, heltalsskala) – flimrar lite. Skyltburgaren till vänster och
@@ -317,8 +338,10 @@ export function makeStart(G) {
       if (langs) drawLangs(ctx);
       if (vopen) drawVinter(ctx);
       if (sett) drawSett(ctx);
+      drawFx(ctx);
     },
     click(r) {
+      if (fx && r.id !== 'takegava' && r.id !== 'vgava') fx.t = Math.max(fx.t, FX_FLY);   // ett tryck låter mynten landa direkt
       if (sett) {
         if (r.id === 's_close') { sett = false; play('click'); }
         else if (r.id === 'ljud') { setMuted(!isMuted()); play('click'); }
@@ -333,7 +356,7 @@ export function makeStart(G) {
         if (r.id === 'closevinter') { vopen = false; play('click'); }
         else if (r.id === 'vgava') {
           const n = taGava(G.save);
-          if (n) { G.persist?.(); play('cash'); play('fanfare', { delay: 0.15 }); vMsgT = 2.5; G.st8?.('handelse_gava'); }
+          if (n) { startFx(r, n); G.persist?.(); play('cash'); play('fanfare', { delay: 0.15 }); vMsgT = 2.5; G.st8?.('handelse_gava'); }
         }
         return;
       }
@@ -348,7 +371,7 @@ export function makeStart(G) {
         if (r.id === 'closegava') { gopen = false; got = null; play('click'); }
         else if (r.id === 'takegava') {
           const res = claim(G.save);
-          if (res) { got = res; gotT = 0; G.persist?.(); play('cash'); play('fanfare', { delay: 0.15 }); G.st8?.('gava_' + (res.card + 1)); if (res.run >= 3) G.st8?.('svit_' + res.run); }
+          if (res) { startFx(r, res.kr); got = res; gotT = 0; G.persist?.(); play('cash'); play('fanfare', { delay: 0.15 }); G.st8?.('gava_' + (res.card + 1)); if (res.run >= 3) G.st8?.('svit_' + res.run); }
         }
         return;
       }
@@ -376,6 +399,6 @@ export function makeStart(G) {
       }
     },
     key(code) { if (sett) { if (code === 'Escape') sett = false; return; } if (vopen) { if (code === 'Escape') vopen = false; return; } if (langs) { if (code === 'Escape') langs = false; return; } if (gopen) { if (code === 'Escape') gopen = false; return; } if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
-    _debug: { openSett() { sett = true; }, closeSett() { sett = false; }, openMore, moreList: () => moreList, dela: () => delaSpelet(t('Stek burgare och driv ditt eget diner i Burger Tycoon!')), closeMore() { more = false; }, openLangs() { langs = true; }, closeLangs() { langs = false; }, openVinter() { vopen = true; }, closeVinter() { vopen = false; }, vinter: () => ({ aktiv: vinter, open: vopen, snow: street._debug.flakes.length }), openGift() { gopen = true; got = null; }, closeGift() { gopen = false; }, muted: () => isMuted(), musicOff: () => isMusicOff() },
+    _debug: { fx: () => (fx ? { t: +fx.t.toFixed(2), amt: fx.amt, base: fx.base } : null), openSett() { sett = true; }, closeSett() { sett = false; }, openMore, moreList: () => moreList, dela: () => delaSpelet(t('Stek burgare och driv ditt eget diner i Burger Tycoon!')), closeMore() { more = false; }, openLangs() { langs = true; }, closeLangs() { langs = false; }, openVinter() { vopen = true; }, closeVinter() { vopen = false; }, vinter: () => ({ aktiv: vinter, open: vopen, snow: street._debug.flakes.length }), openGift() { gopen = true; got = null; }, closeGift() { gopen = false; }, muted: () => isMuted(), musicOff: () => isMusicOff() },
   };
 }
