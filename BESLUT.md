@@ -136,3 +136,27 @@ inte; varje öppen fråga fick det rekommenderade valet nedan.
   - Kassan i HUD:en står still under dagen, eftersom `s.cash` bara ändras i endDay.
   - 47 av 51 knappar är lägre än 44 pt.
   - 0 av 18 installationer har klarat dag 1, och App Store-sökningen har gett 0 hämtningar.
+
+## 2026-12-17 · Carls val i rapporten, del 1–3 ute som självuppdatering 1.1.6
+Carl valde alla 47 förslagen (tornet 08:38) och de byggs i hans ordning.
+- **Del 1, dagen: paus och kassa som räknar upp.**
+  - ⏸ uppe till vänster, 26×24 spelpixlar ≈ 43 punkter.
+  - Pausen innehåller Fortsätt, Receptkortet, Ljud, Musik, Guide på/av och Till startskärmen. Till startskärmen kräver två tryck, eftersom dagen inte sparas.
+  - Spelet pausar när appen går i bakgrunden.
+  - Mynten flyger från gästen till kassan, som räknar upp, och «I dag +…» står under kassan.
+  - «Guide på» ligger inte längre vid hemlinjen.
+  - Rekommenderat val: pausen stoppar också när vänner steker med, så att alla väntar på värden.
+- **Del 2, större tryckytor i köket.**
+  - Lådorna står så glest som bänken räcker, högst 18 px (30 punkter, förut 11–12).
+  - Namnet visas en stund när man trycker på en låda.
+  - Kocken står 10 px bredvid biffen och korgen, och mätarna ritas ovanpå honom.
+  - Hällen (≥ 20×57 px) och fritösen var redan över 30 punkter.
+- **Del 3, guiden.**
+  - Hela steget står stort vid pilen.
+  - Receptkortet visar lagren som bilder och, under guiden, bara de burgare gästerna har bett om (täcker också del 10).
+  - «Hoppa över guiden» ligger uppe bredvid ⏸ (18 px hög).
+- Prov:
+  - DAGTEST GODKÄNT (`node tools/dag-test.mjs`, shots/dag-*.png).
+  - GUIDE-TEST OK, SPELTEST GODKÄNT, SAMSPELSTEST GODKÄNT, RÖKTEST OK och SPRÅKEN GODKÄNDA.
+  - Pages och sha256 (c365fb14…) är kontrollerade.
+- Nya texter på alla 15 språk läggs in med `node tools/i18n-lagg.mjs nya.json`.
