@@ -303,3 +303,19 @@ Carl valde alla 47 förslagen (tornet 08:38) och de byggs i hans ordning.
   - Rekommenderat val: poängen är nöjda gäster, eftersom de belönar bra service och inte bara kassa.
 - Prov: VECKATEST är nytt och körs mot den riktiga servern med två testspelare, som tas bort efteråt. SAMSPELSTEST, RÖKTEST, KVÄLLSTEST, HÄNDELSETEST, UPPDRAGSTEST och DAGTEST är godkända, och SPRÅKEN GODKÄNDA.
 - Pages och sha256 (be92f486…) är kontrollerade.
+
+## Del 42 och 43 ute i 1.1.13 (17 dec, självuppdatering)
+- **Del 42, startpaketet som erbjudande.**
+  - Visas en gång, kvällen efter en dag med vinst, tidigast tredje sessionen.
+    - En session räknas när appen startar och minst 30 minuter har gått sedan förra starten.
+  - Rutan har knapparna «Visa i butiken ($1.99)» och «Inte nu».
+  - Erbjudandet gäller 72 timmar. Under den tiden har Butik ett rött märke på startskärmen och i kvällen, och butiken visar «Erbjudandet gäller i X h».
+  - Rekommenderade val:
+    - Priset ändras inte, eftersom köpet redan är ute. Erbjudandet lyfter fram paketet i stället för att sänka priset.
+    - Rutan visas bara där köp går att göra, så att det enda erbjudandet inte går åt på webben.
+- **Del 43, köpmätningen.**
+  - Varje köp sparas lokalt i `kop.log`: produkt, pris i spelarens valuta, speldag och om erbjudandet gällde.
+  - Köpet skickas som händelserna `kop_<produkt>` och `kop_dag_<1_3|4_7|8_14|15_30|31>`. stats8 tar bara händelsenamn, därför står speldagen som ett spann i namnet.
+  - Erbjudandet mäts med `erbjudande_visat`, `erbjudande_butik` och `erbjudande_kop`.
+- Prov: ERBJUDANDETEST är nytt. KÖPTEST, KVÄLLSTEST, STARTTEST, RÖKTEST, INREDNINGSTEST och MENYPLATSTEST är godkända, och SPRÅKEN GODKÄNDA.
+- Pages och sha256 (0bbfbc77…) är kontrollerade.
