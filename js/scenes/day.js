@@ -722,10 +722,11 @@ export function makeDay(G, opts = {}) {
     else [ix, iy] = bubble(ctx, Math.round(k.x), tipOf(k) - nudge, 30, 21, hot);
     const sp = burgerSprite(perfect(menu[k.wish]), 'B');
     ctx.drawImage(sp, ix, iy + 17 - sp.height);
-    const vi = k.take ? ICON.bag : ICON.tray;
-    ctx.drawImage(vi, ix + 30 - vi.width, iy + 17 - vi.height);
-    if (k.fries) ctx.drawImage(ICON.fries, ix + 19, iy + 1);
-    ctxText(ctx, SMALL, String(k.wish + 1), ix + 25, iy, '#c82818');
+    // bricka eller påse stor bredvid burgaren, pommes uppe till vänster (rapporten 17 dec, del 12)
+    const vi = k.take ? ICON.bigBag : ICON.bigTray;
+    ctx.drawImage(vi, ix + 31 - vi.width, iy + 18 - vi.height);
+    if (k.fries) ctx.drawImage(ICON.fries, ix, iy - 1);
+    ctxText(ctx, SMALL, String(k.wish + 1), k.take ? ix + 14 : ix + 25, iy, '#c82818');
     const left = Math.max(0, Math.min(1, k.patience / k.pmax));
     ctx.fillStyle = '#cfd6da'; ctx.fillRect(ix + 2, iy + 18, 26, 2);
     ctx.fillStyle = left > 0.5 ? '#45b964' : left > 0.27 ? '#f0b429' : '#d9433b';

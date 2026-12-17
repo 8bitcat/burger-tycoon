@@ -323,6 +323,23 @@ export const ICON = {
     });
   },
   get fries() { return friesBox(true); },
+  // större bricka och påse i gästens pratbubbla (rapporten 17 dec, a-bubblan): samma pixelstorlek, fler pixlar
+  get bigTray() {
+    return cached('ikon-bricka-stor', () => {
+      const G = grid(14, 5);
+      for (let y = 0; y < 5; y++) for (let x = 0; x < 14; x++) gset(G, x, y, y === 0 ? 0xf06a5a : y === 4 ? 0x8a1e18 : (x === 1 || x === 12) && y === 2 ? 0x5a1010 : 0xd8392c);
+      return gCanvas(outlined(G));
+    });
+  },
+  get bigBag() {
+    return cached('ikon-pase-stor', () => {
+      const G = grid(10, 12);
+      for (let y = 1; y < 12; y++) for (let x = 0; x < 10; x++) gset(G, x, y, y === 1 ? 0xe8bc80 : y === 2 ? 0xc89858 : x === 9 || y === 11 ? 0x9a6a38 : x === 0 ? 0xe8c890 : 0xd8a868);
+      for (let y = 5; y < 9; y++) for (let x = 3; x < 7; x++) gset(G, x, y, (x === 3 || x === 6) && (y === 5 || y === 8) ? 0xd8a868 : 0xd9433b);
+      gset(G, 4, 0, 0x9a6a38); gset(G, 5, 0, 0x9a6a38);
+      return gCanvas(outlined(G));
+    });
+  },
 };
 // Råvarans ikon (11×8 med kontur) – i designern och hos grossisten
 export function ingIcon(id) {
