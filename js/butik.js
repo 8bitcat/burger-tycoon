@@ -5,9 +5,9 @@
 import { ui, btn, txt, tw, wrap, fit, card, dim, chalkboard, ICONS, GOLD, INK, CHALK, CHALK_DIM, BIG, SMALL } from './ui.js';
 const txtW = (s) => tw(s, SMALL);
 import { grid, gset, outlined, gCanvas, cached, ingIcon, burgerSprite } from './burger-art.js';
-import { PRODUCTS, ORDER, owns, kop, starterOfferOn } from './kop.js';
+import { PRODUCTS, ORDER, ORDER2, owns, kop, starterOfferOn } from './kop.js';
 import { GOURMET } from './data.js';
-import { buy, restore, priceText, canBuy } from './shop.js';
+import { buy, restore, priceText, canBuy, ready } from './shop.js';
 import { play } from './sound.js';
 import { t, kr } from './i18n.js';
 
@@ -51,11 +51,11 @@ function drawIcon(ctx, k, cx, cy) {
 }
 
 export function makeButik(G) {
-  let open = false, busy = false, flash = '', flashT = 0, from = '';
+  let open = false, busy = false, flash = '', flashT = 0, from = '', page = 1;   // page 2 = de nya köpen
   const say = (m) => { flash = m; flashT = 3; };
   const B = {
     get open() { return open; },
-    show(src = '') { open = true; from = src; flashT = 0; play('click'); G.st8?.('butik'); G.st8?.('butik_' + (src || 'okand')); },
+    show(src = '') { open = true; from = src; page = src === 'inredning' ? 2 : 1; flashT = 0; play('click'); G.st8?.('butik'); G.st8?.('butik_' + (src || 'okand')); },
     hide() { open = false; play('click'); G.scene?.onShopClosed?.(); },
     update(dt) { if (flashT > 0) flashT -= dt; },
     draw(ctx) {
@@ -72,6 +72,7 @@ export function makeButik(G) {
       const buyBtn = (k, bx, by, bw, bh, font) => {
         const p = PRODUCTS[k];
         if (p.once && owns(k)) btn(ctx, 'shop:owned', bx, by, bw, bh, t('Köpt'), { style: 'paper', font: SMALL, icon: ICONS.check, disabled: true });
+        else if (canBuy() && !ready(k)) btn(ctx, 'shop:soon', bx, by, bw, bh, t('Kommer snart'), { style: 'paper', font: SMALL, disabled: true });
         else if (!canBuy()) btn(ctx, 'shop:web', bx, by, bw, bh, t('Finns i appen'), { style: 'paper', font: SMALL, disabled: true });
         else btn(ctx, 'shop:buy:' + k, bx, by, bw, bh, busy ? '...' : priceText(k), { style: 'tomato', font, data: k, disabled: busy });
       };
@@ -94,7 +95,7 @@ export function makeButik(G) {
         ribbon(cx + cw - 100, cy - 4, k === 'starter' ? t('Bästa köpet') : t('Populärast'), k === 'starter' ? '#d9433b' : GOLD);
         buyBtn(k, cx + cw - 100, cy + 16, 90, 26, BIG);
       }
-      ORDER.filter((k) => k !== hero).forEach((k, i) => {
+      (page === 2 ? ORDER2 : ORDER.filter((k) => k !== hero)).forEach((k, i) => {
         const p = PRODUCTS[k], cw = 64, ch = 88, cx = x + 10 + i * (cw + 5), cy = y + 90;
         card(ctx, cx, cy, cw, ch, { tape: true, line: false, tint: k === 'gourmet' ? 0xfbf0d8 : 0xfbf6ea });
         drawIcon(ctx, k, cx + (cw >> 1), cy + 13);
@@ -104,6 +105,7 @@ export function makeButik(G) {
         buyBtn(k, cx + 4, cy + ch - 24, cw - 8, 20, SMALL);
       });
       btn(ctx, 'shop:restore', x + 10, y + h - 18, 100, 14, t('Återställ köp'), { style: 'paper', font: SMALL, disabled: busy });
+      btn(ctx, 'shop:page', x + 116, y + h - 18, 84, 14, page === 1 ? t('Fler köp') : t('Tillbaka'), { style: 'basil', font: SMALL, icon: page === 1 ? ICONS.arrow : null });
       if (G.save) txt(ctx, t('Kassa {0}', kr(G.save.cash)), x + w - 12, y + h - 13, CHALK, { align: 'right' });
       if (flash && flashT > 0) {
         ctx.fillStyle = INK; ctx.fillRect(x + 116, y + h - 18, 150, 14);
@@ -113,6 +115,7 @@ export function makeButik(G) {
     async click(r) {
       const id = r.id;
       if (id === 'shop:close') { B.hide(); return; }
+      if (id === 'shop:page') { page = page === 1 ? 2 : 1; play('click'); G.st8?.('butik_sida' + page); return; }
       if (id === '__disabled') { if (r.data?.id === 'shop:web') { play('fel'); say(t('Köpen finns i appen i App Store')); } return; }
       if (busy) return;
       if (id.startsWith('shop:buy:')) {
@@ -141,7 +144,7 @@ export function makeButik(G) {
       }
     },
     key(code) { if (code === 'Escape') B.hide(); },
-    _debug: { from: () => from, flash: () => flash },
+    _debug: { from: () => from, flash: () => flash, page: () => page },
   };
   return B;
 }

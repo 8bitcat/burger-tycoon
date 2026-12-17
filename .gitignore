@@ -17,3 +17,4 @@ iap-sprak.log
 skicka-*.log
 ut-ljud/
 __pycache__/
+tools/_tmp/

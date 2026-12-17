@@ -34,6 +34,10 @@ export const INGREDIENTS = [
   { id: 'blamogel', kind: 'ost', name: 'Blåmögelost', cost: 7, taste: [0, 1.6, 0.6, 1.2, 0], gourmet: true },
   { id: 'tryffelmajo', kind: 'sas', name: 'Tryffelmajo', cost: 5, taste: [0.1, 0.7, 0, 1.4, 0.2], gourmet: true },
   { id: 'karamell', kind: 'top', name: 'Karamelliserad lök', cost: 4, taste: [1.7, 0.3, 0, 0.6, 0], gourmet: true },
+  // Julmenyn (rapporten 17 dec, s9): finns i designern och hos grossisten under Vinterrushen (handelse.js), och
+  // därefter så länge en burgare på menyn använder dem
+  { id: 'pepparkaka', kind: 'brod', name: 'Pepparkaksbröd', cost: 5, taste: [1.4, 0.3, 0.6, 0.4, 0], jul: true },
+  { id: 'glogg', kind: 'sas', name: 'Glögg-BBQ', cost: 3, taste: [1.6, 0.4, 0.6, 0.1, 0.2], jul: true },
   // pommes: en portion = en kartong i värmelådan
   { id: 'potatis', kind: 'pommes', name: 'Pommes', cost: 3, taste: [0, 1.2, 0, 1.2, 0] },
 ];
@@ -55,6 +59,13 @@ export const KITCHEN = [
   { id: 'fry', name: 'Större fritös', lv: [{ cost: 1200, txt: 'En korg ger 6 portioner pommes.' }, { cost: 3500, txt: 'Pommesen blir gyllene 25 % fortare.' }] },
   { id: 'lamp', name: 'Värmelampa', lv: [{ cost: 900, txt: 'Värmelådan rymmer 12 portioner.' }] },
   { id: 'kassa', name: 'Kassaapparat', lv: [{ cost: 2000, txt: 'Gästerna ger 25 % mer dricks.' }, { cost: 5000, txt: 'Gästerna ger 50 % mer dricks.' }] },
+];
+// Inredningen (rapporten 17 dec, s6): köps för kassan i kvällens Kök-flik och ger gästerna längre tålamod (sekunder).
+// Guldinredningen (köp i appen) ger alla tre och guldkant och en guldburgare, som bara är utseende.
+export const DECOR = [
+  { id: 'vaxter', name: 'Krukväxter', cost: 600, pat: 2, txt: 'Gröna växter. Gästerna väntar 2 s längre.' },
+  { id: 'neon', name: 'Neonram', cost: 1500, pat: 3, txt: 'Rosa neon runt menyn. +3 s tålamod.' },
+  { id: 'blommor', name: 'Blommor på borden', cost: 2500, pat: 4, txt: 'En vas på varje bord. +4 s tålamod.' },
 ];
 // Disken: vänster sida rymmer bröd och biffar, höger sida ost, såser och grönsaker. Menyns råvaror får inte bli fler.
 export const BENCH_LEFT = 7, BENCH_RIGHT = 9;
@@ -82,16 +93,20 @@ export const STAGES = [
   // drive: take-away-gästerna kommer med bil, beställer i högtalaren och hämtar i luckan. needStaff: kock + servitör.
   { n: 3, id: 'drivein', name: 'Drive-in', tables: 4, grill: 4, fry: 2, rent: 450, menuSlots: 5, patience: 6, drive: true,
     ok: [4, 4], burn: 6, cost: 9000, needHappy: 220, needStaff: 2 },
+  // chain: Kedjan (rapporten 17 dec, s7) – Drive-in med kedjans röda rutgolv och vimplar; de lokaler man lämnat
+  // drivs vidare och ger CHAIN_KR varje kväll (bara när man spelar en dag, aldrig när appen är stängd)
+  { n: 4, id: 'kedjan', name: 'Kedjan', tables: 4, grill: 4, fry: 2, rent: 600, menuSlots: 6, patience: 8, drive: true, chain: true,
+    ok: [4, 4], burn: 6, cost: 20000, needHappy: 500, needStaff: 2 },
 ];
+// kvällskassan från de lämnade lokalerna: Plåtvagnen, Hörndinern, Drive-in
+export const CHAIN_KR = [100, 200, 300];
 // Menyplatserna (Carl 2026-12-13): lokalen ger 3 eller 5, köpet «Fler menyplatser» +2, och resten köps för kassan i
 // kvällsmenyn – de två första för 2 500 kr styck, sedan dyrare. Köpta platser följer med till nästa lokal. Högst 12.
 export const MENU_MAX = 12;
 export const SLOT_PRICES = [2500, 2500, 4000, 6000, 8000, 10000, 12500, 15000, 20000];
 // Det som kommer i uppdateringar (visas med lås i progressionen)
-export const FUTURE_STAGES = [
-  { id: 'kedjan', name: 'Kedjan', need: 'Föreståndare + 4 stjärnor' },
-];
-export const NEXT_STAGE_TEXT = 'Kedjan kommer i en uppdatering';
+export const FUTURE_STAGES = [];
+export const NEXT_STAGE_TEXT = 'Hela kedjan är din!';
 
 // Personalen (1.0: kassör som serverar). Lön per dag; veckolön = 7 dagar.
 // guestsAvg sätts efter speltest (tools/play-test.mjs --skicklig).

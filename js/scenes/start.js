@@ -185,6 +185,7 @@ export function makeStart(G) {
     wrap(ht('utmText', vinterMal(s)), w - 60).slice(0, 2).forEach((l, i) => txt(ctx, l, x + 40, uy + 20 + i * 8, INK));
     txt(ctx, ht('pris', kr(PRIS_KR)), x + 40, uy + 38, '#6a6050');
     if (s && utmaningTagen(s)) { ctx.drawImage(ICONS.check, x + 40, uy + 49); txt(ctx, ht('klar'), x + 50, uy + 48, '#1d5a2c'); }
+    txt(ctx, fit(ht('jul'), w - 20), x + w / 2, uy + 67, '#8ad8ff', { align: 'center' });   // julmenyn i designern (s9)
   }
   function drawLangs(ctx) {
     dim(ctx, 0.6);

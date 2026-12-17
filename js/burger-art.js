@@ -40,6 +40,7 @@ const BUN = {
   brod: [0xf4c070, 0xd8944a, 0x9a5a24, 0xf6e2b8],
   sesam: [0xf2bc6a, 0xd48e44, 0x965622, 0xf6e2b8],
   brioche: [0xf0a050, 0xc0661e, 0x7e3a10, 0xf8dcaa],
+  pepparkaka: [0xc8763a, 0x9a4e22, 0x5e2a10, 0xe8b87a],
 };
 // biffar: [rå, blek, gyllene, bränd] × [ljus, bas, mörk]
 const PATTY = {
@@ -49,7 +50,7 @@ const PATTY = {
   wagyu: [[0xf0a0a8, 0xd86e7a, 0xb04a58], [0xc09a8a, 0xa07a6a, 0x7e5c50], [0x8a4a2e, 0x5e2e18, 0x3e1a0c], [0x3a2a24, 0x241812, 0x140c08]],
 };
 const CHEESE = { cheddar: [0xffd060, 0xf4a828, 0xc87c14], gouda: [0xfff0a0, 0xf6d860, 0xc8a838], blamogel: [0xf4f6f0, 0xdce4e4, 0x7a96b8] };
-const SAUCE = { ketchup: [0xf05040, 0xc82818], dressing: [0xffb890, 0xe88a60], bbq: [0x9a3a1e, 0x6a200e], chipotle: [0xffa060, 0xe06a28], tryffelmajo: [0xf6eed4, 0xd8c8a0] };
+const SAUCE = { ketchup: [0xf05040, 0xc82818], dressing: [0xffb890, 0xe88a60], bbq: [0x9a3a1e, 0x6a200e], chipotle: [0xffa060, 0xe06a28], tryffelmajo: [0xf6eed4, 0xd8c8a0], glogg: [0xb02848, 0x7a1430] };
 // grönsaker och tillbehör: [ljus, bas, mörk]
 const TOP = {
   sallad: [0xa8e870, 0x5cb83a, 0x2e7a24], tomat: [0xff7a6a, 0xe03a2a, 0xa01e18], rodlok: [0xf0d0f0, 0xb070b8, 0x7a3e86],
@@ -58,7 +59,7 @@ const TOP = {
 };
 export const ING_COL = { ...Object.fromEntries(Object.entries(TOP).map(([k, v]) => [k, v[1]])), ketchup: SAUCE.ketchup[1], dressing: SAUCE.dressing[1],
   bbq: SAUCE.bbq[1], chipotle: SAUCE.chipotle[1], tryffelmajo: SAUCE.tryffelmajo[1], cheddar: CHEESE.cheddar[1], gouda: CHEESE.gouda[1],
-  blamogel: CHEESE.blamogel[1], brod: BUN.brod[1], sesam: BUN.sesam[1], brioche: BUN.brioche[1], notbiff: PATTY.notbiff[2][1],
+  blamogel: CHEESE.blamogel[1], brod: BUN.brod[1], sesam: BUN.sesam[1], brioche: BUN.brioche[1], pepparkaka: BUN.pepparkaka[1], glogg: SAUCE.glogg[1], notbiff: PATTY.notbiff[2][1],
   kyckling: PATTY.kyckling[2][1], halloumi: PATTY.halloumi[2][1], wagyu: PATTY.wagyu[2][1], potatis: 0xf6d040 };
 
 // ---------- stekningen ----------
@@ -136,6 +137,7 @@ function paintLayer(G, key, id, q, x0, y0, W, h, k, bunId) {
           c = ly < 0.45 && lx < 0.1 && lx > -0.35 ? C[0] : yy === h - 1 ? C[3] : x === ins || x === W - ins - 1 ? C[2] : C[1];
           if (yy === h - 1 && h > 3) c = C[3];                     // snittytan under kupolen
           if (bunId === 'sesam' && yy < h - 1 && seed(x, yy, 31) < (k >= 0.5 ? 0.09 : 0.14) && x > ins && x < W - ins - 1) c = 0xfff6d8;
+          if (bunId === 'pepparkaka' && yy === 1 && x > ins && x < W - ins - 1 && (x % 4 === 1 || x % 4 === 2)) c = 0xfff8ec;   // glasyrsicksack
           if (bunId === 'brioche' && ly < 0.3 && lx > -0.25 && lx < 0.05 && k >= 0.3) c = mix(C[0], 0xffffff, 0.3);   // blankt
         }
         gset(G, x0 + x, y0 + yy, c);
@@ -352,6 +354,7 @@ export function ingIcon(id) {
         if (y < 6 && !inEll(x, y, 5.5, 5.5, 5.5, 4.8)) continue;
         let c = y >= 6 ? (y === 6 ? C[3] : C[2]) : y < 3 && x < 6 ? C[0] : C[1];
         if (id === 'sesam' && y < 5 && hash(x, y, 31) < 0.2) c = 0xfff6d8;
+        if (id === 'pepparkaka' && y === 1 && (x % 3 === 1)) c = 0xfff8ec;
         put(x, y, c);
       }
     } else if (PATTY[id]) {

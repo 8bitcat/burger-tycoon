@@ -228,6 +228,23 @@ function gravel(x, y) {                                      // grusplanen
   }
   return c;
 }
+// Kedjans golv (s7): rött och gräddvitt i stället för grått
+function chainChecker(x, y) {
+  const c = checker(x, y), T = 12, dark = (((x / T) | 0) + (((y - WALL_B) / T) | 0)) & 1;
+  if (!dark) return mix(c, 0xfff8ec, 0.35);
+  const l = (c >> 16 & 255) / 0x58;                       // ljusheten i den grå rutan
+  return mul(0xb8322c, Math.max(0.7, Math.min(1.25, l)));
+}
+// vimpelgirlang under taket över hela rummet
+function paintPennants(P) {
+  const COL = [[0xd8342c, 0x9a1e1c], [0xffd23f, 0xc8962a], [0xfff8ec, 0xc8c0b0]];
+  for (let x = 0; x < FW; x++) P.px(x, 23 + (Math.abs(((x % 24) - 12)) > 9 ? 0 : 1), 0x5a3a2a);
+  for (let i = 0; i * 12 + 2 < FW; i++) {
+    const x0 = i * 12 + 2, [a, b] = COL[i % 3];
+    for (let r = 0; r < 6; r++) for (let k = r >> 1; k < 8 - (r >> 1); k++) P.px(x0 + k, 24 + r, k < 4 ? a : b);
+    P.px(x0 + 3, 30, 0x2a1c1e); P.px(x0 + 4, 30, 0x2a1c1e);
+  }
+}
 function checker(x, y) {                                     // dinerns rutgolv
   const T = 12, tx = (x / T) | 0, ty = ((y - WALL_B) / T) | 0, lx = x % T, ly = (y - WALL_B) % T;
   const dark = (tx + ty) & 1;
@@ -318,12 +335,14 @@ export function paintRoom(stage, menu = [], opt = {}) {
   // golvet
   for (let y = WALL_B; y < FH; y++) for (let x = 0; x < FW; x++) {
     let c;
-    if (s2) c = checker(x, y);
+    if (stage >= 4) c = chainChecker(x, y);
+    else if (s2) c = checker(x, y);
     else c = x < 254 && y < ISL.top ? treadPlate(x, y) : gravel(x, y);
     if (y < WALL_B + 4 && (s2 || x < 254)) c = mul(c, 0.72 + (y - WALL_B) * 0.07);
     P.px(x, y, c);
   }
   if (stage >= 3) paintDriveLane(P);
+  if (stage >= 4) paintPennants(P);
   // bänkens vänstra stump (x 0–18) så att disken går ut ur bild
   for (let y = ISL.top; y < ISL.base; y++) for (let x = 0; x < ISL.x0; x++) P.px(x, y, y < ISL.front ? benchTopCol(x, y, s2) : benchFrontCol(x, y, s2));
   P.hl(0, ISL.top - 1, ISL.x0, s2 ? 0x3e434b : 0x5a3a22);
@@ -339,6 +358,7 @@ export function paintRoom(stage, menu = [], opt = {}) {
   paintTrash(P, s2);
   paintMenu(P, s2, menu);
   if (s2) paintJukebox(P); else { paintLot(P, MENU.y + menuH(menu)); paintLights(P); }
+  if (opt.decor) paintDecorItems(P, s2, opt.decor, menuH(menu));
   P.box(0, 0, FW, FH, 0x0e0d12);
   const cv = P.flush(), c2 = cv.getContext('2d');
   if (!s2) paintLogo(c2);
@@ -1053,10 +1073,44 @@ export function paintBench(stage) {
   return cv;
 }
 
+// ---------- inredningen (rapporten 17 dec, s6) ----------
+// ritar en liten pixelkarta med sel-out-kontur (mörkare ton av grannfärgen mot #2a1c1e)
+function stampMap(P, x0, y0, rows, pal) {
+  const at = (x, y) => (y >= 0 && y < rows.length && x >= 0 && x < rows[y].length && rows[y][x] !== '.' ? pal[rows[y][x]] : null);
+  for (let y = -1; y <= rows.length; y++) for (let x = -1; x <= rows[0].length; x++) {
+    const c = at(x, y);
+    if (c != null) { P.px(x0 + x, y0 + y, c); continue; }
+    const n = at(x + 1, y) ?? at(x - 1, y) ?? at(x, y + 1) ?? at(x, y - 1);
+    if (n != null) P.px(x0 + x, y0 + y, mix(mul(n, 0.45), 0x2a1c1e, 0.5));
+  }
+}
+const PLANT = [
+  '....a.....', '...aab..a.', '.a.abbcaab', 'aab.bccab.', '.abbccbcc.', 'abbcbccdc.', '.bccdcbcd.', '..cdccdd..', '...cdddc..', '....dd....',
+  '..rrrrrr..', '...pppq...', '...ppqq...', '...pqqs...', '....ss....',
+];
+const PLANT_PAL = { a: 0x9ee05a, b: 0x5ac46a, c: 0x2e8a44, d: 0x1d5a30, r: 0xe8905a, p: 0xd0703a, q: 0xa8542a, s: 0x7a3a1e };
+const GOLD_BURGER = [
+  '...aaaa...', '.aabbbbaa.', 'abbbbbbbbc', 'bbbbbbbbcc', 'dddddddddd', 'eeeeeeeeee', 'bbbbbbbbcc', '.cccccccc.',
+  '...ffff...', '....ff....', '..gggggg..', '.gggggghh.',
+];
+const GOLD_PAL = { a: 0xfff8c0, b: 0xf6d050, c: 0xc89a28, d: 0xa8701a, e: 0xffe680, f: 0xc89a28, g: 0x8a5a30, h: 0x5a3a20 };
+function paintDecorItems(P, s2, d, mh) {
+  const floor = s2 ? 104 : 112;
+  if (d.vaxter) for (const cx of s2 ? [300, 372] : [274, 372]) { P.ell(cx, floor, 6, 1.6, 0x1e1418, 0.35); stampMap(P, cx - 5, floor - PLANT.length, PLANT, PLANT_PAL); }
+  if (d.guld) { const cx = s2 ? 353 : 330; P.ell(cx, floor, 6, 1.6, 0x1e1418, 0.35); stampMap(P, cx - 5, floor - GOLD_BURGER.length, GOLD_BURGER, GOLD_PAL); }
+  if (d.neon) {
+    // rosa neonrör runt menytavlan: ytterkant mörkare rosa, inre rad nästan vit
+    const x0 = MENU.x - 3, x1 = MENU.x + MENU.w + 1, y0 = MENU.y - 3, y1 = MENU.y + mh + 1;
+    for (let x = x0; x <= x1; x++) { P.px(x, y0, 0xff4a90); P.px(x, y0 + 1, 0xffd0e4); P.px(x, y1, 0xffd0e4); P.px(x, y1 + 1, 0xff4a90); }
+    for (let y = y0; y <= y1 + 1; y++) { P.px(x0, y, 0xff4a90); P.px(x0 + 1, y, 0xffd0e4); P.px(x1, y, 0xffd0e4); P.px(x1 + 1, y, 0xff4a90); }
+  }
+}
+
 // ---------- bord och stolar ----------
-export function paintTable(stage) {
+export function paintTable(stage, d = null) {
   const P = new Pix(28, 22);
   const s2 = stage >= 2;
+  const gold = !!d?.guld;
   if (s2) {
     // formicabord med kromkant på en kromfot
     P.rect(12, 11, 4, 9, 0xaeb6c2); P.vl(12, 11, 9, 0xeef3f6); P.vl(15, 11, 9, 0x6a747e);
@@ -1067,7 +1121,8 @@ export function paintTable(stage) {
       if (y === 2) c = mix(c, 0xffffff, 0.5);
       P.px(x, y, c);
     }
-    P.hl(0, 9, 27, 0xf6fafc); P.hl(0, 10, 27, 0xaeb6c2); P.hl(0, 11, 27, 0x6a747e);
+    if (gold) { P.hl(0, 9, 27, 0xfff0a0); P.hl(0, 10, 27, 0xf0c040); P.hl(0, 11, 27, 0xb8801c); }
+    else { P.hl(0, 9, 27, 0xf6fafc); P.hl(0, 10, 27, 0xaeb6c2); P.hl(0, 11, 27, 0x6a747e); }
     // servettställ och salt/peppar
     P.rect(20, 1, 5, 5, 0xc4ccd4); P.hl(20, 1, 5, 0xf6fafc); P.rect(21, 0, 3, 2, 0xffffff); P.box(19, 0, 7, 7, 0x2a2d33, 0.7);
     P.rect(2, 3, 2, 3, 0xf6f6f0); P.px(2, 2, 0x8e98a4); P.rect(4, 3, 2, 3, 0x3a3a40); P.px(4, 2, 0x8e98a4);
@@ -1091,12 +1146,20 @@ export function paintTable(stage) {
       P.px(x, y, c);
     }
     P.hl(0, 21, 27, 0x2a1a12);
+    if (gold) { P.hl(0, 9, 27, 0xfff0a0); P.hl(0, 10, 27, 0xf0c040); }
     // ketchup och senap
     P.rect(21, 0, 2, 6, 0xd8302a); P.px(21, 0, 0xff7a6a); P.rect(24, 1, 2, 5, 0xf0c020); P.px(24, 1, 0xfff0a0);
     P.box(20, -1, 7, 8, 0x2a1a12, 0.5);
     P.box(0, 1, 27, 21, 0x2a1a12);
   }
   P.erase(0, 1, 1, 1); P.erase(26, 1, 1, 1);
+  if (d?.blommor) {
+    // en vas med två blommor mitt på bordet
+    P.rect(12, 4, 3, 4, 0xa8d8e8); P.vl(12, 4, 4, 0xe0f4fa); P.hl(12, 7, 3, 0x6a9ab0);
+    P.vl(12, 1, 3, 0x45b964); P.vl(14, 2, 2, 0x45b964);
+    P.rect(11, 0, 2, 2, 0xff5a7a); P.px(11, 0, 0xffa0b4); P.rect(14, 1, 2, 2, 0xffd23f); P.px(14, 1, 0xfff0a0);
+    P.vl(11, 4, 4, 0x4a6a7a); P.vl(15, 4, 4, 0x4a6a7a);
+  }
   return P.flush();
 }
 export function paintChair(stage) {

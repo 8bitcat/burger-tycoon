@@ -26,7 +26,7 @@ export function nextGoal(s) {
     a: { icon: 'smile', have: s.happyTotal, need: st.stage.needHappy, txt: `${s.happyTotal}/${st.stage.needHappy}` },
     b: { icon: 'coin', have: s.cash, need: st.stage.cost, txt: `${Math.max(0, Math.round(s.cash))}/${st.stage.cost}` },
   };
-  return { title: t('Nästa: Kedjan (i en uppdatering)'), a: null, b: null };
+  return { title: t('Hela kedjan är din!'), a: null, b: null };
 }
 const smile = () => ICONS.smile;
 // cash/today: dagen skickar kassan som räknar upp under dagen och dagens intäkt hittills (rapporten 17 dec, a1)

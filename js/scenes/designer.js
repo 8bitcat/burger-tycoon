@@ -7,7 +7,8 @@ import { BIG, SMALL } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, fit, wrap, card, woodBench, cloth, stars, groupIcon, ICONS, CHALK, GOLD, INK, TOMATO } from '../ui.js';
 import { burgerSprite, perfect, ingIcon, bubble, ICON } from '../burger-art.js';
 import { BUNS, PATTIES, SAUCES, CHEESES, TOPPINGS, BENCH_LEFT, BENCH_RIGHT, MAX_TOPS, GROUPS, ING, TASTE_AXES, TASTE_NAME, costOf, suggestPrice } from '../data.js';
-import { setMenuBurger, removeMenuBurger } from '../state.js';
+import { setMenuBurger, removeMenuBurger, menuIngredients } from '../state.js';
+import { aktiv as vinterAktiv } from '../handelse.js';
 import { owns } from '../kop.js';
 import { profileOf, ratingsOf, starsFor, commentFor, nameIdeas } from '../taste.js';
 import { drawHud } from '../hud.js';
@@ -35,6 +36,8 @@ export function makeDesigner(G, { slot = 0 } = {}) {
   let panelT = 0;   // tiden sedan provsmakningen började: gästerna tar ett bett och reagerar (rapporten 17 dec, del 21 och 26)
   let panel = null, flash = null, flashT = 0, tm = 0, editing = false, page = 'bas', delAsk = 0;
   const locked = (id) => ING[id]?.gourmet && !owns('gourmet');
+  // julmenyn (s9): bara under Vinterrushen, eller om menyn eller burgaren redan har den
+  const julSyns = (id, cur) => !id || !ING[id]?.jul || vinterAktiv() || cur === id || menuIngredients(s).has(id);
   const say = (m) => { flash = m; flashT = 2.4; };
   function changed() {
     ideas = nameIdeas(p);
@@ -156,11 +159,11 @@ export function makeDesigner(G, { slot = 0 } = {}) {
         });
       };
       if (page === 'bas') {
-        row(t('Bröd'), 38, BUNS, p.bun, 'bun', 3, 68);
+        { const b = BUNS.filter((id) => julSyns(id, p.bun)); row(t('Bröd'), 38, b, p.bun, 'bun', b.length > 3 ? 4 : 3, b.length > 3 ? 50 : 68); }
         row(t('Biff'), 64, PATTIES, p.patty, 'patty', 3, 68);
       } else if (page === 'sas') {
         row(t('Ost'), 38, [...CHEESES, null], p.cheese, 'cheese', 4, 50);
-        row(t('Sås'), 64, [...SAUCES, null], p.sauce, 'sauce', 3, 68);
+        { const sa = [...SAUCES.filter((id) => julSyns(id, p.sauce)), null]; row(t('Sås'), 64, sa, p.sauce, 'sauce', sa.length > 6 ? 4 : 3, sa.length > 6 ? 50 : 68); }
       } else {
         TOPPINGS.forEach((id, i) => {
           const x = 166 + (i % 3) * 71, y = 38 + Math.floor(i / 3) * 16, on = p.tops.includes(id);

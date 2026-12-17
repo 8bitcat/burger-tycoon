@@ -16,7 +16,7 @@ import {
 } from '../room.js';
 import { regnDag, makeRegn, drawWet, drawSay, regnRad, paintWetSign } from '../regn.js';
 import { ING, GROUPS, GROUP, DAY_SECONDS, OPEN_H, CLOSE_H, MAX_TOPS, recipeKey, needsOf } from '../data.js';
-import { stageOf as stageInfo, endDay, seedRng, benchIds, kitchenFx } from '../state.js';
+import { stageOf as stageInfo, endDay, seedRng, benchIds, kitchenFx, decorLook, decorPatience } from '../state.js';
 import { starsFor } from '../taste.js';
 import { owns } from '../kop.js';
 import { drawHud } from '../hud.js';
@@ -63,6 +63,7 @@ export function makeDay(G, opts = {}) {
   setBench(BI.left, BI.right);
   const res = { guests: 0, happy: 0, left: 0, wrong: 0, closed: 0, revenue: 0, tips: 0, used: 0, fries: 0, take: 0, burnt: 0 };
   const tables = TABLES_ALL.slice(0, st.tables);
+  const DECO = decorLook(s), DECO_PAT = decorPatience(s);   // inredningen: växter, neon, blommor (+ guld) ger längre tålamod (s6)
   const KF = kitchenFx(s);   // köket: snabbare häll, större fritös, värmelampa, kassaapparat (rapporten 17 dec, s2)
   const WARM_MAX = KF.warmMax, FRY_BATCH = KF.fryBatch;
   const DRV = !!st.drive;
@@ -73,6 +74,21 @@ export function makeDay(G, opts = {}) {
   // dagens uppdrag (rapporten 17 dec, s3): kort i början av dagen, i pausen, och en puff när ett mål blir klart
   const QUESTS = gast || demo || besok ? [] : questsFor(s);
   const questDone = new Set(), qDay = s.day;
+  // Specialgäster (rapporten 17 dec, s5): från dag 3 kommer ibland matkritikern, bussen med sex hantverkare eller
+  // barnkalaset, mitt på dagen. Kritikern betalar dubbelt om allt är rätt, annars en stjärna mindre för dagen.
+  let special;   // läggs ut vid första bildrutan (DAY_LEN finns först längre ner)
+  const makeSpecial = () => {
+    if (gast || s.day < 3) return null;
+    const r = seedRng((s.seed || 1) * 13 + s.day * 104729), x = r();
+    const kind = x < 0.3 ? 'critic' : x < 0.5 ? 'bus' : x < 0.7 ? 'party' : null;
+    return kind ? { kind, at: DAY_LEN * (0.3 + r() * 0.3), done: false, queue: 0, nextT: 0 } : null;
+  };
+  function startSpecial() {
+    special.done = true;
+    if (special.kind === 'critic') { const k = spawn(false, undefined, false, undefined, { critic: true }); if (k) { pops.add(FW >> 1, 118, t('Matkritikern är här!'), '#ffd23f', true); play('bell'); } else special.done = false; }
+    else if (special.kind === 'bus') { special.queue = 6; pops.add(FW >> 1, 118, t('En buss med hantverkare!'), '#ffd23f', true); play('buzz'); }
+    else { special.queue = 4; pops.add(FW >> 1, 118, t('Barnkalas!'), '#ffd23f', true); play('fanfare'); }
+  }
   // uppdragsremsan: i början av dagen (6 s) och i pausen
   function drawQuests(ctx, y, alpha = 1) {
     if (!QUESTS.length) return;
@@ -126,9 +142,9 @@ export function makeDay(G, opts = {}) {
   const regn = !besok && regnDag(s), R = regn ? makeRegn(stageN) : null;
   let regnT = 5;
   const say = (k, kind) => { k.say = { s: regnRad(kind), t: 2.8 }; };
-  const bg = () => (cache.bg ||= paintRoom(stageN, s.menu, { regn }));
+  const bg = () => (cache.bg ||= paintRoom(stageN, s.menu, { regn, decor: DECO }));
   const benchImg = () => (cache.bench ||= paintBench(stageN));
-  const tableImg = () => (cache.table ||= paintTable(stageN));
+  const tableImg = () => (cache.table ||= paintTable(stageN, DECO));
   const chairImg = () => (cache.chair ||= paintChair(stageN));
   const redChair = () => (cache.chairRed ||= (() => {
     const src = chairImg(), c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
@@ -223,19 +239,22 @@ export function makeDay(G, opts = {}) {
     const pf = Math.max(0.2, Math.min(1.3, 1.3 - (s.fries - 15) / 30));
     return Math.random() < GROUP[gid].fries * pf;
   }
-  function spawn(now = false, wish, takeAway, fries) {
+  function spawn(now = false, wish, takeAway, fries, opt = {}) {
     const tbs = freeTables(), sps = freeSpots();
     if (!tbs.length && !sps.length) return null;
-    const group = pickGroup();
+    const group = opt.group || pickGroup();
     const kind = wish ?? chooseBurger(group);
     if (kind < 0) { if (outOfStockT <= 0) { pops.add(300, 150, t('Slut i lagret!'), '#ff6a6a'); outOfStockT = 12; } return null; }
     let tk = takeAway ?? (sps.length > 0 && (!tbs.length || Math.random() < (DRV ? 0.45 : 0.36)));
     if (tk && !sps.length) tk = false;
     if (!tk && !tbs.length) tk = true;
-    const pat = (tk ? 52 : 58) + (st.patience || 0) - 6 * Math.min(1, dayT() / DAY_LEN);
+    const pat = (tk ? 52 : 58) + (st.patience || 0) + DECO_PAT - 6 * Math.min(1, dayT() / DAY_LEN);
     const k = { look: lookFor(group), group, take: tk, wish: kind, fries: fries ?? wantsFries(group), drink: HAS_SHAKE && !gast && wish == null && Math.random() < (group === 'barn' ? 0.5 : 0.28), patience: pat, pmax: pat, eat: 0, id: seq++, dir: 'left', state: 'walk', x: FW + 12, y: AISLE_Y };
     if (tk) k.spot = sps[(Math.random() * sps.length) | 0]; else k.table = tbs[(Math.random() * tbs.length) | 0];
     if (tk && DRV) { k.car = true; k.x = FW + 22; k.y = LANE.y; }
+    if (opt.critic) { k.critic = true; k.look = { ...k.look, kid: false, hat: 'cap', cap: '#2a1c1e', top: 'jacket', shirt: '#5a3a6a', bag: null }; }
+    if (opt.party) { k.party = true; k.fries = true; }
+    if (opt.patience) { k.patience += opt.patience; k.pmax += opt.patience; }
     k.path = walkPath(k);
     if (now) { const [x, y] = k.path[k.path.length - 1]; k.x = x; k.y = y; k.path = []; k.state = k.car ? 'order' : 'sit'; k.dir = k.car ? 'left' : 'down'; }
     if (regn && !k.car) { k.wet = 1; k.shakeAt = !now; }   // blöt; skakar av sig innanför dörren
@@ -245,6 +264,7 @@ export function makeDay(G, opts = {}) {
   }
   // gästen som tröttnar: stampar, åskmoln och ledsen min, stolen blinkar rött, stort «Gick!» (rapporten 17 dec, del 18 och 27)
   function leaveAngry(k) {
+    if (k.critic) { res.critic = -1; pops.add(k.x, popY(k) - 12, t('Kritikern skriver ner dig: -1 stjärna'), '#ff8a7a', true); }
     leave(k); k.angry = 2.6; if (!k.car) { k.stomp = 0.7; k.dir = 'down'; }
     if (k.table) k.table.red = 1.8;
     res.left++; play('sad');
@@ -595,6 +615,7 @@ export function makeDay(G, opts = {}) {
       { const want = needsOf(m), got = [b.bun, b.hasPatty !== false ? b.patty : null, b.cheese, b.sauce, ...(b.tops || [])].filter(Boolean);
         k.wrongShow = { miss: want.filter((id) => !got.includes(id)), extra: got.filter((id) => !want.includes(id)), t: 3 }; }
       play('fel'); play('sad', { delay: 0.15 }); pops.add(k.x, popY(k), t('Fel burgare!'), '#ff6a6a');
+      if (k.critic) { res.critic = -1; pops.add(k.x, popY(k) - 12, t('Kritikern skriver ner dig: -1 stjärna'), '#ff8a7a', true); }
       return false;
     }
     const boxOk = (item.on === 'pase') === k.take;
@@ -608,6 +629,10 @@ export function makeDay(G, opts = {}) {
     else if (happy) {
       const frac = Math.max(0, k.patience / k.pmax);
       tip = Math.max(2, Math.round(m.price * (0.06 + 0.16 * frac + (byWaiter ? friendly * 0.02 : 0)) * KF.tipMul));
+    }
+    if (k.critic) {
+      if (happy) { pay *= 2; res.critic = 1; setTimeout(() => pops.add(k.x, popY(k) - 10, t('Kritikern älskar det! +1 stjärna'), '#8ee03c', true), 400); }
+      else { res.critic = -1; setTimeout(() => pops.add(k.x, popY(k) - 10, t('Kritikern skriver ner dig: -1 stjärna'), '#ff8a7a', true), 400); }
     }
     res.guests++; res.revenue += pay; res.tips += tip;
     if (tut && k.tut) { tutServed++; if (tutServed >= tutQ.length) endTut(false); else tutNext = 2.2; }
@@ -832,6 +857,12 @@ export function makeDay(G, opts = {}) {
     const vi = k.take ? ICON.bigBag : ICON.bigTray;
     ctx.drawImage(vi, ix + 31 - vi.width, iy + 18 - vi.height);
     if (k.fries) ctx.drawImage(ICON.fries, ix, iy - 1);
+    if (k.critic) {   // matkritikern: anteckningsblock med stjärna till vänster om bubblan
+      const nx = ix - 9, ny = iy + 2;
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(nx - 1, ny - 1, 9, 12); ctx.fillStyle = '#fff8ec'; ctx.fillRect(nx, ny, 7, 10);
+      ctx.drawImage(ICONS.star, nx, ny + 2);
+    }
+    if (k.party && (tm * 3 | 0) % 2) { ctx.fillStyle = '#e07ab0'; ctx.fillRect(ix - 3, iy - 3, 2, 2); ctx.fillStyle = '#5a8ac8'; ctx.fillRect(ix + 31, iy - 3, 2, 2); }   // kalaskonfetti
     if (k.drink) {   // milkshaken: en rosa bägare utanför bubblans högra kant
       const cx = ix + 31, cy = iy + 5;
       ctx.fillStyle = '#2a1c1e'; ctx.fillRect(cx - 1, cy - 3, 7, 11); ctx.fillStyle = '#fff8ec'; ctx.fillRect(cx, cy, 5, 7);
@@ -1250,6 +1281,14 @@ export function makeDay(G, opts = {}) {
       }
       const pf = 1 - friendly * 0.04;
       for (const tb of tables) if (tb.red > 0) tb.red -= dt;
+      if (special === undefined) special = makeSpecial();
+      if (special && !closing) {
+        if (!special.done && dayT() >= special.at) startSpecial();
+        if (special.queue > 0 && (special.nextT -= dt) <= 0) {
+          const k = spawn(false, undefined, undefined, undefined, special.kind === 'bus' ? { group: 'hantverkare', patience: 8 } : { group: 'barn', party: true, patience: 6 });
+          if (k) special.queue--; special.nextT = 1.1;
+        }
+      }
       if (shake.t >= 0) { shake.t += dt; if (shake.t >= SHAKE_T) { shake.t = -1; shake.ready++; play('ok'); pops.add(SHAKE.x, SHAKE.y0 - 8, t('Milkshake klar!'), '#ffb8d8'); } }
       for (const x of QUESTS) if (!questDone.has(x.id) && questProgress(x, res).done) { questDone.add(x.id); play('fanfare'); pops.add(FW >> 1, 60, t('Uppdrag klart!') + ' +' + kr(x.kr), '#8ee03c', true); }
       for (const k of customers) {
@@ -1456,6 +1495,9 @@ export function makeDay(G, opts = {}) {
     calm() { custIn = 1e9; },
     clearCustomers() { customers = []; },
     shake: () => ({ ...shake, has: HAS_SHAKE }),
+    special: () => (special ? { kind: special.kind, at: +special.at.toFixed(1), done: special.done, queue: special.queue } : null),
+    forceSpecial(kind) { special = { kind, at: 0, done: false, queue: 0, nextT: 0 }; startSpecial(); return special.done; },
+    critics: () => customers.filter((k) => k.critic).map((k) => ({ id: k.id, wish: k.wish, take: k.take, fries: k.fries, drink: !!k.drink, state: k.state })),
     setDrink(id, v = true) { const k = customers.find((c) => c.id === id); if (k) k.drink = v; },
     endNow() { finish(); },
     walkIn(wish = 0, takeAway = false) { const k = spawn(false, wish, takeAway, false); return k ? k.id : null; },

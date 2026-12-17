@@ -12,7 +12,10 @@ export const PRODUCTS = {
   kassa1: { usd: '$1.99', cash: 1000, name: 'Liten kassapåse', desc: '1 000 kr i kassan' },
   kassa2: { usd: '$3.99', cash: 2500, name: 'Kassapåse', desc: '2 500 kr i kassan' },
   kassa3: { usd: '$9.99', cash: 8000, name: 'Kassaskåpet', desc: '8 000 kr i kassan' },
+  // nya köp (rapporten 17 dec): page 2 i butiken; nytt = syns som «Kommer snart» i appen tills StoreKit har priset
+  inredning: { once: true, nytt: true, usd: '$1.99', name: 'Guldinredning', desc: 'Växter, neon, blommor och guldkant' },
 };
+export const ORDER2 = ['inredning'];
 export const ORDER = ['starter', 'gourmet', 'menu', 'kassa1', 'kassa2', 'kassa3'];
 
 function read() {

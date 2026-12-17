@@ -2,7 +2,8 @@
 // Sparas i localStorage under 'burgertycoon.save' med ett versionsfält (v) så att äldre
 // sparfiler kan uppgraderas i migrate().
 import { FIRST_NAMES } from './core/people.js';
-import { KITCHEN, FRY_BATCH, WARM_MAX } from './data.js';
+import { KITCHEN, FRY_BATCH, WARM_MAX, DECOR, CHAIN_KR } from './data.js';
+import { owns } from './kop.js';
 import { START, STAGES, HIRE_RULE, ING, INGREDIENTS, PACK, BENCH_LEFT, BENCH_RIGHT, costOf, recipeKey, needsOf } from './data.js';
 
 export const SAVE_KEY = 'burgertycoon.save';
@@ -127,6 +128,8 @@ export function endDay(s, res) {
   };
   row.profit = row.revenue + row.tips - row.used - row.rent - row.wages;
   row.stars = dayStars(row);
+  if (res.critic) { row.critic = res.critic; row.stars = Math.max(1, Math.min(5, row.stars + res.critic)); }   // matkritikern: +1 eller −1 stjärna (s5)
+  if (st.chain) { row.chain = chainKr(s); s.cash += row.chain; }   // Kedjan: de lämnade lokalerna ger kassa varje kväll (s7)
   if (row.stars === 5) s.fiveStarDays = (s.fiveStarDays || 0) + 1;
   s.stock = { ...res.stock };
   s.cash += row.revenue + row.tips - row.rent - row.wages;
@@ -149,6 +152,10 @@ export function dayStars(r) {
   if (q >= 0.9 && r.guests >= 6) return 5;
   return q >= 0.75 ? 4 : q >= 0.55 ? 3 : q >= 0.35 ? 2 : 1;
 }
+
+// Kedjan (s7): vad de lämnade lokalerna ger per kväll, [{ name, kr }]
+export const chainRows = (s) => (stageOf(s).chain ? STAGES.filter((x) => x.n < stageOf(s).n).map((x) => ({ name: x.name, kr: CHAIN_KR[x.n - 1] || 0 })) : []);
+export const chainKr = (s) => chainRows(s).reduce((a, r) => a + r.kr, 0);
 
 // ---------- lokalsteget ----------
 export function stageReady(s) {
@@ -185,6 +192,19 @@ export function kitchenFx(s) {
     tipMul: [1, 1.25, 1.5][L('kassa')],
   };
 }
+
+// ---------- inredningen (rapporten 17 dec, s6) ----------
+export const goldDecor = () => owns('inredning');
+export const hasDecor = (s, id) => goldDecor() || !!(s.decor && s.decor[id]);
+export function buyDecor(s, id) {
+  const d = DECOR.find((x) => x.id === id);
+  if (!d || hasDecor(s, id) || s.cash < d.cost) return false;
+  s.cash -= d.cost; s.decor = { ...(s.decor || {}), [id]: 1 };
+  return true;
+}
+export const decorPatience = (s) => DECOR.reduce((a, d) => a + (hasDecor(s, d.id) ? d.pat : 0), 0);
+// det rummet ritar: { vaxter, neon, blommor, guld }
+export const decorLook = (s) => { const o = { guld: goldDecor() }; for (const d of DECOR) o[d.id] = hasDecor(s, d.id); return o; };
 
 // ---------- personalen ----------
 // Två roller (Carl 2026-12-13): kocken steker och friterar, servitören bär ut och tar betalt. En av varje.

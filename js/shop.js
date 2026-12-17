@@ -13,6 +13,8 @@ const prices = {};
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
 export const priceText = (k) => prices[k] || PRODUCTS[k].usd;
+// nya köp går att köpa först när App Store har dem (StoreKit gav ett pris); i testerna och på webben alltid
+export const ready = (k) => !PRODUCTS[k]?.nytt || !!prices[k] || TEST || !plug();
 
 function book(tx) {
   const id = String(tx?.productIdentifier || '');
