@@ -209,3 +209,25 @@ Carl valde alla 47 förslagen (tornet 08:38) och de byggs i hans ordning.
   - DAGTEST (fel burgare och gästen som går) GODKÄNT, liksom SPELTEST, GUIDE-TEST, RÖKTEST, STARTTEST, KÖPTEST och SAMSPELSTEST.
   - SPRÅKEN GODKÄNDA.
   - Pages och sha256 (3b773cc4…) är kontrollerade.
+
+## Del 19, 21, 22, 26, 28, 29 och 30 ute i 1.1.9 (17 dec, självuppdatering)
+
+- **Del 19 och 29, kvällen.**
+  - Kvällen tonar in från dagen. Siffrorna räknar upp rad för rad och stjärnorna fylls en i taget med ljud.
+  - Pengarna från dagen flyger till kassan, som räknar upp. Det är intäkt + dricks − hyra − löner, eftersom råvarorna redan var betalda.
+  - Ett tryck hoppar till slutet. Kvällen från designern räknar inte upp.
+  - Målstapeln i remsan följer kassan.
+- **Del 21 och 26, provsmakningen.**
+  - Gästerna smakar en i taget: lyfter burgaren, tar ett bett med smulor och reagerar sedan.
+  - Reaktionerna är hjärtan (4–5 stjärnor), frågetecken (3) och rök (1–2).
+  - Bubblan och stjärnorna kommer efter bettet.
+- **Del 22 och 28, ny lokal.**
+  - När man trycker Bygg om glider kameran från den gamla lokalen till den nya, som är mörk.
+  - Neonen hackar och tänds, och tre gäster går in till borden. Sedan kommer kortet med det nya.
+  - Ett tryck hoppar fram. Nya texten «Ny lokal: {0}» finns på 15 språk.
+- **Del 30, gåvorna.**
+  - Mynten flyger från dagens gåva och vintergåvan till en liten kassa uppe till vänster, som räknar upp.
+- Prov:
+  - KVÄLLSTEST och SMAKTEST (nya), STARTTEST (gåvan), DAGTEST, SPELTEST, GUIDE-TEST, RÖKTEST, KÖPTEST, MENYPLATSTEST, HÄNDELSETEST och SAMSPELSTEST.
+  - SPRÅKEN GODKÄNDA.
+  - Pages och sha256 (04216eb1…) är kontrollerade.
