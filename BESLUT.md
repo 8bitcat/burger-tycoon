@@ -160,3 +160,32 @@ Carl valde alla 47 förslagen (tornet 08:38) och de byggs i hans ordning.
   - GUIDE-TEST OK, SPELTEST GODKÄNT, SAMSPELSTEST GODKÄNT, RÖKTEST OK och SPRÅKEN GODKÄNDA.
   - Pages och sha256 (c365fb14…) är kontrollerade.
 - Nya texter på alla 15 språk läggs in med `node tools/i18n-lagg.mjs nya.json`.
+
+## 2026-12-17 · Del 4–9 (och 10, 20, 44) ute som självuppdatering 1.1.7
+- **Del 4, startskärmen.**
+  - Butik, ⚙ och Dagens gåva är 26 spelpixlar höga (44 punkter). Fler spel, Spela ihop och Vinterrushen är 18–24.
+  - ⚙ Inställningar samlar Ljud, Musik, Språk, Game Center och Börja om (två tryck).
+  - Butik får ett rött märke när startpaketets erbjudande gäller (kop.offerUntil).
+  - «Språk» saknade översättning och har fått en.
+  - Rekommenderat val: Fler spel ligger kvar på startskärmen, under Butik.
+- **Del 5 och 20, grossisten.**
+  - Menyns råvaror står först och «Fyll på menyns råvaror» överst.
+  - Råvaror utanför menyn är gråade, utan «I lager 0» i rött.
+- **Del 6, butiken.**
+  - Startpaketet står stort överst med «Bästa köpet» och, när erbjudandet gäller, hur många timmar det är kvar.
+  - Kassapåse är märkt «Populärast».
+  - ✕ är 22×20 och köpknapparna 20–26 höga.
+  - När startpaketet är köpt står Kassapåse överst.
+- **Del 7, menyn.**
+  - ✕ på menykortet (17 punkter) är borttaget. «Ta bort från menyn» ligger i designern och kräver två tryck.
+  - Pommes − och + är 20×17.
+- **Del 8 och 44, lokalen.**
+  - Nästa lokal visas som bild.
+  - När bara kassan saknas står «Saknas 1 260:-» och en knapp till Kassapåse som öppnar butiken.
+- **Del 9, skärmen.**
+  - En spelpixel får klippas upptill och nedtill, så skalan blir 6× på 430-telefonerna (förut 5×). 390-telefonerna har kvar 5×.
+- Prov:
+  - STARTTEST GODKÄNT (`node tools/start-test.mjs`), DAGTEST, KÖPTEST, MENYPLATSTEST, HÄNDELSETEST, SPELTEST och RÖKTEST.
+  - SPRÅKEN GODKÄNDA.
+  - Pages och sha256 (0fe5278e…) är kontrollerade.
+- `tools/gc-bilder.mjs` letar efter den gamla Game Center-knappen på startskärmen. Knappen ligger nu i ⚙, och verktyget behövs först till nästa Game Center-bild.
