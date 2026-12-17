@@ -1,6 +1,6 @@
 {
-  "version": "1.1.7",
-  "title": "Större knappar, Inställningar, ny butik, tydligare grossist och lokal, större bild på Plus-telefonerna",
-  "zip": "app-paket/burgertycoon-1.1.7.zip",
-  "sha256": "0fe5278e6f2086f3f1a3ec92581c334dcc7c5f2011f5857de8f380e930a0e73a"
+  "version": "1.1.8",
+  "title": "Större stapel vid hällen, bränd biff syns, bricka/påse i bubblan, pommes på receptkortet, kortare första dag, fel burgare visas, gästen som går syns",
+  "zip": "app-paket/burgertycoon-1.1.8.zip",
+  "sha256": "3b773cc427b8346893e44d66f5e86be085af45b1237006ba9086c8f9e39abc51"
 }
