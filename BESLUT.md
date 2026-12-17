@@ -130,7 +130,7 @@ inte; varje öppen fråga fick det rekommenderade valet nedan.
 
 ## 2026-12-17 · Apprapport (fem flikar), ingen kod ändrad
 - Rapporten ligger i tornet (`kontrolltorn/app/rapporter/burger-tycoon/`, https://kingensdator.taildec823.ts.net/rapport/burger-tycoon/) och som artefakt https://claude.ai/artifact/JLQY8QNyGcHgksPCLww8mY.
-  Den har 53 förslag med «Börja med detta». Verktygen `ux-burger.mjs` och `film-burger.mjs` ligger i `rapporter/_verktyg/tycoon/` och kan återanvändas för de andra tycoon-spelen.
+  Den har 47 förslag med «Börja med detta». Verktygen `ux-burger.mjs` och `film-burger.mjs` ligger i `rapporter/_verktyg/tycoon/` och kan återanvändas för de andra tycoon-spelen.
 - De största fynden:
   - Den tre minuter långa dagen saknar paus och meny.
   - Kassan i HUD:en står still under dagen, eftersom `s.cash` bara ändras i endDay.
