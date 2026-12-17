@@ -622,6 +622,12 @@ export default {
     "Sex platser på menyn och gästerna väntar längre.": "Menüde altı yer, müşteri daha çok bekler.",
     "Pepparkaksbröd": "Zencefilli ekmek",
     "Glögg-BBQ": "Sıcak şarap BBQ",
+    "Veckotävling": "Haftalık yarışma",
+    "Vecka {0} · flest nöjda gäster vinner": "Hafta {0} · en çok mutlu müşteri kazanır",
+    "{0} (du)": "{0} (sen)",
+    "Bjud in en kompis med din vänkod för att tävla.": "Kodunla bir arkadaşını davet et.",
+    "Game Center": "Game Center",
+    "Ny vecka varje måndag.": "Her pazartesi yeni hafta.",
   },
   idea: {
     "n_kyckling": "Tavuk Burger",

@@ -34,6 +34,10 @@
 //   /van/token  { token?, tz? }        telefonens pushkod (hex från APNs; token: null tar bort den) och tidszonen
 //                                      (getTimezoneOffset i minuter). fel 'token', 'tz'
 //   /van/glom   {}                     tar bort allt om spelaren
+//   /van/vecka  { vecka, poang }  → { vecka, lista: [{ kod, namn, poang, jag }] }   veckotävlingen med vännerna:
+//               vecka = 'YYYY-Www' (ISO-vecka i telefonens tid, högst en vecka från serverns), poang = heltal
+//               0–1 000 000 (spelet bestämmer vad som räknas). Servern sparar det högsta värdet för veckan och svarar
+//               med mig och mina vänner, flest poäng först (vänner utan poäng den veckan har 0). fel 'vecka', 'poang'
 // Pushen har { typ: 'online' | 'fraga', kod: <avsändarens vänkod> } bredvid aps, så att appen kan öppna rätt vy.
 // Ingen push 21:00–08:00 i mottagarens lokala tid (tz från /van/token, annars UTC+1): den hoppas över, köas inte.
 // Läsa anmälningarna (TEST_NYCKEL):
@@ -160,6 +164,7 @@ export class VanLogik {
       case '/van/dold': return this.dold(jag, d);
       case '/van/token': return this.token(jag, d);
       case '/van/glom': return this.glom(jag);
+      case '/van/vecka': return this.vecka(jag, d);
       default: return svar({ ok: false, fel: 'adress' }, 404);
     }
   }
@@ -359,6 +364,20 @@ export class VanLogik {
     return svar({ ok: true, borttagna: id.length ? await this.lager.delete(id) : 0 });
   }
 
+  // veckotävlingen (Burger Tycoon, rapporten 17 dec, s8): w = { k: 'YYYY-Www', p }
+  async vecka(jag, d) {
+    const k = String(d.vecka ?? ''), p = Math.floor(Number(d.poang));
+    if (!/^\d{4}-W\d{2}$/.test(k) || ![-7, 0, 7].some((dd) => isoVecka(this.nu() + dd * DYGN) === k)) return svar({ ok: false, fel: 'vecka' }, 400);
+    if (!Number.isFinite(p) || p < 0 || p > 1e6) return svar({ ok: false, fel: 'poang' }, 400);
+    if (!jag.r.w || jag.r.w.k !== k) jag.r.w = { k, p: 0 };
+    if (p > jag.r.w.p) { jag.r.w.p = p; await this.lager.put('s:' + jag.kod, jag.r); }
+    const v = jag.r.v.slice(0, 200), m = v.length ? await this.lager.get(v.map((x) => 's:' + x)) : new Map();
+    const lista = [{ kod: jag.kod, namn: jag.r.n || this.reserv, poang: jag.r.w.p, jag: true }];
+    for (const x of v) { const r = m.get('s:' + x); if (r) lista.push({ kod: x, namn: r.n || this.reserv, poang: r.w && r.w.k === k ? r.w.p : 0, jag: false }); }
+    lista.sort((a, b) => b.poang - a.poang || (a.jag ? -1 : b.jag ? 1 : 0));
+    return svar({ ok: true, vecka: k, lista });
+  }
+
   async dold(jag, d) {
     jag.r.d = d.dold === true;
     await this.lager.put('s:' + jag.kod, jag.r);
@@ -438,6 +457,13 @@ export class VanLogik {
 }
 
 // en post från lagringen med alla listor på plats (äldre poster saknar några)
+// ISO-veckan ('2026-W51') för en tidpunkt i ms (UTC)
+export function isoVecka(ms) {
+  const d = new Date(ms); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() + 3 - ((d.getUTCDay() + 6) % 7));
+  const y = d.getUTCFullYear(), w1 = new Date(Date.UTC(y, 0, 4));
+  const w = 1 + Math.round(((d - w1) / DYGN - 3 + ((w1.getUTCDay() + 6) % 7)) / 7);
+  return `${y}-W${String(w).padStart(2, '0')}`;
+}
 function fyll(r) { r.v ||= []; r.f ||= []; r.b ||= []; r.po ||= {}; return r; }
 
 // Durable Object-klassen (wrangler.toml: binding VANNER, en enda instans idFromName('alla'))

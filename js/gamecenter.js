@@ -18,6 +18,7 @@ export const GC = {
   lb: {
     basta_dag: 'burger.basta_dag',   // bästa dagens vinst, kr
     nojda: 'burger.nojda',           // nöjda gäster totalt
+    vecka: 'burger.vecka',           // nöjda gäster den här veckan (återkommande topplista, s8)
   },
   // prestationer: lägg till  nyckel: 'burger.<nyckel>'  här OCH i app/gamecenter.json (achievements)
   ach: Object.fromEntries(['forsta_dagen', 'nojda_50', 'nojda_250', 'nojda_1000', 'fem_stjarnor', 'fem_stjarnor_10', 'horndinern',
@@ -180,5 +181,6 @@ export function gcSync(s, run = 0) {
   for (const [k, v] of Object.entries(mal)) if (v > (forra[k] || 0)) { gcAchieve(k, v); forra[k] = v; }
   if ((s.bestDay || 0) > (forra.lb_dag || 0)) { gcScore('basta_dag', s.bestDay); forra.lb_dag = s.bestDay; }
   if ((s.happyTotal || 0) > (forra.lb_nojda || 0)) { gcScore('nojda', s.happyTotal); forra.lb_nojda = s.happyTotal; }
+  if (s.vecka && s.vecka.p > 0 && (forra.lb_vk !== s.vecka.k || s.vecka.p > (forra.lb_vp || 0))) { gcScore('vecka', s.vecka.p); forra.lb_vk = s.vecka.k; forra.lb_vp = s.vecka.p; }
   if (inne) { const n = read(); n.sync = forra; write(n); }
 }

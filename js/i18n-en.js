@@ -648,4 +648,10 @@ export const EN = {
   "Sex platser på menyn och gästerna väntar längre.": "Six menu slots and guests wait longer.",
   "Pepparkaksbröd": "Gingerbread bun",
   "Glögg-BBQ": "Mulled BBQ",
+  "Veckotävling": "Weekly contest",
+  "Vecka {0} · flest nöjda gäster vinner": "Week {0} · most happy guests wins",
+  "{0} (du)": "{0} (you)",
+  "Bjud in en kompis med din vänkod för att tävla.": "Invite a friend with your code to compete.",
+  "Game Center": "Game Center",
+  "Ny vecka varje måndag.": "New week every Monday.",
 };

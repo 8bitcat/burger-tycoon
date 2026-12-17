@@ -622,6 +622,12 @@ export default {
     "Sex platser på menyn och gästerna väntar längre.": "Sei posti nel menù e aspettano di più.",
     "Pepparkaksbröd": "Pan di zenzero",
     "Glögg-BBQ": "BBQ vin brulé",
+    "Veckotävling": "Sfida settimanale",
+    "Vecka {0} · flest nöjda gäster vinner": "Settimana {0} · vince chi ha più felici",
+    "{0} (du)": "{0} (tu)",
+    "Bjud in en kompis med din vänkod för att tävla.": "Invita un amico con il tuo codice.",
+    "Game Center": "Game Center",
+    "Ny vecka varje måndag.": "Nuova settimana ogni lunedì.",
   },
   idea: {
     "n_kyckling": "Burger di pollo",

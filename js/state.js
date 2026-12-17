@@ -129,6 +129,8 @@ export function endDay(s, res) {
   row.profit = row.revenue + row.tips - row.used - row.rent - row.wages;
   row.stars = dayStars(row);
   if (res.critic) { row.critic = res.critic; row.stars = Math.max(1, Math.min(5, row.stars + res.critic)); }   // matkritikern: +1 eller −1 stjärna (s5)
+  // veckotävlingen (s8): nöjda gäster den här veckan (telefonens tid)
+  { const wk = isoWeek(); if (!s.vecka || s.vecka.k !== wk) s.vecka = { k: wk, p: 0 }; s.vecka.p += res.happy || 0; }
   if (st.chain) { row.chain = chainKr(s); s.cash += row.chain; }   // Kedjan: de lämnade lokalerna ger kassa varje kväll (s7)
   if (row.stars === 5) s.fiveStarDays = (s.fiveStarDays || 0) + 1;
   s.stock = { ...res.stock };
@@ -156,6 +158,15 @@ export function dayStars(r) {
 // Kedjan (s7): vad de lämnade lokalerna ger per kväll, [{ name, kr }]
 export const chainRows = (s) => (stageOf(s).chain ? STAGES.filter((x) => x.n < stageOf(s).n).map((x) => ({ name: x.name, kr: CHAIN_KR[x.n - 1] || 0 })) : []);
 export const chainKr = (s) => chainRows(s).reduce((a, r) => a + r.kr, 0);
+
+// ISO-veckan i telefonens tid, '2026-W51' (samma regel som servern, server/src/vanner.js isoVecka)
+export function isoWeek(d = new Date()) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 3 - ((d.getDay() + 6) % 7));
+  const y = x.getFullYear(), w1 = new Date(y, 0, 4);
+  const w = 1 + Math.round(((x - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7);
+  return `${y}-W${String(w).padStart(2, '0')}`;
+}
+export const weekScore = (s) => (s?.vecka && s.vecka.k === isoWeek() ? s.vecka.p : 0);
 
 // ---------- lokalsteget ----------
 export function stageReady(s) {

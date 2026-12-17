@@ -120,6 +120,71 @@
     "id": " tamu",
     "cs": " host"
    }
+  },
+  {
+   "id": "vecka",
+   "referens": "Nöjda gäster den här veckan",
+   "namn": {
+    "sv": "Veckans nöjda",
+    "en": "Happy This Week",
+    "de": "Frohe der Woche",
+    "fr": "Ravis de la semaine",
+    "es": "Contentos de la semana",
+    "it": "Felici della settimana",
+    "pt": "Felizes da semana",
+    "nl": "Blij deze week",
+    "nb": "Ukens fornøyde",
+    "da": "Ugens glade",
+    "fi": "Viikon tyytyväiset",
+    "pl": "Zadowoleni tygodnia",
+    "tr": "Haftanın mutluları",
+    "id": "Senang minggu ini",
+    "cs": "Spokojení týdne"
+   },
+   "format": "INTEGER",
+   "sort": "DESC",
+   "typ": "BEST_SCORE",
+   "min": 1,
+   "max": 1000000,
+   "recurring": {
+    "start": "2026-12-21T00:00:00Z",
+    "duration": "PT168H",
+    "rule": "FREQ=DAILY;INTERVAL=7"
+   },
+   "enhet": {
+    "sv": " gäster",
+    "en": " guests",
+    "de": " Gäste",
+    "fr": " clients",
+    "es": " clientes",
+    "it": " clienti",
+    "pt": " clientes",
+    "nl": " gasten",
+    "nb": " gjester",
+    "da": " gæster",
+    "fi": " asiakasta",
+    "pl": " gości",
+    "tr": " müşteri",
+    "id": " tamu",
+    "cs": " hostů"
+   },
+   "enhetEtt": {
+    "sv": " gäst",
+    "en": " guest",
+    "de": " Gast",
+    "fr": " client",
+    "es": " cliente",
+    "it": " cliente",
+    "pt": " cliente",
+    "nl": " gast",
+    "nb": " gjest",
+    "da": " gæst",
+    "fi": " asiakas",
+    "pl": " gość",
+    "tr": " müşteri",
+    "id": " tamu",
+    "cs": " host"
+   }
   }
  ],
  "achievements": [

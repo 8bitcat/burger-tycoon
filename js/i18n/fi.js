@@ -622,6 +622,12 @@ export default {
     "Sex platser på menyn och gästerna väntar längre.": "Kuusi paikkaa menussa ja asiakkaat odottavat pidempään.",
     "Pepparkaksbröd": "Piparkakkusämpylä",
     "Glögg-BBQ": "Glögi-BBQ",
+    "Veckotävling": "Viikkokisa",
+    "Vecka {0} · flest nöjda gäster vinner": "Viikko {0} · eniten tyytyväisiä voittaa",
+    "{0} (du)": "{0} (sinä)",
+    "Bjud in en kompis med din vänkod för att tävla.": "Kutsu kaveri koodillasi kisaamaan.",
+    "Game Center": "Game Center",
+    "Ny vecka varje måndag.": "Uusi viikko maanantaisin.",
   },
   idea: {
     "n_kyckling": "Kanaburgeri",

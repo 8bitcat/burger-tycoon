@@ -622,6 +622,12 @@ export default {
     "Sex platser på menyn och gästerna väntar längre.": "Šest míst v menu a hosté čekají déle.",
     "Pepparkaksbröd": "Perníková bulka",
     "Glögg-BBQ": "Svařákové BBQ",
+    "Veckotävling": "Týdenní soutěž",
+    "Vecka {0} · flest nöjda gäster vinner": "Týden {0} · vyhrává nejvíc spokojených",
+    "{0} (du)": "{0} (ty)",
+    "Bjud in en kompis med din vänkod för att tävla.": "Pozvi kamaráda svým kódem a soutěžte.",
+    "Game Center": "Game Center",
+    "Ny vecka varje måndag.": "Nový týden každé pondělí.",
   },
   idea: {
     "n_kyckling": "Kuřecí burger",

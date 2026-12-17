@@ -622,6 +622,12 @@ export default {
     "Sex platser på menyn och gästerna väntar längre.": "Zes menuplekken en gasten wachten langer.",
     "Pepparkaksbröd": "Peperkoekbroodje",
     "Glögg-BBQ": "Glühwein-BBQ",
+    "Veckotävling": "Weekwedstrijd",
+    "Vecka {0} · flest nöjda gäster vinner": "Week {0} · meeste blije gasten wint",
+    "{0} (du)": "{0} (jij)",
+    "Bjud in en kompis med din vänkod för att tävla.": "Nodig een vriend uit met je code.",
+    "Game Center": "Game Center",
+    "Ny vecka varje måndag.": "Elke maandag een nieuwe week.",
   },
   idea: {
     "n_kyckling": "Kipburger",

@@ -103,6 +103,8 @@ G.onPurchase = (k) => { G.scene?.onPurchase?.(k); };
 startShop((k) => G.onPurchase(k));
 // vänner och besök (js/vanner.js, server/src/vanner.js + rum.js): stället räknas som öppet medan den egna dagen pågår
 G.V = makeVanner({ server: SERVER, key: 'burgertycoon.van', lang: () => LANG });
+// veckotävlingen (s8): veckans nöjda gäster till servern efter varje dag, om spelaren har en vänkod
+G.veckaSkicka = () => { const s = G.save; if (G.V.me() && s?.vecka) return G.V.vecka(s.vecka.k, s.vecka.p); return Promise.resolve(null); };
 G.V.narvaro(() => (G.scene?.name === 'day' && !G.scene.besok && G.save ? { stalle: stageOf(G.save).name, steg: G.save.stage || 1, dag: G.save.day || 1 } : null));
 startNotify(G);
 // Game Center (1.1): tyst inloggning utan await; när spelaren är inloggad skickas det som finns i sparfilen

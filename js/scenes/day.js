@@ -1180,6 +1180,7 @@ export function makeDay(G, opts = {}) {
     if (demo) { G.goto('flerspelare', { msg: t('Bra stekt! Dagen hos {0} är slut', demo.namn) }); return; }
     const qs = QUESTS.length ? questsEnd(s, res, qDay) : [];
     const row = endDay(s, { ...res, stock: { ...stock, potatis: stock.potatis + warm } });   // det som står i värmelådan blir kvar i frysen
+    if (!gast && !demo && !besok) G.veckaSkicka?.()?.catch?.(() => {});   // veckotävlingen (s8)
     if (qs.length) { const qk = qs.filter((q) => q.ok).reduce((a, q) => a + q.kr, 0); row.quests = qs.map(({ id, ok, kr: k2 }) => ({ id, ok, kr: k2 })); row.questKr = qk; s.cash += qk; if (qk) G.st8?.('uppdrag_' + qs.filter((q) => q.ok).length); }
     s.friesSold = (s.friesSold || 0) + res.fries;
     G.persist();

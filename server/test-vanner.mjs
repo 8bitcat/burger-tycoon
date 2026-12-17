@@ -1,7 +1,7 @@
 // Vänner och rum (src/vanner.js, src/rum.js) i Node, utan nät: lagringen i minnet (src/minne.js), en låtsad klocka och
 // en låtsad Apple som bara skriver upp pusharna. Rummet prövas med låtsade WebSockets.
 //   node server/test-vanner.mjs
-import { VanLogik, KOD_RE, INNE_MS, BORTA_MS, ONLINE_MS, GRANS_FRAGA, GRANS_ANMAL, MAX_OPPNA } from './src/vanner.js';
+import { VanLogik, isoVecka, KOD_RE, INNE_MS, BORTA_MS, ONLINE_MS, GRANS_FRAGA, GRANS_ANMAL, MAX_OPPNA } from './src/vanner.js';
 import { minneslager } from './src/minne.js';
 import { Rum, MAX_BESOK, MAXLANGD } from './src/rum.js';
 import crypto from 'node:crypto';
@@ -295,6 +295,24 @@ check(v.ws.sista().t === 'ut' && v.ws.sista().kod === 'CCCCCCCC', 'rum: besökar
 rum.webSocketClose(v.ws, 1000);
 check(b1ny.ws.ut.some((m) => m.t === 'stangt') && b1ny.ws.stangd?.kod === 1000, 'rum: värden går → besökarna får stangt och kopplas ner');
 check(state.getWebSockets().length === 0, 'rum: tomt efteråt');
+
+// ---------- vecka (veckotävlingen, Burger Tycoon s8)
+{
+  const ve = await spelare('Vera', 'sv'), wi = await spelare('Wim', 'nl'), xa = await spelare('Xa', 'sv');
+  await post('/van/lagg', som(ve, { van: wi.kod }));
+  const k = isoVecka(tid);
+  check(/^\d{4}-W\d{2}$/.test(k), 'isoVecka ger YYYY-Www (' + k + ')');
+  check(isoVecka(Date.UTC(2026, 11, 17)) === '2026-W51' && isoVecka(Date.UTC(2027, 0, 1)) === '2026-W53' && isoVecka(Date.UTC(2027, 0, 4)) === '2027-W01', 'isoVecka räknar som ISO 8601');
+  check((await post('/van/vecka', som(ve, { vecka: '2001-W01', poang: 5 }))).fel === 'vecka', 'vecka: gammal vecka nekas');
+  check((await post('/van/vecka', som(ve, { vecka: k, poang: -1 }))).fel === 'poang', 'vecka: negativa poäng nekas');
+  await post('/van/vecka', som(wi, { vecka: k, poang: 40 }));
+  await post('/van/vecka', som(xa, { vecka: k, poang: 99 }));
+  let v = await post('/van/vecka', som(ve, { vecka: k, poang: 25 }));
+  check(v.ok && v.lista.length === 2 && v.lista[0].namn === 'Wim' && v.lista[0].poang === 40 && v.lista[1].jag && v.lista[1].poang === 25, 'vecka: jag och vännen, flest poäng först, inte främlingen');
+  v = await post('/van/vecka', som(ve, { vecka: k, poang: 10 }));
+  check(v.lista.find((x) => x.jag).poang === 25, 'vecka: det högsta värdet för veckan står kvar');
+  check((await post('/van/vecka', { kod: ve.kod, hemlig: hem(), vecka: k, poang: 1 })).status === 403, 'vecka: fel hemlighet → 403');
+}
 
 console.log(fel ? `VÄNTEST UNDERKÄNT (${fel})` : 'VÄNTEST GODKÄNT');
 process.exit(fel ? 1 : 0);

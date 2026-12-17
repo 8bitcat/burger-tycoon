@@ -9,6 +9,7 @@
 //   V.state                     → senaste svaret från lage (eller tomma listor)
 //   await V.lagg(kod) / V.fraga(kod) / V.neka(kod) / V.ta(kod)   → serverns svar
 //   await V.blockera(kod) / V.avblockera(kod) / V.anmal(kod, varfor) / V.dold(bool)  (Apple 1.2: blockera, anmäl, dölj)
+//   await V.vecka(vecka, poang)  → { ok, vecka, lista: [{ kod, namn, poang, jag }] }   veckotävlingen med vännerna
 //   V.token(pushkod)            → skickar telefonens pushkod (när man har en vänkod)
 //   V.narvaro(() => oppet)      → frågar läget var 60:e s och när appen kommer fram; onChange-lyssnare via V.on(fn)
 //   V.rum(vardkod, { msg, oppen, stangd }) → { send(obj), close(), ok() }   WebSocket mot /rum/<vardkod>
@@ -53,6 +54,7 @@ export function makeVanner({ server, key, lang = () => 'sv' }) {
   V.lagg = async (kod) => efter(await post('/van/lagg', { van: String(kod || '').toUpperCase().replace(/[^A-Z0-9]/g, '') }));
   V.fraga = async (kod) => efter(await post('/van/fraga', { van: kod }));
   V.neka = async (kod) => efter(await post('/van/neka', { van: kod }));
+  V.vecka = (vecka, poang) => (me ? post('/van/vecka', { vecka, poang }) : Promise.resolve({ ok: false, fel: 'kod' }));
   V.ta = async (kod) => efter(await post('/van/ta', { van: kod }));
   V.blockera = async (kod) => efter(await post('/van/blockera', { van: kod }));
   V.avblockera = async (kod) => efter(await post('/van/avblockera', { van: kod }));

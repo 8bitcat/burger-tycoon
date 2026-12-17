@@ -11,7 +11,8 @@ import { t } from '../i18n.js';
 import { visaKod } from '../vanner.js';
 import { FIRST_NAMES } from '../core/people.js';
 import { DEMO_KOD } from '../config.js';
-import { newGame } from '../state.js';
+import { newGame, isoWeek, weekScore } from '../state.js';
+import { gcShow, gcState } from '../gamecenter.js';
 import { delaSpelet } from './start.js';
 
 // Namnet skrivs aldrig in (Apple 1.2: inget fritt innehåll som främlingar ser): förnamn + ett ord ur burgarköket + tal,
@@ -25,7 +26,7 @@ export function genNamn(rnd = Math.random) {
 export function makeFlerspelare(G, opts = {}) {
   const V = G.V;
   let tm = 0, refresh = 0, namn = genNamn(), msg = opts.msg || '', msgT = opts.msg ? 5 : 0;
-  let busy = false, kodIn = '', kodEdit = false, gar = null, meny = null;   // meny = { p: spelaren } eller { lista: 'block' }   // gar = { kod, namn, t } medan vi går in hos någon
+  let busy = false, kodIn = '', kodEdit = false, gar = null, meny = null, vecka = null;   // vecka = { lista, laddar } när veckotävlingen är öppen (s8)   // meny = { p: spelaren } eller { lista: 'block' }   // gar = { kod, namn, t } medan vi går in hos någon
   const skickade = new Set();
   const say = (m) => { msg = m; msgT = 4; };
   const FEL = {
@@ -64,6 +65,41 @@ export function makeFlerspelare(G, opts = {}) {
         G.goto('day', { besok: { conn, box, init, kod: v.kod, namn: v.namn, gast: jag ? jag.roll === 'gast' : !v.van } });
       } else if (gar.t > 9) { clearInterval(wait); gar = null; conn.close(); say(t('Stället svarar inte')); }
     }, 100);
+  }
+
+  // veckotävlingen (rapporten 17 dec, s8): vännerna efter nöjda gäster den här veckan, och Game Centers veckolista
+  function oppnaVecka() {
+    vecka = { lista: null, laddar: true }; G.st8?.('vecka');
+    const s = G.hasSave?.() ? G.save : null;
+    G.V.vecka(isoWeek(), weekScore(s)).then((j) => { if (!vecka) return; vecka = { lista: j.ok ? j.lista : null, fel: j.ok ? null : j.fel, laddar: false }; });
+  }
+  function drawVecka(ctx) {
+    const x = 72, y = 24, w = 240, h = 168;
+    ui.add('v:block', 0, 0, 384, 216);
+    ctx.fillStyle = 'rgba(14,13,18,.6)'; ctx.fillRect(0, 0, 384, 216);
+    card(ctx, x, y, w, h, { tape: true, tint: 0xfff6dc });
+    ctx.drawImage(ICONS.star, x + 10, y + 9);
+    txt(ctx, t('Veckotävling'), x + 22, y + 9, '#9e1b22', { font: BIG });
+    btn(ctx, 'v:stang', x + w - 22, y + 7, 14, 13, '', { style: 'paper', icon: ICONS.cross });
+    const wk = isoWeek().split('-W')[1];
+    txt(ctx, fit(t('Vecka {0} · flest nöjda gäster vinner', +wk), w - 20), x + 10, y + 24, '#4a4038');
+    if (vecka.laddar) txt(ctx, t('Ett ögonblick …'), x + w / 2, y + 70, '#6a6050', { align: 'center' });
+    else if (!vecka.lista) txt(ctx, felText(vecka.fel), x + w / 2, y + 70, '#9e1b22', { align: 'center' });
+    else {
+      const L = vecka.lista.slice(0, 9);
+      L.forEach((p, i) => {
+        const yy = y + 38 + i * 12;
+        if (p.jag) { ctx.fillStyle = '#ffe9a8'; ctx.fillRect(x + 8, yy - 2, w - 16, 11); }
+        const medal = ['#f0c040', '#c4ccd4', '#d08a4a'][i];
+        if (medal && p.poang > 0) { ctx.fillStyle = INK; ctx.fillRect(x + 11, yy - 1, 9, 9); ctx.fillStyle = medal; ctx.fillRect(x + 12, yy, 7, 7); }
+        txt(ctx, String(i + 1), x + 15, yy, medal && p.poang > 0 ? INK : '#6a6050', { align: 'center' });
+        txt(ctx, fit(p.jag ? t('{0} (du)', p.namn) : p.namn, 140), x + 26, yy, INK);
+        txt(ctx, String(p.poang), x + w - 14, yy, '#1d5a2c', { align: 'right' });
+      });
+      if (L.length < 2) txt(ctx, fit(t('Bjud in en kompis med din vänkod för att tävla.'), w - 20), x + 10, y + 56, '#6a6050');
+    }
+    if (gcState().available) btn(ctx, 'v:gc', x + 10, y + h - 26, 96, 18, t('Game Center'), { style: 'paper', font: SMALL, icon: ICONS.star });
+    txt(ctx, fit(t('Ny vecka varje måndag.'), 118), x + w - 12, y + h - 20, '#6a6050', { align: 'right' });
   }
 
   // spelarens meny (tryck på ett namn): ta bort som vän, blockera, anmäl. Och listan över blockerade.
@@ -180,12 +216,13 @@ export function makeFlerspelare(G, opts = {}) {
         }
         if ((V.state.blockerade || []).length) btn(ctx, 'blocklista', R.x, Math.min(y + 2, 170), 80, 11, t('Blockerade ({0})', V.state.blockerade.length), { style: 'paper', font: SMALL });
         btn(ctx, 'oppna', 12, 184, 170, 22, t('Öppna mitt ställe'), { style: 'tomato', font: BIG, icon: ICONS.arrow });
-        txt(ctx, t('Vännerna kan steka med dig.'), 188, 186, CHALK_DIM);
+        btn(ctx, 'vecka', 188, 183, 92, 12, t('Veckotävling'), { style: 'basil', font: SMALL, icon: ICONS.star });
         btn(ctx, 'dold', 188, 197, 92, 12, V.state.dold ? t('Syns bara för vänner') : t('Syns för alla'), { style: 'paper', font: SMALL, sel: !!V.state.dold });
         ui.add('kontakt', 286, 196, 88, 14);
         txt(ctx, t('Kontakt'), 372, 196, CHALK_DIM, { align: 'right' });
         txt(ctx, 'hello@8bitcat.io', 372, 203, CHALK_DIM, { align: 'right' });
         if (meny) drawMeny(ctx);
+        if (vecka) drawVecka(ctx);
       }
       if (msgT > 0 && msg) {
         const w = Math.min(360, msg.length * 5 + 12);
@@ -196,6 +233,8 @@ export function makeFlerspelare(G, opts = {}) {
     click(r) {
       const id = r.id;
       if (meny) { menyKlick(id, r); return; }
+      if (vecka) { if (id === 'v:stang') { play('click'); vecka = null; } else if (id === 'v:gc') { play('click'); gcShow('vecka'); } return; }
+      if (id === 'vecka') { play('click'); oppnaVecka(); return; }
       if (id === 'tillbaka') { play('click'); off(); G.goto('start'); return; }
       if (id === 'nyttnamn') { namn = genNamn(); play('click'); return; }
       if (id === 'kom') {
@@ -244,8 +283,8 @@ export function makeFlerspelare(G, opts = {}) {
       if (id === 'dold') { play('click'); V.dold(!V.state.dold).then((j) => { if (!j.ok) say(felText(j.fel)); }); return; }
       if (id === 'kontakt') { try { window.open('mailto:hello@8bitcat.io?subject=Burger%20Tycoon', '_blank'); } catch { /* ok */ } }
     },
-    key(code) { if (code === 'Escape') { off(); G.goto('start'); } },
-    _debug: { state: () => V.state, me: () => V.me(), besok: (kod) => { const v = [...V.state.oppna, ...V.state.vanner].find((o) => o.kod === kod); if (v) besok(v); return !!v; } },
+    key(code) { if (code === 'Escape') { if (vecka) { vecka = null; return; } off(); G.goto('start'); } },
+    _debug: { vecka: () => vecka, state: () => V.state, me: () => V.me(), besok: (kod) => { const v = [...V.state.oppna, ...V.state.vanner].find((o) => o.kod === kod); if (v) besok(v); return !!v; } },
   };
 }
 

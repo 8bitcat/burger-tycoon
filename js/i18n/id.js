@@ -622,6 +622,12 @@ export default {
     "Sex platser på menyn och gästerna väntar längre.": "Enam slot menu dan tamu lebih sabar.",
     "Pepparkaksbröd": "Roti jahe",
     "Glögg-BBQ": "BBQ anggur",
+    "Veckotävling": "Lomba mingguan",
+    "Vecka {0} · flest nöjda gäster vinner": "Minggu {0} · tamu senang terbanyak menang",
+    "{0} (du)": "{0} (kamu)",
+    "Bjud in en kompis med din vänkod för att tävla.": "Undang teman dengan kodemu.",
+    "Game Center": "Game Center",
+    "Ny vecka varje måndag.": "Minggu baru tiap Senin.",
   },
   idea: {
     "n_kyckling": "Burger Ayam",
