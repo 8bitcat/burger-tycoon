@@ -543,6 +543,8 @@ export default {
     "Populärast": "Najpopularniejsze",
     "Erbjudandet gäller i {0} h": "Oferta kończy się za {0} h",
     "Ta bort från menyn": "Usuń z menu",
+    "Saknas {0}": "Brakuje {0}",
+    "Bygg om": "Przebuduj",
   },
   idea: {
     "n_kyckling": "Burger z kurczakiem",

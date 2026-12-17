@@ -543,6 +543,8 @@ export default {
     "Populärast": "En popüler",
     "Erbjudandet gäller i {0} h": "Teklif {0} saat içinde biter",
     "Ta bort från menyn": "Menüden çıkar",
+    "Saknas {0}": "{0} eksik",
+    "Bygg om": "Yenile",
   },
   idea: {
     "n_kyckling": "Tavuk Burger",

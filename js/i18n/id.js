@@ -543,6 +543,8 @@ export default {
     "Populärast": "Terpopuler",
     "Erbjudandet gäller i {0} h": "Penawaran berakhir {0} jam",
     "Ta bort från menyn": "Hapus dari menu",
+    "Saknas {0}": "Kurang {0}",
+    "Bygg om": "Renovasi",
   },
   idea: {
     "n_kyckling": "Burger Ayam",

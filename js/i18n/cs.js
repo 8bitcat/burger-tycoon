@@ -543,6 +543,8 @@ export default {
     "Populärast": "Nejoblíbenější",
     "Erbjudandet gäller i {0} h": "Nabídka končí za {0} h",
     "Ta bort från menyn": "Odebrat z menu",
+    "Saknas {0}": "Chybí {0}",
+    "Bygg om": "Přestavět",
   },
   idea: {
     "n_kyckling": "Kuřecí burger",

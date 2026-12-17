@@ -543,6 +543,8 @@ export default {
     "Populärast": "Populairst",
     "Erbjudandet gäller i {0} h": "Aanbod eindigt over {0} u",
     "Ta bort från menyn": "Van menu halen",
+    "Saknas {0}": "Nog {0} nodig",
+    "Bygg om": "Verbouwen",
   },
   idea: {
     "n_kyckling": "Kipburger",

@@ -15,6 +15,15 @@ import { cashierLook as waiterLook, chefLook, nameOf } from './day.js';
 import { play, music } from '../sound.js';
 import { t, kr } from '../i18n.js';
 import { ht } from '../handelse.js';
+import { paintRoom } from '../room.js';
+// nästa lokal som en liten bild (rapporten 17 dec, u8): rummet målat en gång och nedskalat till en fjärdedel
+const thumbs = {};
+function roomThumb(stage, menu) {
+  if (thumbs[stage]) return thumbs[stage];
+  const big = paintRoom(stage, menu), c = document.createElement('canvas'); c.width = 96; c.height = 54;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(big, 0, 0, 384, 216, 0, 0, 96, 54);
+  return (thumbs[stage] = c);
+}
 
 const TABS = [['dagen', 'Dagen'], ['grossist', 'Grossisten'], ['meny', 'Menyn'], ['lokal', 'Lokalen']];
 const X0 = 96, Y0 = 26;
@@ -203,9 +212,16 @@ export function makeEvening(G, opts = {}) {
       const rd = stageReady(s);
       meterRow(ctx, X0 + 4, Y0 + 104, ICONS.smile, t('Nöjda gäster'), s.happyTotal, nx.needHappy, `${s.happyTotal}/${nx.needHappy}`);
       meterRow(ctx, X0 + 4, Y0 + 116, ICONS.coin, t('Kassa'), s.cash, nx.cost, `${Math.round(s.cash)}/${nx.cost}`);
-      const lines = wrap(t('Svartvitt rutgolv, röda bås, fyra bord, en stor stekhäll för fyra biffar och dubbelfritös.'), 270);
-      lines.forEach((l, i) => txt(ctx, l, X0 + 4, Y0 + 132 + i * 8, CHALK));
-      btn(ctx, 'upgrade', X0 + 150, Y0 + 158, 126, 26, t('Bygg om ({0})', kr(nx.cost)), { style: 'tomato', font: SMALL, disabled: !(rd.cashOk && rd.happyOk) });
+      const lines = wrap(t('Svartvitt rutgolv, röda bås, fyra bord, en stor stekhäll för fyra biffar och dubbelfritös.'), 170);
+      lines.slice(0, 3).forEach((l, i) => txt(ctx, l, X0 + 106, Y0 + 131 + i * 8, CHALK));
+      const th = roomThumb(s.stage + 1, s.menu);
+      ctx.fillStyle = INK; ctx.fillRect(X0 + 3, Y0 + 129, th.width + 2, th.height + 2); ctx.drawImage(th, X0 + 4, Y0 + 130);
+      if (rd.happyOk && !rd.cashOk) {
+        // bara kassan saknas: säg hur mycket och visa vägen till Kassapåsen (rapporten 17 dec, u8/p4)
+        txt(ctx, t('Saknas {0}', kr(Math.ceil(nx.cost - s.cash))), X0 + 106, Y0 + 158, '#ffb0a0', { font: BIG });
+        btn(ctx, 'kassapase', X0 + 106, Y0 + 168, 80, 18, t('Kassapåse'), { style: 'paper', font: SMALL, icon: ICONS.coin });
+        btn(ctx, 'upgrade', X0 + 190, Y0 + 158, 86, 28, t('Bygg om'), { style: 'tomato', font: SMALL, disabled: true });
+      } else btn(ctx, 'upgrade', X0 + 150, Y0 + 158, 126, 26, t('Bygg om ({0})', kr(nx.cost)), { style: 'tomato', font: SMALL, disabled: !(rd.cashOk && rd.happyOk) });
     } else {
       card(ctx, X0 + 146, Y0 + 18, 130, 76, { tape: false, tint: 0xd8d0c0 });
       ctx.drawImage(ICONS.lock, X0 + 152, Y0 + 24);
@@ -412,6 +428,7 @@ export function makeEvening(G, opts = {}) {
       else if (id.startsWith('new:') || id === 'newburger') { play('click'); G.goto('designer', { slot: s.menu.length }); }
       else if (id.startsWith('del:')) { removeMenuBurger(s, r.data); G.persist(); play('chalk'); }
       else if (id === 'buyslot') { if (buySlot(s)) { G.persist(); play('cash'); say(t('Ny menyplats! {0} av {1}', menuSlots(s), MENU_MAX)); G.st8?.('menyplats_' + menuSlots(s)); } else play('fel'); }
+      else if (id === 'kassapase') { G.st8?.('lokal_kassapase'); G.openShop?.('lokal'); }
       else if (id === 'upgrade') { const nx = nextStage(s); if (upgradeStage(s)) { G.persist(); play('fanfare'); overlay = { kind: 'upgrade', name: nx.name }; G.st8?.('lokal_' + s.stage); } }
       else if (id === '__disabled') play('fel');
     },

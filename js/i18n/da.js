@@ -543,6 +543,8 @@ export default {
     "Populärast": "Mest populær",
     "Erbjudandet gäller i {0} h": "Tilbuddet slutter om {0} t",
     "Ta bort från menyn": "Fjern fra menuen",
+    "Saknas {0}": "Mangler {0}",
+    "Bygg om": "Byg om",
   },
   idea: {
     "n_kyckling": "Kyllingeburger",

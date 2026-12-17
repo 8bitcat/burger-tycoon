@@ -543,6 +543,8 @@ export default {
     "Populärast": "Suosituin",
     "Erbjudandet gäller i {0} h": "Tarjous päättyy {0} h",
     "Ta bort från menyn": "Poista listalta",
+    "Saknas {0}": "Puuttuu {0}",
+    "Bygg om": "Remontoi",
   },
   idea: {
     "n_kyckling": "Kanaburgeri",

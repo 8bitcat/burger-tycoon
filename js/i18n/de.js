@@ -543,6 +543,8 @@ export default {
     "Populärast": "Beliebt",
     "Erbjudandet gäller i {0} h": "Angebot endet in {0} Std.",
     "Ta bort från menyn": "Aus dem Menü",
+    "Saknas {0}": "Es fehlen {0}",
+    "Bygg om": "Umbauen",
   },
   idea: {
     "n_kyckling": "Hähnchenburger",
