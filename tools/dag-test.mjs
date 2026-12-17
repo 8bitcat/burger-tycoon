@@ -111,6 +111,14 @@ try {
   ok(ws && ws.miss.length + ws.extra.length > 0, `fel burgare visar vad som var fel (saknas ${ws ? ws.miss.join(',') : '-'}, fel ${ws ? ws.extra.join(',') : '-'})`);
   await sleep(300);
   await shot('felburgare');
+  // ---- gästen som går syns: stampar, moln, stolen rött, stort «Gick!» (del 18/27)
+  const left0 = await page.evaluate(() => window.__pp.scene._debug.res.left);
+  const aid = await page.evaluate(() => { const d = window.__pp.scene._debug; d.forceCustomer(0, false, false); return d.angerNow(); });
+  await sleep(250);
+  const an = await page.evaluate((id) => window.__pp.scene._debug.angry(id), aid);
+  ok(an && an.state === 'leave' && an.stomp > 0 && an.angry > 0 && an.red > 0, `gästen som tröttnar stampar, får moln och stolen blinkar (${JSON.stringify(an)})`);
+  ok((await page.evaluate(() => window.__pp.scene._debug.res.left)) === left0 + 1, 'räknas som en gäst som gick');
+  await shot('gick');
   // Till startskärmen, andra trycket
   await tap('paus'); await tap('p_home'); await tap('p_home');
   await page.waitForFunction(() => window.__pp.scene.name === 'start', null, { timeout: 3000 }).catch(() => {});

@@ -99,6 +99,11 @@ export function makeDay(G, opts = {}) {
   const benchImg = () => (cache.bench ||= paintBench(stageN));
   const tableImg = () => (cache.table ||= paintTable(stageN));
   const chairImg = () => (cache.chair ||= paintChair(stageN));
+  const redChair = () => (cache.chairRed ||= (() => {
+    const src = chairImg(), c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(226,52,44,0.62)'; g.fillRect(0, 0, c.width, c.height);
+    return c;
+  })());
   const decor = () => (cache.decor ||= paintDecor(stageN));
   const flags = (s.flags ||= {});
   // guiden första dagen (som Pixel Pizza 0.2.1): tre gäster, en per burgare på menyn; den andra tar med, den tredje vill ha pommes.
@@ -201,6 +206,13 @@ export function makeDay(G, opts = {}) {
     customers.push(k);
     if (!now) play('door');
     return k;
+  }
+  // gästen som tröttnar: stampar, åskmoln och ledsen min, stolen blinkar rött, stort «Gick!» (rapporten 17 dec, del 18 och 27)
+  function leaveAngry(k) {
+    leave(k); k.stomp = 0.7; k.angry = 2.6; k.dir = 'down';
+    if (k.table) k.table.red = 1.8;
+    res.left++; play('sad');
+    pops.add(k.x, popY(k) + 8, t('Gick!'), '#ff8a7a', true);
   }
   const leave = (k) => { k.state = 'leave'; k.path = leavePath(k); if (regn && !closing && Math.random() < 0.45) say(k, 'ut'); };
   const lowRow = (k) => k.take || k.table.y > AISLE_Y;
@@ -1139,12 +1151,14 @@ export function makeDay(G, opts = {}) {
         spawn(false);
       }
       const pf = 1 - friendly * 0.04;
+      for (const tb of tables) if (tb.red > 0) tb.red -= dt;
       for (const k of customers) {
+        if (k.angry > 0) k.angry -= dt;
         if (k.state === 'walk' || k.state === 'leave') stepCust(k, dt);
         else if (k.state === 'sit') {
           if (!k.tut) k.patience -= dt * pf;
           if (k.wrongShow && k.wrongShow.t > 0) k.wrongShow.t -= dt;
-          if (k.patience <= 0) { leave(k); res.left++; play('sad'); pops.add(k.x, popY(k) + 12, t('Gick!'), '#d8d2c0'); }
+          if (k.patience <= 0) leaveAngry(k);
         } else if (k.state === 'eat') { k.eat -= dt; if (k.eat <= 0) leave(k); }
       }
       customers = customers.filter((k) => k.state !== 'gone');
@@ -1217,7 +1231,7 @@ export function makeDay(G, opts = {}) {
       for (const e of D?.extra || []) list.push({ fy: e.fy, draw: () => ctx.drawImage(e.img, e.at[0], e.at[1]) });
       for (const tb of tables) {
         const k = customers.find((c) => c.table === tb);
-        list.push({ fy: tb.sy - 0.5, draw: () => ctx.drawImage(chairImg(), tb.sx - 8, tb.sy - 24) });
+        list.push({ fy: tb.sy - 0.5, draw: () => ctx.drawImage(tb.red > 0 && (tm * 7 | 0) % 2 ? redChair() : chairImg(), tb.sx - 8, tb.sy - 24) });
         list.push({ fy: tb.y, draw: () => {
           const ti = tableImg(); ctx.drawImage(ti, tb.x, tb.y - ti.height);
           if (k && k.state === 'eat') { const sp = tableTray(k.served, k.servedFries, k.eat < 2); ctx.drawImage(sp, tb.x + 12 - (sp.width >> 1), tb.y - ti.height - sp.height + 4); }
@@ -1231,7 +1245,10 @@ export function makeDay(G, opts = {}) {
         const bag = withBag && (() => { const sp = bagSprite(k.bag[0], k.bag[1]); ctx.drawImage(sp, Math.round(k.x) - (sp.width >> 1) + (k.dir === 'right' ? 6 : k.dir === 'left' ? -6 : 0), Math.round(k.y) - 12 - (sp.height - 1)); });
         if (bag && k.dir === 'up') bag();
         const sk = k.shake > 0, jx = sk ? Math.round(Math.sin(tm * 46) * 1.4) : 0;   // skakar av sig: ±1 px fram och tillbaka
-        drawWet(ctx, k.x + jx, k.y, k.wet, (c, x, y) => drawPerson(c, x, y, k.look, sk ? 'down' : moving ? k.dir : 'down', sk ? 0 : frame));
+        const st8 = k.stomp > 0, jy = st8 ? -Math.round(Math.abs(Math.sin(tm * 17)) * 2) : 0;   // stampar: hoppar 0–2 px
+        drawWet(ctx, k.x + jx, k.y + jy, k.wet, (c, x, y) => drawPerson(c, x, y, k.look, sk || st8 ? 'down' : moving ? k.dir : 'down', sk || st8 ? 0 : frame));
+        if (st8 && jy === 0) { ctx.fillStyle = '#d8c8a8'; ctx.fillRect(Math.round(k.x) - 8, Math.round(k.y) - 1, 2, 1); ctx.fillRect(Math.round(k.x) + 6, Math.round(k.y) - 1, 2, 1); }   // dammpuffar
+        if (k.angry > 0) angryCloud(ctx, Math.round(k.x), Math.round(k.y + jy) - 50, k.angry);
         if (bag && k.dir !== 'up') bag();
       } });
       list.sort((a, b) => a.fy - b.fy).forEach((d) => d.draw());
@@ -1286,7 +1303,25 @@ export function makeDay(G, opts = {}) {
     },
     _debug: null,
   };
+  // åskmolnet med blixt och en ledsen min ovanför gästen som går
+  function angryCloud(ctx, cx, y, left) {
+    if (left < 0.5 && (tm * 10 | 0) % 2) return;   // blinkar bort på slutet
+    const x = cx - 9;
+    ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x + 2, y - 1, 15, 8); ctx.fillRect(x + 1, y + 1, 17, 5); ctx.fillRect(x + 5, y - 3, 7, 3);
+    ctx.fillStyle = '#7a7280'; ctx.fillRect(x + 2, y + 1, 15, 4); ctx.fillRect(x + 3, y, 13, 6); ctx.fillRect(x + 6, y - 2, 5, 3);
+    ctx.fillStyle = '#9d96a4'; ctx.fillRect(x + 4, y, 6, 1); ctx.fillRect(x + 7, y - 2, 3, 1);
+    if ((tm * 5 | 0) % 2) {   // blixten
+      ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + 9, y + 6, 2, 2); ctx.fillRect(x + 8, y + 8, 2, 1); ctx.fillRect(x + 8, y + 9, 3, 1); ctx.fillRect(x + 9, y + 10, 1, 2);
+    }
+    // ledsen min till vänster om molnet
+    const fx = x - 10, fy = y;
+    ctx.fillStyle = '#2a1c1e'; ctx.fillRect(fx + 1, fy - 1, 7, 9); ctx.fillRect(fx, fy, 9, 7);
+    ctx.fillStyle = '#f0b429'; ctx.fillRect(fx + 1, fy, 7, 7); ctx.fillRect(fx + 2, fy - 0, 5, 7);
+    ctx.fillStyle = '#2a1c1e'; ctx.fillRect(fx + 2, fy + 2, 1, 1); ctx.fillRect(fx + 6, fy + 2, 1, 1);
+    ctx.fillRect(fx + 3, fy + 4, 3, 1); ctx.fillRect(fx + 2, fy + 5, 1, 1); ctx.fillRect(fx + 6, fy + 5, 1, 1);
+  }
   function stepCust(k, dt) {
+    if (k.stomp > 0) { k.stomp -= dt; return; }   // stampar i golvet innan den går
     if (k.shakeAt && k.state === 'walk' && k.x <= FW - 16) { k.shakeAt = false; k.shake = 1.3; k.dir = 'down'; R?.shake(k.x, k.y); say(k, 'in'); }
     if (k.shake > 0) { k.shake -= dt; if (k.state === 'walk') return; }
     const sp = (k.state === 'walk' ? 36 : 42) * dt, wp = k.path[0];
@@ -1347,6 +1382,8 @@ export function makeDay(G, opts = {}) {
       serveTo(k, { k: 'burger', b, on: k.take ? 'pase' : 'bricka', fries: k.fries }, false);
       return k.wrongShow ? { miss: k.wrongShow.miss, extra: k.wrongShow.extra } : null;
     },
+    angerNow(id = null) { const k = customers.find((c) => (id == null ? c.state === 'sit' && !c.take : c.id === id)); if (!k) return null; k.patience = 0.01; return k.id; },
+    angry: (id) => { const k = customers.find((c) => c.id === id); return k ? { state: k.state, stomp: +(k.stomp || 0).toFixed(2), angry: +(k.angry || 0).toFixed(2), red: k.table ? +(k.table.red || 0).toFixed(2) : null } : null; },
     hover: () => (hover ? { k: hover.k, id: hover.bin?.id || null, name: hover.name } : null),
     cookPos: () => ({ x: Math.round(walker.px), y: Math.round(walker.py) }),
     pause: () => ({ paused, homeAsk, shown: Math.round(cashShown), bank, coins: coins.length, tm: +tm.toFixed(2) }),

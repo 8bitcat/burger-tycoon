@@ -2,7 +2,7 @@
 // Kopierad från D:\GamesProjects\snabbfilen\js\scenes\walkable.js (createWalker, WALK_SEQ) 2026-12-13.
 // Bortklippt: jobbFart, fordon, namnskyltar, emotes och andra spelare. Tillagt: step() för
 // tangentstyrning (WASD/pilar) som glider längs hinder.
-import { SMALL, textW, ctxText } from './core/floor-pix.js';
+import { SMALL, BIG, textW, ctxText } from './core/floor-pix.js';
 
 export const WALK_SEQ = [1, 3, 2, 3];
 
@@ -113,13 +113,16 @@ export function createWalker({ W: WW = 384, H: WH = 216, left = 8, right = WW - 
 export function makePops() {
   const list = [];
   return {
-    add(x, y, txt, color) { list.push({ x, y, txt: String(txt), color, age: 0 }); },
-    update(dt) { for (const p of list) { p.age += dt; p.y -= 14 * dt; } for (let i = list.length - 1; i >= 0; i--) if (list[i].age > 1.1) list.splice(i, 1); },
+    // big = större text som står kvar längre (till exempel «Gick!»)
+    add(x, y, txt, color, big = false) { list.push({ x, y, txt: String(txt), color, age: 0, big }); },
+    update(dt) { for (const p of list) { p.age += dt; p.y -= (p.big ? 9 : 14) * dt; } for (let i = list.length - 1; i >= 0; i--) if (list[i].age > (list[i].big ? 1.8 : 1.1)) list.splice(i, 1); },
     draw(ctx) {
       for (const p of list) {
-        const w = textW(SMALL, p.txt) + 4, x = Math.max(1, Math.min(383 - w, Math.round(p.x - w / 2)));
-        ctx.fillStyle = 'rgba(23,21,26,0.78)'; ctx.fillRect(x, Math.round(p.y), w, 9);
-        ctxText(ctx, SMALL, p.txt, x + 2, Math.round(p.y) + 2, p.color);
+        const F = p.big ? BIG : SMALL, pad = p.big ? 3 : 2, h = F.h + pad * 2;
+        const w = textW(F, p.txt) + pad * 2, x = Math.max(1, Math.min(383 - w, Math.round(p.x - w / 2))), y = Math.max(1, Math.round(p.y));
+        if (p.big) { ctx.fillStyle = '#1e1418'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); }
+        ctx.fillStyle = p.big ? '#3a1e22' : 'rgba(23,21,26,0.78)'; ctx.fillRect(x, y, w, h);
+        ctxText(ctx, F, p.txt, x + pad, y + pad, p.color);
       }
     },
   };
