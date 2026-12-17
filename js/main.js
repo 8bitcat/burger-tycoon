@@ -43,7 +43,9 @@ function resize() {
   const cs = getComputedStyle(probe);
   const sl = Math.round((parseFloat(cs.paddingLeft) || 0) * dpr), sr = Math.round((parseFloat(cs.paddingRight) || 0) * dpr);
   const inset = Math.max(sl, sr);   // symmetriskt, så att bilden står mitt på skärmen
-  scale = Math.max(1, Math.floor(Math.min((cw - 2 * inset) / W, ch / H)));
+  // en spelpixel får klippas upptill och nedtill (H - 2): det ger 6× i stället för 5× på 430-telefonerna (iPhone Plus/Pro Max,
+  // 1290 px höga mot 6 × 216 = 1296), alltså 20 % större bild. Inget som går att trycka på ligger ytterst (rapporten 17 dec, u9).
+  scale = Math.max(1, Math.floor(Math.min((cw - 2 * inset) / W, ch / (H - 2))));
   offX = Math.floor((cw - W * scale) / 2); offY = Math.floor((ch - H * scale) / 2);
   frameBg = null;
 }
