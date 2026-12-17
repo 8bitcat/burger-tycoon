@@ -29,8 +29,14 @@ Apple-id 6846572060, bundle io.eightbitcat.burgertycoon. Allt är committat och 
 1. När 1.1 är READY_FOR_SALE:
    `node app/tools/asc-ppo.mjs skapa` (lägger till de 13 nya språken) → `bilder` → `skicka 1.1`.
    När Apple har godkänt: `starta 1.1`. Släpp ingen ny version medan testet går, för då avbryts det. Utvärdera tidigast efter 14 dagar.
-2. Avvisar Apple 1.1: läs avvisningen, rätta och skicka in igen. Ett nytt bygge går via _lock/BYGGKO.md.
-3. Efter 6 jan: Vinterrushen stänger sig själv (datumen står i js/handelse.js).
+   **Samtidigt, före PPO-testet: köpen från rapporten 17 dec.** Fem köp väntar som READY_TO_SUBMIT: inredning, guldkok,
+   vinterpass, dagskassa och kassavalv (`node app/tools/asc-iap.mjs lista`). Skicka in dem i ett eget reviewSubmission med
+   bara inAppPurchaseVersion-poster. Det behövs ingen ny appversion, eftersom de första köpen redan är godkända.
+   Spelet visar «Kommer snart» tills de är godkända.
+2. Veckotopplistan `burger.vecka` (PREPARE_FOR_SUBMISSION) följer med nästa appversion: `asc-gamecenter.mjs version`/`inskick`.
+   Den versionen avbryter PPO-testet, så den väntar tills testet är utvärderat. Till dess skickar spelet resultat som Game Center inte svarar på, men vännernas veckotävling på servern fungerar ändå.
+3. Avvisar Apple 1.1: läs avvisningen, rätta och skicka in igen. Ett nytt bygge går via _lock/BYGGKO.md.
+4. Efter 6 jan: Vinterrushen stänger sig själv (datumen står i js/handelse.js).
 
 ## Bevis
 - RÖKTEST OK, GUIDE-TEST OK, HÄNDELSETEST GODKÄNT, SPRÅKEN GODKÄNDA, OFFLINETEST GODKÄNT, LJUDTEST GODKÄNT, KÖPTEST GODKÄNT.
