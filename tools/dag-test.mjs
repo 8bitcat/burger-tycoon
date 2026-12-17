@@ -106,6 +106,11 @@ try {
   const res = await page.evaluate(() => { const r = window.__pp.scene._debug.res; return r.revenue + r.tips; });
   ok(after.bank === res && after.shown === 700 + res, `kassan räknade upp ${before.shown} → ${after.shown} (dagens intäkt ${res}, «I dag +${after.bank}»)`);
   await shot('kassa');
+  // ---- fel burgare: bubblan visar vad som fattades och vad som inte skulle vara med (del 17)
+  const ws = await page.evaluate(() => { const d = window.__pp.scene._debug; const k = d.forceCustomer(0, false, false); return d.serveWrong(k.id, 'jalapeno'); });
+  ok(ws && ws.miss.length + ws.extra.length > 0, `fel burgare visar vad som var fel (saknas ${ws ? ws.miss.join(',') : '-'}, fel ${ws ? ws.extra.join(',') : '-'})`);
+  await sleep(300);
+  await shot('felburgare');
   // Till startskärmen, andra trycket
   await tap('paus'); await tap('p_home'); await tap('p_home');
   await page.waitForFunction(() => window.__pp.scene.name === 'start', null, { timeout: 3000 }).catch(() => {});

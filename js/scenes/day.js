@@ -494,6 +494,9 @@ export function makeDay(G, opts = {}) {
     const b = item.b, kind = kindOf(b), q = pattyQuality(b.pq), m = menu[k.wish];
     if (kind !== k.wish) {
       res.wrong++; k.patience = Math.max(3, k.patience - 8);
+      // visa vad som var fel: det som fattades och det som inte skulle vara med, överstruket (rapporten 17 dec, del 17)
+      { const want = needsOf(m), got = [b.bun, b.hasPatty !== false ? b.patty : null, b.cheese, b.sauce, ...(b.tops || [])].filter(Boolean);
+        k.wrongShow = { miss: want.filter((id) => !got.includes(id)), extra: got.filter((id) => !want.includes(id)), t: 3 }; }
       play('fel'); play('sad', { delay: 0.15 }); pops.add(k.x, popY(k), t('Fel burgare!'), '#ff6a6a');
       return false;
     }
@@ -729,6 +732,25 @@ export function makeDay(G, opts = {}) {
     ctx.drawImage(vi, ix + 31 - vi.width, iy + 18 - vi.height);
     if (k.fries) ctx.drawImage(ICON.fries, ix, iy - 1);
     ctxText(ctx, SMALL, String(k.wish + 1), k.take ? ix + 14 : ix + 25, iy, '#c82818');
+    if (k.wrongShow && k.wrongShow.t > 0) {
+      const W = k.wrongShow, list = [...W.extra.map((id) => [id, true]), ...W.miss.map((id) => [id, false])].slice(0, 5);
+      if (list.length) {
+        const pw = list.length * 13 + 3, px = ix - pw - 4 >= 1 ? ix - pw - 4 : Math.min(FW - pw - 1, ix + 34), py = iy + 4;   // bredvid bubblan, pop-texten ligger ovanför
+        ctx.fillStyle = '#1e1418'; ctx.fillRect(px - 1, py - 1, pw + 2, 15);
+        ctx.fillStyle = '#fff4ec'; ctx.fillRect(px, py, pw, 13);
+        list.forEach(([id, extra], j) => {
+          const ic = ingIcon(id), x = px + 2 + j * 13;
+          ctx.drawImage(ic, x, py + 1);
+          if (extra) {   // det som inte skulle vara med: överstruket med ett tjockt rött streck
+            ctx.fillStyle = '#d9433b';
+            for (let d = 0; d < 12; d++) ctx.fillRect(x + d, py + 11 - Math.round(d * 0.8), 2, 2);
+          } else {       // det som fattades: ett grönt + i hörnet
+            ctx.fillStyle = '#fff4ec'; ctx.fillRect(x + 6, py, 7, 7);
+            ctx.fillStyle = '#2f8f46'; ctx.fillRect(x + 7, py + 3, 5, 1); ctx.fillRect(x + 9, py + 1, 1, 5);
+          }
+        });
+      }
+    }
     const left = Math.max(0, Math.min(1, k.patience / k.pmax));
     ctx.fillStyle = '#cfd6da'; ctx.fillRect(ix + 2, iy + 18, 26, 2);
     ctx.fillStyle = left > 0.5 ? '#45b964' : left > 0.27 ? '#f0b429' : '#d9433b';
@@ -1121,6 +1143,7 @@ export function makeDay(G, opts = {}) {
         if (k.state === 'walk' || k.state === 'leave') stepCust(k, dt);
         else if (k.state === 'sit') {
           if (!k.tut) k.patience -= dt * pf;
+          if (k.wrongShow && k.wrongShow.t > 0) k.wrongShow.t -= dt;
           if (k.patience <= 0) { leave(k); res.left++; play('sad'); pops.add(k.x, popY(k) + 12, t('Gick!'), '#d8d2c0'); }
         } else if (k.state === 'eat') { k.eat -= dt; if (k.eat <= 0) leave(k); }
       }
@@ -1315,6 +1338,15 @@ export function makeDay(G, opts = {}) {
     place(x, y, dir = 'down') { walker.stop(); walker.px = x; walker.py = y; walker.dir = dir; },
     finishNow() { tm = DAY_LEN + tutT; },
     serveNow(id) { const k = customers.find((c) => c.id === id); if (k && carry) { serveTo(k, carry, false); carry = null; return true; } return false; },
+    // fel burgare: receptet utan sista tillbehöret (eller osten) och med ett tillbehör från bänken som inte ska vara med
+    serveWrong(id, extra = null) {
+      const k = customers.find((c) => c.id === id); if (!k) return null;
+      const r = menu[k.wish], b = { bun: r.bun, patty: r.patty, hasPatty: true, pq: { a: 2, b: 2 }, cheese: r.cheese, sauce: r.sauce, tops: [...r.tops] };
+      if (b.tops.length) b.tops.pop(); else if (b.cheese) b.cheese = null; else b.sauce = null;
+      if (extra) b.tops.push(extra);
+      serveTo(k, { k: 'burger', b, on: k.take ? 'pase' : 'bricka', fries: k.fries }, false);
+      return k.wrongShow ? { miss: k.wrongShow.miss, extra: k.wrongShow.extra } : null;
+    },
     hover: () => (hover ? { k: hover.k, id: hover.bin?.id || null, name: hover.name } : null),
     cookPos: () => ({ x: Math.round(walker.px), y: Math.round(walker.py) }),
     pause: () => ({ paused, homeAsk, shown: Math.round(cashShown), bank, coins: coins.length, tm: +tm.toFixed(2) }),
