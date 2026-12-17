@@ -6,10 +6,10 @@ import { WALK_SEQ } from '../walker.js';
 import { BIG, SMALL } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, fit, wrap, card, chalkboard, brickWall, meter, stars, groupIcon, ICONS, dim, CHALK, CHALK_DIM, GOLD, INK } from '../ui.js';
 import { burgerSprite, perfect, ingIcon } from '../burger-art.js';
-import { INGREDIENTS, ING, GROUPS, STAGES, HIRE_RULE, costOf, PACK, MENU_MAX } from '../data.js';
+import { INGREDIENTS, ING, GROUPS, STAGES, HIRE_RULE, costOf, PACK, MENU_MAX, KITCHEN } from '../data.js';
 import { owns } from '../kop.js';
 import { menuSlots, slotPrice, buySlot } from '../menyplats.js';
-import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAll, menuIngredients, removeMenuBurger, applicants, hireMeters, hire, weekWage, hireUnlockStage, openRoles, ROLES } from '../state.js';
+import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAll, menuIngredients, removeMenuBurger, applicants, hireMeters, hire, weekWage, hireUnlockStage, openRoles, ROLES, kitchenLevel, kitchenNext, buyKitchen } from '../state.js';
 import { ratingsOf } from '../taste.js';
 import { drawHud } from '../hud.js';
 import { cashierLook as waiterLook, chefLook, nameOf } from './day.js';
@@ -46,7 +46,7 @@ function roomScene(stage, menu) {
 // de första gästerna kommer in. Sedan kortet med det nya. Ett tryck hoppar fram till kortet.
 const REVEAL_END = 4.6;
 
-const TABS = [['dagen', 'Dagen'], ['grossist', 'Grossisten'], ['meny', 'Menyn'], ['lokal', 'Lokalen']];
+const TABS = [['dagen', 'Dagen'], ['grossist', 'Grossisten'], ['meny', 'Menyn'], ['lokal', 'Lokalen'], ['koket', 'Köket']];
 const X0 = 96, Y0 = 26;
 
 export function makeEvening(G, opts = {}) {
@@ -268,6 +268,28 @@ export function makeEvening(G, opts = {}) {
     }
   }
 
+  // ---------- köket: uppgraderingar för kassan (rapporten 17 dec, s2) ----------
+  function kIcon(ctx, id, x, y) {
+    if (id === 'grill') ctx.drawImage(ICONS.slice, x + 1, y + 2);
+    else if (id === 'fry') ctx.drawImage(ICONS.fries, x + 1, y);
+    else if (id === 'kassa') ctx.drawImage(ICONS.coin, x + 2, y + 2);
+    else { ctx.fillStyle = INK; ctx.fillRect(x + 1, y + 1, 8, 5); ctx.fillStyle = '#c4ccd4'; ctx.fillRect(x + 2, y + 2, 6, 3); ctx.fillStyle = '#ffb040'; ctx.fillRect(x + 3, y + 6, 4, 2); ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + 4, y + 8, 2, 1); }
+  }
+  function drawKoket(ctx) {
+    txt(ctx, t('Köket'), X0 + 4, Y0 + 4, GOLD, { font: BIG });
+    KITCHEN.forEach((k, i) => {
+      const y = Y0 + 18 + i * 40, lv = kitchenLevel(s, k.id), nx = kitchenNext(s, k.id);
+      card(ctx, X0 + 4, y, 272, 36, { tape: false, line: false, tint: nx ? 0xfbf6ea : 0xe8f0d8 });
+      kIcon(ctx, k.id, X0 + 9, y + 5);
+      txt(ctx, fit(t(k.name), 120), X0 + 24, y + 5, INK, { font: BIG });
+      for (let j = 0; j < k.lv.length; j++) { ctx.fillStyle = INK; ctx.fillRect(X0 + 150 + j * 8, y + 5, 6, 6); ctx.fillStyle = j < lv ? '#45b964' : '#d8d0c0'; ctx.fillRect(X0 + 151 + j * 8, y + 6, 4, 4); }
+      const desc = nx ? nx.txt : k.lv[k.lv.length - 1].txt;
+      txt(ctx, fit(t(desc), 176), X0 + 24, y + 20, '#4a4038');
+      if (nx) btn(ctx, 'kbuy:' + k.id, X0 + 204, y + 8, 68, 20, kr(nx.cost), { style: s.cash >= nx.cost ? 'tomato' : 'paper', font: SMALL, icon: ICONS.coin, disabled: s.cash < nx.cost, data: k.id });
+      else { ctx.drawImage(ICONS.check, X0 + 226, y + 13); txt(ctx, t('Klar'), X0 + 236, y + 13, '#1d5a2c'); }
+    });
+  }
+
   // ---------- anställ: lappen till vänster och panelen (kock + servitör) ----------
   function drawHireCard(ctx, x, y) {
     const m = hireMeters(s);
@@ -482,9 +504,9 @@ export function makeEvening(G, opts = {}) {
       ctx.drawImage(brickWall(384, 216), 0, 0);
       ctx.drawImage(chalkboard(380, 194), 2, 20);
       // flikar
-      TABS.forEach(([id, label], i) => btn(ctx, 'tab:' + id, 10, 28 + i * 17, 78, 15, t(label), { style: 'dark', font: SMALL, sel: tab === id && !overlay }));
-      btn(ctx, 'shop:tab', 10, 96, 78, 15, t('Butiken'), { style: 'dark', font: SMALL, icon: ICONS.coin });   // köp i appen (js/butik.js)
-      drawHireCard(ctx, 10, 116);
+      TABS.forEach(([id, label], i) => btn(ctx, 'tab:' + id, 10, 26 + i * 16, 78, 15, t(label), { style: 'dark', font: SMALL, sel: tab === id && !overlay }));
+      btn(ctx, 'shop:tab', 10, 107, 78, 15, t('Butiken'), { style: 'dark', font: SMALL, icon: ICONS.coin });   // köp i appen (js/butik.js)
+      drawHireCard(ctx, 10, 124);
       btn(ctx, 'next', 10, 180, 78, 26, t('Nästa dag'), { style: 'tomato', font: SMALL, icon: ICONS.arrow });
       // skiljelinje av krita
       ctx.fillStyle = 'rgba(236,232,220,.25)'; for (let y = 26; y < 208; y += 2) ctx.fillRect(92, y, 1, 1);
@@ -492,6 +514,7 @@ export function makeEvening(G, opts = {}) {
       else if (tab === 'grossist') drawGrossist(ctx);
       else if (tab === 'meny') drawMeny(ctx);
       else if (tab === 'lokal') drawLokal(ctx);
+      else if (tab === 'koket') drawKoket(ctx);
       if (flash && flashT > 0) { const w = tw(flash) + 10; ctx.fillStyle = INK; ctx.fillRect(236 - (w >> 1), 196, w, 11); txt(ctx, flash, 236, 199, GOLD, { align: 'center' }); }
       if (overlay?.kind === 'hire') drawHirePanel(ctx);
       else if (overlay?.kind === 'vinter') drawVinterOverlay(ctx);
@@ -534,6 +557,7 @@ export function makeEvening(G, opts = {}) {
       else if (id.startsWith('new:') || id === 'newburger') { play('click'); G.goto('designer', { slot: s.menu.length }); }
       else if (id.startsWith('del:')) { removeMenuBurger(s, r.data); G.persist(); play('chalk'); }
       else if (id === 'buyslot') { if (buySlot(s)) { G.persist(); play('cash'); say(t('Ny menyplats! {0} av {1}', menuSlots(s), MENU_MAX)); G.st8?.('menyplats_' + menuSlots(s)); } else play('fel'); }
+      else if (id.startsWith('kbuy:')) { if (buyKitchen(s, r.data)) { G.persist(); play('buy'); say(t('Uppgraderat!')); G.st8?.('koket_' + r.data + '_' + kitchenLevel(s, r.data)); } else play('fel'); }
       else if (id === 'kassapase') { G.st8?.('lokal_kassapase'); G.openShop?.('lokal'); }
       else if (id === 'upgrade') { const nx = nextStage(s), from = s.stage; if (upgradeStage(s)) { G.persist(); play('fanfare'); overlay = { kind: 'upgrade', name: nx.name, from, to: s.stage, t0: tm, guests: [0, 1, 2].map((i) => ({ look: makeLook(Math.random), tb: TABLES_ALL[i % STAGES[s.stage - 1].tables], at: 2.5 + i * 0.45 })) }; G.st8?.('lokal_' + s.stage); } }
       else if (id === '__disabled') play('fel');

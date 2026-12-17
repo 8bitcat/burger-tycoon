@@ -38,9 +38,9 @@ try {
   await shot('raknar');
   await sleep(900);
   await shot('stjarnor');
-  await sleep(650);
+  const flew = await page.waitForFunction(() => { const x = window.__pp.scene._debug.count(); return x.it > 2.02 && x.it < 2.7; }, null, { timeout: 4000, polling: 16 }).then(() => true, () => false);
   c = await C();
-  ok(c.it > 2 && c.it < 50, `mynten flyger (it ${c.it})`);
+  ok(flew, `mynten flyger (it ${c.it})`);
   await shot('mynt');
   await sleep(1500);
   c = await C();
@@ -56,6 +56,18 @@ try {
   await page.evaluate(() => window.__pp.G.goto('evening', { tab: 'dagen' }));
   await sleep(100);
   ok((await C()).it === 99, 'kvällen från designern visar slutsiffrorna direkt');
+  // ---- Köket: uppgraderingar för kassan (s2)
+  await page.evaluate(() => { const s = window.__pp.G.save; s.cash = 3000; s.kitchen = {}; window.__pp.scene._debug.setTab('koket'); });
+  await sleep(150);
+  const kb = await page.evaluate(() => window.__pp.ui.all().filter((q) => q.id.startsWith('kbuy:')).map((q) => q.id + ':' + q.h));
+  ok(kb.length === 4, `Köket har fyra uppgraderingar (${kb.join(', ')})`);
+  await page.evaluate(() => { const r = window.__pp.ui.all().find((q) => q.id === 'kbuy:grill'); window.__pp.scene.click(r); });
+  const kg = await page.evaluate(async () => { const s = window.__pp.G.save, m = await import('/js/state.js'); return { lv: s.kitchen.grill, cash: s.cash, heat: m.kitchenFx(s).heat }; });
+  ok(kg.lv === 1 && kg.cash === 1500 && kg.heat === 1.15, `Snabbare häll köpt: nivå ${kg.lv}, kassa ${kg.cash}, hällen ${kg.heat}×`);
+  await shot('koket');
+  const tabs = await page.evaluate(() => window.__pp.ui.all().filter((q) => q.id.startsWith('tab:') || q.id === 'shop:tab' || q.id === 'next' || q.id === 'hire').map((q) => [q.id, q.y, q.y + q.h]));
+  const over = tabs.some((a, i) => tabs.some((b, j) => i < j && a[1] < b[2] && b[1] < a[2] && a[0] !== b[0]));
+  ok(!over, `flikarna, Butiken, anställ och Nästa dag överlappar inte (${tabs.map((x) => x[0] + ' ' + x[1] + '–' + x[2]).join(', ')})`);
   // ---- ny lokal: kameran glider, neonen tänds, gästerna kommer (del 22 och 28)
   await page.evaluate(() => { const s = window.__pp.G.save; s.happyTotal = 999; s.cash = 99999; window.__pp.scene._debug.setTab('lokal'); });
   await sleep(100);

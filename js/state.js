@@ -2,6 +2,7 @@
 // Sparas i localStorage under 'burgertycoon.save' med ett versionsfält (v) så att äldre
 // sparfiler kan uppgraderas i migrate().
 import { FIRST_NAMES } from './core/people.js';
+import { KITCHEN, FRY_BATCH, WARM_MAX } from './data.js';
 import { START, STAGES, HIRE_RULE, ING, INGREDIENTS, PACK, BENCH_LEFT, BENCH_RIGHT, costOf, recipeKey, needsOf } from './data.js';
 
 export const SAVE_KEY = 'burgertycoon.save';
@@ -162,6 +163,27 @@ export function upgradeStage(s) {
   s.cash -= r.stage.cost;
   s.stage = r.stage.n;
   return true;
+}
+
+// ---------- köket (rapporten 17 dec, s2) ----------
+export const kitchenLevel = (s, id) => (s.kitchen && s.kitchen[id]) || 0;
+export function kitchenNext(s, id) { const k = KITCHEN.find((x) => x.id === id); return k ? k.lv[kitchenLevel(s, id)] || null : null; }
+export function buyKitchen(s, id) {
+  const nx = kitchenNext(s, id);
+  if (!nx || s.cash < nx.cost) return false;
+  s.cash -= nx.cost; s.kitchen = { ...(s.kitchen || {}), [id]: kitchenLevel(s, id) + 1 };
+  return true;
+}
+// det köket ger under dagen
+export function kitchenFx(s) {
+  const L = (id) => kitchenLevel(s, id);
+  return {
+    heat: [1, 1.15, 1.3][L('grill')],
+    fryBatch: FRY_BATCH + (L('fry') >= 1 ? 2 : 0),
+    frySpeed: L('fry') >= 2 ? 1.25 : 1,
+    warmMax: WARM_MAX + (L('lamp') >= 1 ? 4 : 0),
+    tipMul: [1, 1.25, 1.5][L('kassa')],
+  };
 }
 
 // ---------- personalen ----------

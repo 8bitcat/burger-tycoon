@@ -49,6 +49,13 @@ export const MAX_TOPS = 4;
 export const PACK = 10;                         // grossisten säljer tio portioner i taget
 export const FRY_BATCH = 4;                     // en korg pommes = fyra portioner i värmelådan
 export const WARM_MAX = 8;                      // värmelådan rymmer åtta portioner
+// Köket (rapporten 17 dec, s2): uppgraderingar för kassan i kvällens flik «Köket». En nivå i taget.
+export const KITCHEN = [
+  { id: 'grill', name: 'Snabbare häll', lv: [{ cost: 1500, txt: 'Hällen steker 15 % snabbare.' }, { cost: 4000, txt: 'Hällen steker 30 % snabbare.' }] },
+  { id: 'fry', name: 'Större fritös', lv: [{ cost: 1200, txt: 'En korg ger 6 portioner pommes.' }, { cost: 3500, txt: 'Pommesen blir gyllene 25 % fortare.' }] },
+  { id: 'lamp', name: 'Värmelampa', lv: [{ cost: 900, txt: 'Värmelådan rymmer 12 portioner.' }] },
+  { id: 'kassa', name: 'Kassaapparat', lv: [{ cost: 2000, txt: 'Gästerna ger 25 % mer dricks.' }, { cost: 5000, txt: 'Gästerna ger 50 % mer dricks.' }] },
+];
 // Disken: vänster sida rymmer bröd och biffar, höger sida ost, såser och grönsaker. Menyns råvaror får inte bli fler.
 export const BENCH_LEFT = 7, BENCH_RIGHT = 9;
 

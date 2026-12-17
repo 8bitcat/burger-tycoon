@@ -15,8 +15,8 @@ import {
   paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, lampGlow, drawLights, railY,
 } from '../room.js';
 import { regnDag, makeRegn, drawWet, drawSay, regnRad, paintWetSign } from '../regn.js';
-import { ING, GROUPS, GROUP, DAY_SECONDS, OPEN_H, CLOSE_H, MAX_TOPS, FRY_BATCH, WARM_MAX, recipeKey, needsOf } from '../data.js';
-import { stageOf as stageInfo, endDay, seedRng, benchIds } from '../state.js';
+import { ING, GROUPS, GROUP, DAY_SECONDS, OPEN_H, CLOSE_H, MAX_TOPS, recipeKey, needsOf } from '../data.js';
+import { stageOf as stageInfo, endDay, seedRng, benchIds, kitchenFx } from '../state.js';
 import { starsFor } from '../taste.js';
 import { owns } from '../kop.js';
 import { drawHud } from '../hud.js';
@@ -62,6 +62,8 @@ export function makeDay(G, opts = {}) {
   setBench(BI.left, BI.right);
   const res = { guests: 0, happy: 0, left: 0, wrong: 0, closed: 0, revenue: 0, tips: 0, used: 0, fries: 0 };
   const tables = TABLES_ALL.slice(0, st.tables);
+  const KF = kitchenFx(s);   // köket: snabbare häll, större fritös, värmelampa, kassaapparat (rapporten 17 dec, s2)
+  const WARM_MAX = KF.warmMax, FRY_BATCH = KF.fryBatch;
   const DRV = !!st.drive;   // drive-in: take-away-gästerna kommer med bil (rapporten 17 dec, s1)
   const GR = GRS[Math.min(GRS.length, stageN) - 1], FR = FRS[Math.min(FRS.length, stageN) - 1];
   const SLOT_X = GR.slots.slice(0, st.grill), BASK_X = FR.baskets.slice(0, st.fry);
@@ -527,7 +529,7 @@ export function makeDay(G, opts = {}) {
     if (happy && !boxOk) { pay = Math.round(pay * 0.8); msg = k.take ? t('I en påse, tack! -20%') : t('På en bricka, tack! -20%'); }
     else if (happy) {
       const frac = Math.max(0, k.patience / k.pmax);
-      tip = Math.max(2, Math.round(m.price * (0.06 + 0.16 * frac + (byWaiter ? friendly * 0.02 : 0))));
+      tip = Math.max(2, Math.round(m.price * (0.06 + 0.16 * frac + (byWaiter ? friendly * 0.02 : 0)) * KF.tipMul));
     }
     res.guests++; res.revenue += pay; res.tips += tip;
     if (tut && k.tut) { tutServed++; if (tutServed >= tutQ.length) endTut(false); else tutNext = 2.2; }
@@ -719,7 +721,7 @@ export function makeDay(G, opts = {}) {
   }
   function drawWarm(ctx) {
     for (let i = 0; i < warm; i++) {
-      const row = i < 4 ? 0 : 1, col = i % 4, sp = friesBox(true);
+      const row = Math.min(2, i >> 2), col = i % 4, sp = friesBox(true);
       ctx.drawImage(sp, WARM.x0 + 1 + col * 5 - (row ? 2 : 0), WARM.tray - sp.height + 2 - row * 4);
     }
   }
@@ -1131,7 +1133,7 @@ export function makeDay(G, opts = {}) {
         if (!g || g.parked) return;
         const ok = g.side === 'a' ? g.okA : g.okB, burn = g.side === 'a' ? g.burnA : g.burnB;
         const before = sideState(g.side === 'a' ? g.ta : g.tb, ok, burn);
-        if (g.side === 'a') g.ta += dt; else g.tb += dt;
+        if (g.side === 'a') g.ta += dt * KF.heat; else g.tb += dt * KF.heat;
         const after = sideState(g.side === 'a' ? g.ta : g.tb, ok, burn);
         if (before < 2 && after === 2) { play('ok'); pops.add(SLOT_X[i], 66, g.side === 'a' ? t('Vänd!') : t('Klar!'), '#8ee03c'); }
         if (before < 3 && after === 3) { play('burnt'); pops.add(SLOT_X[i], 66, t('Bränd! Släng den'), '#ff6a6a'); }
@@ -1143,7 +1145,7 @@ export function makeDay(G, opts = {}) {
       });
       baskets.forEach((B, i) => {
         if (!B.down) return;
-        const before = sideState(B.t, FRY_OK, FRY_BURN); B.t += dt; const after = sideState(B.t, FRY_OK, FRY_BURN);
+        const before = sideState(B.t, FRY_OK, FRY_BURN); B.t += dt * KF.frySpeed; const after = sideState(B.t, FRY_OK, FRY_BURN);
         if (before < 2 && after === 2) { play('ok'); pops.add(BASK_X[i], 60, t('Gyllene!'), '#8ee03c'); }
         if (before < 3 && after === 3) { play('burnt'); pops.add(BASK_X[i], 60, t('Bränns!'), '#ff6a6a'); }
         if (after === 3 && Math.random() < dt * 6) smoke(BASK_X[i], FR_OIL - 2);
