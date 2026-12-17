@@ -110,26 +110,28 @@ export function makeEvening(G, opts = {}) {
   }
 
   function drawGrossist(ctx) {
+    // rapporten 17 dec (u5): menyns råvaror först och «Fyll på» överst; det som inte är på menyn grås ut i stället för rött
     txt(ctx, t('Grossisten'), X0 + 4, Y0 + 4, GOLD, { font: BIG });
-    txt(ctx, t('+{0} portioner per köp', PACK), X0 + 100, Y0 + 6, CHALK_DIM);
     const used = menuIngredients(s);
-    // gourmetpåläggen (köp i appen) står bara här när de är köpta; då blir raderna tätare (9 per kolumn)
-    const list = INGREDIENTS.filter((ing) => !ing.gourmet || owns('gourmet') || s.stock[ing.id] > 0);
-    const per = Math.ceil(list.length / 3);
+    let est = 0;
+    for (const id of used) est += Math.max(0, Math.ceil((20 - s.stock[id]) / PACK)) * packPrice(id);
+    btn(ctx, 'restock', X0 + 4, Y0 + 16, 170, 18, est ? t('Fyll på menyns råvaror ({0})', kr(est)) : t('Menyns råvaror är påfyllda'), { style: 'basil', font: SMALL, disabled: !est || s.cash < Math.min(...[...used].map(packPrice)) });
+    txt(ctx, t('+{0} portioner per köp', PACK), X0 + 182, Y0 + 22, CHALK_DIM);
+    // gourmetpåläggen (köp i appen) står bara här när de är köpta; då blir raderna tätare
+    const all = INGREDIENTS.filter((ing) => !ing.gourmet || owns('gourmet') || s.stock[ing.id] > 0);
+    const list = [...all.filter((ing) => used.has(ing.id)), ...all.filter((ing) => !used.has(ing.id))];
+    const per = Math.ceil(list.length / 3), pitch = per > 8 ? 15 : 16;
     list.forEach((ing, i) => {
-      const col = Math.floor(i / per), row = i % per, x = X0 + 2 + col * 93, y = Y0 + 18 + row * 16;
-      const on = used.has(ing.id);
+      const col = Math.floor(i / per), row = i % per, x = X0 + 2 + col * 93, y = Y0 + 40 + row * pitch;
+      const on = used.has(ing.id), n = s.stock[ing.id];
+      if (!on) ctx.globalAlpha = 0.5;
       ctx.drawImage(ingIcon(ing.id), x, y + 1);
       txt(ctx, fit(t(ing.name), 44), x + 14, y + 1, on ? '#fff4c0' : CHALK_DIM);
-      const n = s.stock[ing.id];
-      txt(ctx, t('I lager {0}', n), x + 14, y + 8, n <= 0 ? '#ff6a6a' : on && n < 6 ? GOLD : CHALK_DIM);
+      if (on || n > 0) txt(ctx, t('I lager {0}', n), x + 14, y + 8, on ? (n <= 0 ? '#ff6a6a' : n < 6 ? GOLD : CHALK) : CHALK_DIM);
+      ctx.globalAlpha = 1;
       const pr = packPrice(ing.id);
       btn(ctx, 'buy:' + ing.id, x + 58, y, 32, 14, kr(pr), { style: 'paper', font: SMALL, disabled: s.cash < pr, data: ing.id });
     });
-    // fyll på allt menyn behöver
-    let est = 0;
-    for (const id of used) est += Math.max(0, Math.ceil((20 - s.stock[id]) / PACK)) * packPrice(id);
-    btn(ctx, 'restock', X0 + 4, Y0 + 168, 170, 18, est ? t('Fyll på menyns råvaror ({0})', kr(est)) : t('Menyns råvaror är påfyllda'), { style: 'basil', font: SMALL, disabled: !est || s.cash < Math.min(...[...used].map(packPrice)) });
   }
 
   function drawMeny(ctx) {
