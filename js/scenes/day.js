@@ -8,7 +8,7 @@ import { SMALL, BIG, ctxText, textW, css, hash } from '../core/floor-pix.js';
 import { createWalker, makePops, WALK_SEQ } from '../walker.js';
 import {
   burgerSprite, perfect, pattyTop, basketSprite, friesBox, traySprite, bagSprite, tableTray, ICON, bubble, bubbleSide,
-  sideState, pattyQuality,
+  sideState, pattyQuality, ingIcon,
 } from '../burger-art.js';
 import {
   FW, FH, WALL_B, MENU, menuH, menuIndexAt, GRS, GR_TOP, GR_FRONT, FRS, FR_OIL, FR_RAIL, WARM, PASS, ISL, WS, STAND_Y, BINS, AISLE_Y, TABLES_ALL, TAKE, SIGN,
@@ -853,10 +853,12 @@ export function makeDay(G, opts = {}) {
   }
   function drawArrow(ctx, x, y, lab) {
     const b = Math.round(Math.abs(Math.sin(tm * 5)) * 3);
-    if (lab) {
-      const w = textW(SMALL, lab) + 6, lx = Math.max(1, Math.min(FW - w - 1, x - (w >> 1))), ly = Math.max(20, y - 27 - b);
-      ctx.fillStyle = 'rgba(23,21,26,0.92)'; ctx.fillRect(lx, ly, w, 9);
-      ctxText(ctx, SMALL, lab, lx + 3, ly + 2, GOLD);
+    if (lab) {   // hela steget vid pilen, med den stora stilen när den ryms (rapporten 17 dec, m-guiden)
+      const big = textW(BIG, lab) <= 230, F = big ? BIG : SMALL, h = big ? 13 : 9;
+      const w = textW(F, lab) + 8, lx = Math.max(1, Math.min(FW - w - 1, x - (w >> 1))), ly = Math.max(20, y - 21 - h - b);
+      ctx.fillStyle = '#17151a'; ctx.fillRect(lx - 1, ly - 1, w + 2, h + 2);
+      ctx.fillStyle = 'rgba(42,28,30,0.96)'; ctx.fillRect(lx, ly, w, h);
+      ctxText(ctx, F, lab, lx + 4, ly + (big ? 3 : 2), GOLD);
     }
     const rows = ['..XXX..', '..XOX..', '..XOX..', '..XOX..', 'XXXOXXX', '.XOOOX.', '..XOX..', '...X...'];
     // dubbel storlek, så att den syns på telefonen
@@ -913,13 +915,13 @@ export function makeDay(G, opts = {}) {
       }
       if (step) ctxText(ctx, SMALL, step.msg, x0 + 6, y0 + h - 9, Math.sin(tm * 4) > -0.6 ? GOLD : '#c8a830');
     } else ctxText(ctx, SMALL, tut ? t('Nästa gäst är på väg in …') : t('Väntar på gäster …'), x0 + 6, y0 + 4, '#e8dcc0');
-    if (step) drawArrow(ctx, step.x, step.y, labOf(step));
+    if (step) drawArrow(ctx, step.x, step.y, step.msg || labOf(step));
     if (tut) {
       const n = t('Gäst {0} av {1}', Math.min(tutServed + 1, tutQ.length), tutQ.length);
       ctxText(ctx, SMALL, n, x0 + w - 4 - textW(SMALL, n), y0 + h - 9, '#8ad8ff');
-      const sw = Math.max(76, textW(SMALL, t('Hoppa över guiden')) + 10);
-      btn(ctx, 'skipguide', 4, 203, sw, 11, t('Hoppa över guiden'), { style: 'paper', font: SMALL });
-      txt(ctx, fit(t('Klockan står still under guiden'), FW - sw - 14), sw + 8, 206, '#fff4c0', { shadow: '#17151a' });
+      const sw = Math.max(76, textW(SMALL, t('Hoppa över guiden')) + 12);   // uppe bredvid ⏸, inte vid hemlinjen (rapporten 17 dec)
+      btn(ctx, 'skipguide', 32, 23, sw, 18, t('Hoppa över guiden'), { style: 'paper', font: SMALL });
+      txt(ctx, fit(t('Klockan står still under guiden'), 150), 36 + sw, 29, '#fff4c0', { shadow: '#17151a' });
     }
   }
   // ⏸ under remsan uppe till vänster (26×24 spelpixlar ≈ 43 punkter)
@@ -945,23 +947,25 @@ export function makeDay(G, opts = {}) {
   function drawCard(ctx) {
     dim(ctx, 0.6);
     // fler än 8 burgare (köpta menyplatser, upp till 12): en rad per burgare, pålägget på samma rad
-    const tight = menu.length > 8, rowH = tight ? 12 : menu.length > 5 ? 17 : 22, w = 300;
+    // under guiden bara burgarna som gästerna hittills bett om (rapporten 17 dec, m3): först en, sedan fler
+    const rows = tut ? menu.slice(0, Math.min(menu.length, tutServed + 1)) : menu;
+    const tight = rows.length > 8, rowH = tight ? 12 : rows.length > 5 ? 17 : 22, w = 300;
     // underraden bryts i två när den inte ryms (de flesta språk), och listan flyttas ner lika mycket
     const sub = wrap(t('Bröd, biff (vänd när den är gyllene), ost, sås och pålägg. Pommes ur frityren.'), w - 20).slice(0, 2), extra = (sub.length - 1) * 7;
-    const h = 44 + extra + menu.length * rowH + 18, x = (FW - w) >> 1, y = Math.max(tight ? 4 : 20, (FH - h) >> 1);
+    const h = 44 + extra + rows.length * rowH + 18, x = (FW - w) >> 1, y = Math.max(tight ? 4 : 20, (FH - h) >> 1);
     ctx.drawImage(chalkboard(w, h), x, y);
     txt(ctx, fit(card.intro ? t('Välkommen! Så här gör du menyns burgare') : t('Menyn: vad som finns i burgarna'), w - 20, BIG), x + 10, y + 9, GOLD, { font: BIG });
     sub.forEach((l, j) => txt(ctx, l, x + 10, y + 21 + j * 7, CHALK_DIM));
-    menu.forEach((m, i) => {
+    rows.forEach((m, i) => {
       const ry = y + 32 + extra + i * rowH;
       if (i === card.sel) { ctx.fillStyle = 'rgba(255,210,63,.12)'; ctx.fillRect(x + 6, ry - 2, w - 12, rowH - 1); }
       const sp = burgerSprite(perfect(m), rowH > 17 ? 'B' : 'T');
       ctx.drawImage(sp, x + 26 - (sp.width >> 1), ry + ((rowH - 4 - sp.height) >> 1));
       txt(ctx, tight ? fit(`${i + 1}  ${t(m.name).toUpperCase()}`, 84) : `${i + 1}  ${t(m.name).toUpperCase()}`, x + 40, ry + 1, GOLD);
       txt(ctx, kr(m.price), x + w - 12 - textW(SMALL, kr(m.price)), ry + 1, GOLD);
-      const parts = needsOf(m).map((id) => binName(id));
-      if (tight) { txt(ctx, fit(parts.join(' + '), w - 172), x + 128, ry + 1, CHALK); return; }
-      wrap(parts.join(' + '), w - 56).slice(0, rowH > 17 ? 2 : 1).forEach((l, j) => txt(ctx, l, x + 40, ry + 9 + j * 7, CHALK));
+      // lagren som små bilder i stället för en rad text (rapporten 17 dec, m3)
+      const ids = needsOf(m), ix0 = tight ? x + 128 : x + 40, iy = tight ? ry - 1 : rowH > 17 ? ry + 9 : ry + 7, maxN = Math.floor((tight ? w - 140 : w - 52) / 14);
+      ids.slice(0, maxN).forEach((id, j) => ctx.drawImage(ingIcon(id), ix0 + j * 14, iy));
     });
     txt(ctx, fit(card.intro ? t('Äter här = bricka · Ta med = påse · Tryck för att börja') : t('Äter här = bricka · Ta med = påse · Tryck för att stänga'), w - 16), x + (w >> 1), y + h - 14, CHALK_DIM, { align: 'center' });
   }
