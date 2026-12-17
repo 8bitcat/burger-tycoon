@@ -576,4 +576,12 @@ export const EN = {
   "POMMES": "FRIES",
   "Sänk korgen, lyft när den är gyllene": "Lower the basket, lift it when golden",
   "Ny lokal: {0}": "New place: {0}",
+  "Nästa: Kedjan (i en uppdatering)": "Next: The Chain (in an update)",
+  "Nästa steg, Kedjan, kommer i en uppdatering.": "The next step, The Chain, comes in an update.",
+  "Flera lokaler som ger kassa varje kväll. Kommer i en uppdatering.": "Several places that bring in cash every evening. Comes in an update.",
+  "Anställda": "Staff",
+  "Bilarna beställer i högtalaren och hämtar i luckan. Kräver en kock och en servitör.": "Cars order at the speaker and pick up at the window. Needs a cook and a waiter.",
+  "Bilar beställer i högtalaren och hämtar i luckan.": "Cars order at the speaker and pick up at the window.",
+  "Ge bilen påsen vid luckan.": "Hand the car its bag at the window.",
+  "Hyra {0} per dag.": "Rent {0} per day.",
 };

@@ -27,6 +27,7 @@ try {
   await page.waitForFunction(() => window.__pp?.scene?.name === 'day');
   await page.evaluate(() => window.__pp.scene._debug.calm());
   await sleep(300);
+  await page.waitForFunction(() => window.__pp.ui.all().some((r) => r.id === 'paus'), null, { timeout: 5000 });
 
   // ---- ⏸
   const pb = await reg('paus');

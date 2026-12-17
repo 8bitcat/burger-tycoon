@@ -72,6 +72,9 @@ export const STAGES = [
   // patience: extra sekunder gästerna tål att vänta (båsen och jukeboxen – trivsel)
   { n: 2, id: 'dinern', name: 'Hörndinern', tables: 4, grill: 4, fry: 2, rent: 300, menuSlots: 5, patience: 6,
     ok: [4, 4], burn: 6, cost: 2500, needHappy: 60 },
+  // drive: take-away-gästerna kommer med bil, beställer i högtalaren och hämtar i luckan. needStaff: kock + servitör.
+  { n: 3, id: 'drivein', name: 'Drive-in', tables: 4, grill: 4, fry: 2, rent: 450, menuSlots: 5, patience: 6, drive: true,
+    ok: [4, 4], burn: 6, cost: 9000, needHappy: 220, needStaff: 2 },
 ];
 // Menyplatserna (Carl 2026-12-13): lokalen ger 3 eller 5, köpet «Fler menyplatser» +2, och resten köps för kassan i
 // kvällsmenyn – de två första för 2 500 kr styck, sedan dyrare. Köpta platser följer med till nästa lokal. Högst 12.
@@ -79,10 +82,9 @@ export const MENU_MAX = 12;
 export const SLOT_PRICES = [2500, 2500, 4000, 6000, 8000, 10000, 12500, 15000, 20000];
 // Det som kommer i uppdateringar (visas med lås i progressionen)
 export const FUTURE_STAGES = [
-  { id: 'drivein', name: 'Drive-in', need: 'Hörndinern + 2 anställda' },
   { id: 'kedjan', name: 'Kedjan', need: 'Föreståndare + 4 stjärnor' },
 ];
-export const NEXT_STAGE_TEXT = 'Drive-in kommer i en uppdatering';
+export const NEXT_STAGE_TEXT = 'Kedjan kommer i en uppdatering';
 
 // Personalen (1.0: kassör som serverar). Lön per dag; veckolön = 7 dagar.
 // guestsAvg sätts efter speltest (tools/play-test.mjs --skicklig).

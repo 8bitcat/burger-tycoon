@@ -8,7 +8,9 @@ import { HUD_H } from './room.js';
 // Nästa mål: { title, a: {icon, have, need, txt}, b: {...} }
 export function nextGoal(s) {
   const st = stageReady(s);
-  if (st) return {
+  const m0 = hireMeters(s);
+  // Drive-in kräver kock och servitör: först anställningen, sedan lokalen (rapporten 17 dec, s1)
+  if (st && (st.staffOk || m0.locked || m0.full)) return {
     title: t('Nästa: {0}', t(st.stage.name)),
     a: { icon: 'smile', have: s.happyTotal, need: st.stage.needHappy, txt: `${s.happyTotal}/${st.stage.needHappy}` },
     b: { icon: 'coin', have: s.cash, need: st.stage.cost, txt: `${Math.max(0, Math.round(s.cash))}/${st.stage.cost}` },
@@ -19,7 +21,12 @@ export function nextGoal(s) {
     a: { icon: 'coin', have: m.cash, need: m.needCash, txt: `${Math.max(0, Math.round(m.cash))}/${m.needCash}` },
     b: { icon: 'slice', have: m.avg, need: m.needAvg, txt: `${m.avg.toFixed(1)}/${m.needAvg}` },
   };
-  return { title: t('Nästa: Drive-in (i en uppdatering)'), a: null, b: null };
+  if (st) return {
+    title: t('Nästa: {0}', t(st.stage.name)),
+    a: { icon: 'smile', have: s.happyTotal, need: st.stage.needHappy, txt: `${s.happyTotal}/${st.stage.needHappy}` },
+    b: { icon: 'coin', have: s.cash, need: st.stage.cost, txt: `${Math.max(0, Math.round(s.cash))}/${st.stage.cost}` },
+  };
+  return { title: t('Nästa: Kedjan (i en uppdatering)'), a: null, b: null };
 }
 const smile = () => ICONS.smile;
 // cash/today: dagen skickar kassan som räknar upp under dagen och dagens intäkt hittills (rapporten 17 dec, a1)

@@ -48,7 +48,7 @@ export function plan(save, now = Date.now()) {
   if (ss.today && ss.n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 18, 30), body: t('Håll sviten vid liv: {0} dagar i rad. Tänd stekhällen i kväll!', ss.n) });
   out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: save.day > 1 ? t('Stekhällen är varm. Dag {0} väntar på dig!', save.day) : t('Burgarna väntar – gästerna är hungriga!') });
   const rd = stageReady(save);
-  if (rd && rd.cashOk && rd.happyOk) out.push({ id: IDS.upgrade, prio: 2, t: now + 20 * H, body: t('Du har råd att bygga om till {0}!', t(rd.stage.name)) });
+  if (rd && rd.ok) out.push({ id: IDS.upgrade, prio: 2, t: now + 20 * H, body: t('Du har råd att bygga om till {0}!', t(rd.stage.name)) });
   out.push({ id: IDS.back3, prio: 3, t: at(3, 17), body: t('Burgarna väntar – gästerna är hungriga!') });
   for (const n of out) { n.t = allowed(n.t); n.title = 'Burger Tycoon'; }
   const perDay = new Map(), keep = [];

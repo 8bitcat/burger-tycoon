@@ -140,10 +140,11 @@ export function makeEvening(G, opts = {}) {
       txt(ctx, t('Nästa lokal: {0}', t(rd.stage.name)), x, y, GOLD);
       meterRow(ctx, x, y + 10, ICONS.smile, t('Nöjda gäster'), s.happyTotal, rd.stage.needHappy, `${s.happyTotal}/${rd.stage.needHappy}`);
       meterRow(ctx, x, y + 22, ICONS.coin, t('Kassa'), s.cash, rd.stage.cost, `${Math.round(s.cash)}/${rd.stage.cost}`);
-      if (rd.cashOk && rd.happyOk) btn(ctx, 'tab:lokal', x + 190, y + 8, 82, 24, t('Bygg om!'), { style: 'tomato', font: BIG });
+      if (rd.stage.needStaff) meterRow(ctx, x, y + 34, ICONS.person, t('Anställda'), s.staff.length, rd.stage.needStaff, `${s.staff.length}/${rd.stage.needStaff}`);
+      if (rd.ok) btn(ctx, 'tab:lokal', x + 190, y + 8, 82, 24, t('Bygg om!'), { style: 'tomato', font: BIG });
     } else {
       txt(ctx, t('Lokalen: {0}', t(stageOf(s).name)), x, y, GOLD);
-      txt(ctx, t('Nästa steg, Drive-in, kommer i en uppdatering.'), x, y + 10, CHALK_DIM);
+      txt(ctx, t('Nästa steg, Kedjan, kommer i en uppdatering.'), x, y + 10, CHALK_DIM);
     }
   }
   function meterRow(ctx, x, y, icon, label, have, need, num) {
@@ -245,23 +246,25 @@ export function makeEvening(G, opts = {}) {
     if (nx) {
       info(nx, X0 + 146, Y0 + 18, 130, t('Nästa'));
       const rd = stageReady(s);
-      meterRow(ctx, X0 + 4, Y0 + 104, ICONS.smile, t('Nöjda gäster'), s.happyTotal, nx.needHappy, `${s.happyTotal}/${nx.needHappy}`);
-      meterRow(ctx, X0 + 4, Y0 + 116, ICONS.coin, t('Kassa'), s.cash, nx.cost, `${Math.round(s.cash)}/${nx.cost}`);
-      const lines = wrap(t('Svartvitt rutgolv, röda bås, fyra bord, en stor stekhäll för fyra biffar och dubbelfritös.'), 170);
+      const my = nx.needStaff ? [98, 108, 118] : [104, 116];
+      meterRow(ctx, X0 + 4, Y0 + my[0], ICONS.smile, t('Nöjda gäster'), s.happyTotal, nx.needHappy, `${s.happyTotal}/${nx.needHappy}`);
+      meterRow(ctx, X0 + 4, Y0 + my[1], ICONS.coin, t('Kassa'), s.cash, nx.cost, `${Math.round(s.cash)}/${nx.cost}`);
+      if (nx.needStaff) meterRow(ctx, X0 + 4, Y0 + my[2], ICONS.person, t('Anställda'), s.staff.length, nx.needStaff, `${s.staff.length}/${nx.needStaff}`);
+      const lines = wrap(nx.drive ? t('Bilarna beställer i högtalaren och hämtar i luckan. Kräver en kock och en servitör.') : t('Svartvitt rutgolv, röda bås, fyra bord, en stor stekhäll för fyra biffar och dubbelfritös.'), 170);
       lines.slice(0, 3).forEach((l, i) => txt(ctx, l, X0 + 106, Y0 + 131 + i * 8, CHALK));
       const th = roomThumb(s.stage + 1, s.menu);
       ctx.fillStyle = INK; ctx.fillRect(X0 + 3, Y0 + 129, th.width + 2, th.height + 2); ctx.drawImage(th, X0 + 4, Y0 + 130);
-      if (rd.happyOk && !rd.cashOk) {
+      if (rd.happyOk && rd.staffOk && !rd.cashOk) {
         // bara kassan saknas: säg hur mycket och visa vägen till Kassapåsen (rapporten 17 dec, u8/p4)
         txt(ctx, t('Saknas {0}', kr(Math.ceil(nx.cost - s.cash))), X0 + 106, Y0 + 158, '#ffb0a0', { font: BIG });
         btn(ctx, 'kassapase', X0 + 106, Y0 + 168, 80, 18, t('Kassapåse'), { style: 'paper', font: SMALL, icon: ICONS.coin });
         btn(ctx, 'upgrade', X0 + 190, Y0 + 158, 86, 28, t('Bygg om'), { style: 'tomato', font: SMALL, disabled: true });
-      } else btn(ctx, 'upgrade', X0 + 150, Y0 + 158, 126, 26, t('Bygg om ({0})', kr(nx.cost)), { style: 'tomato', font: SMALL, disabled: !(rd.cashOk && rd.happyOk) });
+      } else btn(ctx, 'upgrade', X0 + 150, Y0 + 158, 126, 26, t('Bygg om ({0})', kr(nx.cost)), { style: 'tomato', font: SMALL, disabled: !rd.ok });
     } else {
       card(ctx, X0 + 146, Y0 + 18, 130, 76, { tape: false, tint: 0xd8d0c0 });
       ctx.drawImage(ICONS.lock, X0 + 152, Y0 + 24);
-      txt(ctx, t('Drive-in'), X0 + 162, Y0 + 26, INK, { font: BIG });
-      wrap(t('Bilarna beställer i högtalaren, två stekhällar. Kommer i en uppdatering.'), 118).forEach((l, i) => txt(ctx, l, X0 + 152, Y0 + 42 + i * 8, '#4a4038'));
+      txt(ctx, t('Kedjan'), X0 + 162, Y0 + 26, INK, { font: BIG });
+      wrap(t('Flera lokaler som ger kassa varje kväll. Kommer i en uppdatering.'), 118).forEach((l, i) => txt(ctx, l, X0 + 152, Y0 + 42 + i * 8, '#4a4038'));
     }
   }
 
@@ -445,7 +448,9 @@ export function makeEvening(G, opts = {}) {
     card(ctx, x, y, w, h, { tape: true, tint: 0xfff6dc });
     txt(ctx, t('Grattis!'), x + w / 2, y + 12, '#b8281e', { font: BIG, align: 'center' });
     txt(ctx, t(overlay.name), x + w / 2, y + 26, INK, { font: BIG, align: 'center' });
-    const L = overlay.kind === 'upgrade'
+    const L = overlay.kind === 'upgrade' && overlay.to >= 3
+      ? [t('Bilar beställer i högtalaren och hämtar i luckan.'), t('Ge bilen påsen vid luckan.'), t('Hyra {0} per dag.', kr(STAGES[2].rent))]
+      : overlay.kind === 'upgrade'
       ? [t('Neonskylt, röda bås och rutgolv.'), t('Fyra bord i stället för två.'), t('Stekhäll för fyra biffar och dubbelfritös.'), owns('menu') ? t('Sju platser på menyn.') : t('Fem platser på menyn.')]
       : [t('{0} börjar i morgon.', overlay.name), overlay.role === 'kock' ? t('Kocken steker och friterar - du bygger burgarna.') : t('Lämna maten på passet - servitören tar den.')];
     L.forEach((l, i) => txt(ctx, l, x + 16, y + 44 + i * 10, '#3a3028'));

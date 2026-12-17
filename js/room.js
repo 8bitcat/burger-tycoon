@@ -60,6 +60,10 @@ export const TABLES_ALL = [{ x: 290, y: 146 }, { x: 342, y: 146 }, { x: 44, y: 2
   .map((tb, i) => ({ ...tb, i, sx: tb.x + 11, sy: tb.y - 8 }));
 export const TAKE = [{ x: 296, y: 212 }, { x: 360, y: 212 }];   // TA MED-kön
 export const SIGN = { x: 244, y: 208 };
+// Drive-in (lokal 3, rapporten 17 dec s1): körfältet längst ner till höger. Bilarna kommer från höger, beställer vid
+// högtalaren (DRIVE[1]) och hämtar vid luckan (DRIVE[0]). Pelaren vid x 254–262 döljer bilarna som kör ut till vänster.
+export const LANE = { x0: 262, top: 190, y: 212 };
+export const DRIVE = [{ x: 300, y: 212 }, { x: 356, y: 212 }];
 export const MENU = { x: 279, y: 24, w: 102, h: 52 };
 export const grill = (stage) => GRS[stage >= 2 ? 1 : 0];
 export const fryer = (stage) => FRS[stage >= 2 ? 1 : 0];
@@ -319,6 +323,7 @@ export function paintRoom(stage, menu = [], opt = {}) {
     if (y < WALL_B + 4 && (s2 || x < 254)) c = mul(c, 0.72 + (y - WALL_B) * 0.07);
     P.px(x, y, c);
   }
+  if (stage >= 3) paintDriveLane(P);
   // bänkens vänstra stump (x 0–18) så att disken går ut ur bild
   for (let y = ISL.top; y < ISL.base; y++) for (let x = 0; x < ISL.x0; x++) P.px(x, y, y < ISL.front ? benchTopCol(x, y, s2) : benchFrontCol(x, y, s2));
   P.hl(0, ISL.top - 1, ISL.x0, s2 ? 0x3e434b : 0x5a3a22);
@@ -656,6 +661,69 @@ function paintJukebox(P) {
   }
 }
 
+// ---------- steg 3: drive-in-filen ----------
+function paintDriveLane(P) {
+  const { x0, top } = LANE;
+  // asfalten med gula streck, trottoarkanten överst
+  for (let y = top + 2; y < FH; y++) for (let x = x0; x < FW; x++) {
+    let c = mix(0x4a4650, 0x3c3842, hash(x >> 1, y >> 1, 31) * 0.8);
+    if (y === top + 2) c = 0x2e2a32;
+    if (y === 203 && ((x - x0) % 12) < 6) c = 0xe8c040;
+    P.px(x, y, c);
+  }
+  for (let x = x0 - 8; x < FW; x++) { P.px(x, top, 0xd8d0c0); P.px(x, top + 1, 0x9a9284); }
+  // luckan: målad ruta vid kanten och en liten skylt med pil
+  const L = DRIVE[0].x;
+  for (let x = L - 12; x <= L + 12; x++) { P.px(x, top + 3, 0xfff8ec); P.px(x, FH - 1, 0xfff8ec); }
+  P.vl(L - 12, top + 3, FH - top - 3, 0xfff8ec); P.vl(L + 12, top + 3, FH - top - 3, 0xfff8ec);
+  P.rect(L - 9, top - 9, 19, 8, 0x2a2d33); P.rect(L - 8, top - 8, 17, 6, 0xc8302a); P.hl(L - 8, top - 8, 17, 0xe0443a);
+  for (let i = 0; i < 4; i++) P.hl(L - 3 + i, top - 7 + i, 7 - i * 2, 0xffd23f);   // pil ner mot bilen
+  // högtalaren: stolpe med röd låda och galler
+  const S = DRIVE[1].x + 18;
+  P.vl(S, top - 6, 10, 0x6a747e); P.vl(S + 1, top - 6, 10, 0x8e98a4);
+  P.rect(S - 4, top - 20, 10, 14, 0x2a2d33); P.rect(S - 3, top - 19, 8, 12, 0xd8392c); P.vl(S - 3, top - 19, 12, 0xf06a5a);
+  for (let y = top - 17; y < top - 10; y += 2) P.hl(S - 2, y, 6, 0x5a1a14);
+  P.rect(S - 2, top - 9, 6, 1, 0xffd23f);
+  // pelaren som bilarna kör in bakom
+  for (let y = top - 14; y < FH; y++) for (let x = x0 - 8; x < x0; x++) {
+    let c = ((y >> 2) + (x >= x0 - 4 ? 1 : 0)) % 2 ? 0xb8483c : 0xa83c32;
+    if ((y & 3) === 3) c = 0x6a2a24;
+    if (x === x0 - 8) c = 0xd8685a; else if (x === x0 - 1) c = 0x5a201a;
+    P.px(x, y, c);
+  }
+  P.rect(x0 - 9, top - 16, 10, 2, 0xd8d0c0);
+  P.hl(x0 - 9, top - 14, 10, 0x6a2a24);
+}
+// bilarna i drive-in-filen (sedda från sidan, nosen åt vänster): färgramp i tre toner, rutor, förare, hjul
+const CAR_COLS = [[0xe0443a, 0xb82820, 0x7a1a14], [0x3aa8a0, 0x2a7e78, 0x1a4e4a], [0xf0c040, 0xc89428, 0x7a5a18], [0xf6ead0, 0xd8c8a0, 0x8a7a58], [0x5a8ac8, 0x3e64a0, 0x243c64]];
+const carCache = {};
+export function carSprite(ci, frame = 0, skin = 0xe8b890) {
+  const key = ci + '|' + frame + '|' + skin;
+  if (carCache[key]) return carCache[key];
+  const [hi, mid, lo] = CAR_COLS[ci % CAR_COLS.length], W = 34, H = 18, P = new Pix(W, H);
+  const OUT = 0x2a1c1e;
+  // kaross: underdel 2–31 × 8–14, kupé 9–25 × 2–8
+  for (let y = 8; y < 15; y++) for (let x = 1; x < 33; x++) P.px(x, y, y < 10 ? hi : y < 13 ? mid : lo);
+  for (let y = 2; y < 8; y++) for (let x = 9 - (y < 4 ? 0 : 1); x < 26 + (y < 4 ? 0 : 1); x++) P.px(x, y, y < 3 ? hi : mid);
+  // rutorna och föraren (ljusblått glas)
+  for (let y = 3; y < 8; y++) { for (let x = 10; x < 17; x++) P.px(x, y, y === 3 ? 0xc8ecff : 0x8ad8ff); for (let x = 18; x < 25; x++) P.px(x, y, y === 3 ? 0xc8ecff : 0x6ab8e8); }
+  P.rect(13, 4, 3, 3, skin); P.rect(13, 3, 3, 1, 0x3a2418); P.px(13, 5, OUT);
+  // detaljer: strålkastare fram, baklykta bak, dörrlinje, handtag, stötfångare
+  P.rect(1, 9, 2, 2, 0xfff8ec); P.rect(31, 9, 2, 2, 0xff5a4a);
+  P.vl(17, 8, 5, lo); P.hl(19, 10, 3, lo);
+  P.hl(0, 13, 4, 0xc4ccd4); P.hl(30, 13, 4, 0xc4ccd4);
+  // hjulen (snurrar: navet flyttar sig)
+  for (const wx of [8, 26]) {
+    P.rect(wx - 3, 12, 7, 5, 0x2a2628); P.rect(wx - 2, 11, 5, 7, 0x2a2628);
+    P.rect(wx - 1, 13, 3, 3, 0x8e98a4); P.px(wx + (frame ? 1 : -1), 14, 0xc4ccd4);
+  }
+  // kontur (sel-out: mörkare ton av grannfärgen) runt karossen
+  const C = P.flush(), g = C.getContext('2d'), d = g.getImageData(0, 0, W, H), a = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : d.data[(y * W + x) * 4 + 3]);
+  const out = g.createImageData(W, H); out.data.set(d.data);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!a(x, y) && (a(x - 1, y) || a(x + 1, y) || a(x, y - 1) || a(x, y + 1))) { const o = (y * W + x) * 4; out.data[o] = 0x2a; out.data[o + 1] = 0x1c; out.data[o + 2] = 0x1e; out.data[o + 3] = 255; }
+  g.putImageData(out, 0, 0);
+  return (carCache[key] = C);
+}
 // ---------- kåpan över stekhällen ----------
 function paintHood(P, s2) {
   const G = grill(s2 ? 2 : 1), L = G.x0 - 4, R = G.x1 + 4, mid = (L + R) >> 1;
@@ -1088,7 +1156,7 @@ export function paintDecor(stage) {
     for (let x = SIGN.x - 8; x < SIGN.x + 9; x++) { S.px(x, SIGN.y - 18, 0xc8302a); S.px(x, SIGN.y - 6, 0xc8302a); }
     if (fits) { text(S, SMALL, words[0], SIGN.x - (w0 >> 1), SIGN.y - 16, 0xc8302a); text(S, SMALL, l2, SIGN.x - (w1 >> 1), SIGN.y - 11, 0x3a2418); } else bag(SIGN.x, SIGN.y - 15);
   }
-  const out = { sign: S.flush(), signAt: [SIGN.x - 14, SIGN.y - 22], extra: [] };
+  const out = { sign: stage >= 3 ? null : S.flush(), signAt: [SIGN.x - 14, SIGN.y - 22], extra: [] };   // drive-in: bilarna tar med, ingen TA MED-skylt
   if (!s2) {
     // gasolflaskan vid vagnens bakhjul
     const GX = 270, GY = 206;

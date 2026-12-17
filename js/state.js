@@ -153,11 +153,12 @@ export function dayStars(r) {
 export function stageReady(s) {
   const nx = nextStage(s);
   if (!nx) return null;
-  return { stage: nx, cashOk: s.cash >= nx.cost, happyOk: s.happyTotal >= nx.needHappy };
+  const staffOk = s.staff.length >= (nx.needStaff || 0);
+  return { stage: nx, cashOk: s.cash >= nx.cost, happyOk: s.happyTotal >= nx.needHappy, staffOk, ok: s.cash >= nx.cost && s.happyTotal >= nx.needHappy && staffOk };
 }
 export function upgradeStage(s) {
   const r = stageReady(s);
-  if (!r || !r.cashOk || !r.happyOk) return false;
+  if (!r || !r.ok) return false;
   s.cash -= r.stage.cost;
   s.stage = r.stage.n;
   return true;

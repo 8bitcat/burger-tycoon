@@ -11,7 +11,7 @@ import {
   sideState, pattyQuality, ingIcon,
 } from '../burger-art.js';
 import {
-  FW, FH, WALL_B, MENU, menuH, menuIndexAt, GRS, GR_TOP, GR_FRONT, FRS, FR_OIL, FR_RAIL, WARM, PASS, ISL, WS, STAND_Y, BINS, AISLE_Y, TABLES_ALL, TAKE, SIGN,
+  FW, FH, WALL_B, MENU, menuH, menuIndexAt, GRS, GR_TOP, GR_FRONT, FRS, FR_OIL, FR_RAIL, WARM, PASS, ISL, WS, STAND_Y, BINS, AISLE_Y, TABLES_ALL, TAKE, SIGN, LANE, DRIVE, carSprite,
   paintRoom, paintBench, setBench, paintTable, paintChair, paintDecor, lampGlow, drawLights, railY,
 } from '../room.js';
 import { regnDag, makeRegn, drawWet, drawSay, regnRad, paintWetSign } from '../regn.js';
@@ -62,6 +62,7 @@ export function makeDay(G, opts = {}) {
   setBench(BI.left, BI.right);
   const res = { guests: 0, happy: 0, left: 0, wrong: 0, closed: 0, revenue: 0, tips: 0, used: 0, fries: 0 };
   const tables = TABLES_ALL.slice(0, st.tables);
+  const DRV = !!st.drive;   // drive-in: take-away-gästerna kommer med bil (rapporten 17 dec, s1)
   const GR = GRS[Math.min(GRS.length, stageN) - 1], FR = FRS[Math.min(FRS.length, stageN) - 1];
   const SLOT_X = GR.slots.slice(0, st.grill), BASK_X = FR.baskets.slice(0, st.fry);
   let walker = createWalker({ top: 96, bottom: FH - 5, spawn: [WS.x, STAND_Y] });   // let: withB() byter in en väns kock
@@ -69,9 +70,9 @@ export function makeDay(G, opts = {}) {
     [2, 84, 21, 97], [GR.x0 - 2, 84, GR.x1 + 2, 95], [FR.x0 - 1, 84, FR.x1 + 1, 95], [WARM.x0, 84, WARM.x1, 95], [PASS.x0, 84, PASS.x1, 93],
     [ISL.x0, ISL.front + 1, ISL.x1, ISL.base],
     ...tables.map((tb) => [tb.x - 2, tb.y > AISLE_Y ? tb.y - 16 : WALL_B, tb.x + 26, tb.y + 1]),
-    [SIGN.x - 12, SIGN.y - 5, SIGN.x + 12, SIGN.y + 1],
+    ...(DRV ? [[LANE.x0 - 9, LANE.top - 16, LANE.x0, FH], [LANE.x0, LANE.top + 1, FW, FH]] : [[SIGN.x - 12, SIGN.y - 5, SIGN.x + 12, SIGN.y + 1]]),
     ...tables.filter((tb) => tb.y > AISLE_Y).map((tb) => [tb.x - BUBBLE_W - 4, AISLE_Y, tb.x - 1, FH]),
-    ...TAKE.map((sp) => [sp.x - BUBBLE_W - 10, AISLE_Y + 12, sp.x - 7, FH]),
+    ...(DRV ? [] : TAKE.map((sp) => [sp.x - BUBBLE_W - 10, AISLE_Y + 12, sp.x - 7, FH])),
   ];
   if (stageN === 1) obstacles.push([0, ISL.base, 262, FH], [287, 80, 291, 94], [367, 80, 371, 94]);   // vagnens kaross och skyltstolparna
   walker.setObstacles(obstacles);
@@ -152,12 +153,16 @@ export function makeDay(G, opts = {}) {
 
   // ---------- kunder ----------
   const freeTables = () => tables.filter((tb) => !customers.some((k) => k.table === tb));
-  const freeSpots = () => [0, 1].filter((i) => !customers.some((k) => k.take && k.spot === i));
+  // drive-in: en bil i taget vid högtalaren (plats 1); den kör fram till luckan (plats 0) när den är ledig
+  const freeSpots = () => (DRV ? (customers.some((k) => k.car && k.spot === 1 && k.state !== 'leave') ? [] : [1])
+    : [0, 1].filter((i) => !customers.some((k) => k.take && k.spot === i)));
   function walkPath(k) {
+    if (k.car) return [[DRIVE[k.spot].x, LANE.y]];
     if (k.take) { const sp = TAKE[k.spot]; return [[sp.x, AISLE_Y], [sp.x, sp.y]]; }
     return [[k.table.x - 10, AISLE_Y], [k.table.x - 10, k.table.sy], [k.table.sx, k.table.sy]];
   }
   function leavePath(k) {
+    if (k.car) return [[LANE.x0 - 40, LANE.y]];   // kör ut till vänster, bakom pelaren
     return k.take ? [[k.x, AISLE_Y], [FW + 16, AISLE_Y]] : [[k.table.x - 10, k.table.sy], [k.table.x - 10, AISLE_Y], [FW + 16, AISLE_Y]];
   }
   function pickGroup() {
@@ -194,29 +199,30 @@ export function makeDay(G, opts = {}) {
     const group = pickGroup();
     const kind = wish ?? chooseBurger(group);
     if (kind < 0) { if (outOfStockT <= 0) { pops.add(300, 150, t('Slut i lagret!'), '#ff6a6a'); outOfStockT = 12; } return null; }
-    let tk = takeAway ?? (sps.length > 0 && (!tbs.length || Math.random() < 0.36));
+    let tk = takeAway ?? (sps.length > 0 && (!tbs.length || Math.random() < (DRV ? 0.45 : 0.36)));
     if (tk && !sps.length) tk = false;
     if (!tk && !tbs.length) tk = true;
     const pat = (tk ? 52 : 58) + (st.patience || 0) - 6 * Math.min(1, dayT() / DAY_LEN);
     const k = { look: lookFor(group), group, take: tk, wish: kind, fries: fries ?? wantsFries(group), patience: pat, pmax: pat, eat: 0, id: seq++, dir: 'left', state: 'walk', x: FW + 12, y: AISLE_Y };
     if (tk) k.spot = sps[(Math.random() * sps.length) | 0]; else k.table = tbs[(Math.random() * tbs.length) | 0];
+    if (tk && DRV) { k.car = true; k.x = FW + 22; k.y = LANE.y; }
     k.path = walkPath(k);
-    if (now) { const [x, y] = k.path[k.path.length - 1]; k.x = x; k.y = y; k.path = []; k.state = 'sit'; k.dir = 'down'; }
-    if (regn) { k.wet = 1; k.shakeAt = !now; }   // blöt; skakar av sig innanför dörren
+    if (now) { const [x, y] = k.path[k.path.length - 1]; k.x = x; k.y = y; k.path = []; k.state = k.car ? 'order' : 'sit'; k.dir = k.car ? 'left' : 'down'; }
+    if (regn && !k.car) { k.wet = 1; k.shakeAt = !now; }   // blöt; skakar av sig innanför dörren
     customers.push(k);
-    if (!now) play('door');
+    if (!now) play(k.car ? 'buzz' : 'door');
     return k;
   }
   // gästen som tröttnar: stampar, åskmoln och ledsen min, stolen blinkar rött, stort «Gick!» (rapporten 17 dec, del 18 och 27)
   function leaveAngry(k) {
-    leave(k); k.stomp = 0.7; k.angry = 2.6; k.dir = 'down';
+    leave(k); k.angry = 2.6; if (!k.car) { k.stomp = 0.7; k.dir = 'down'; }
     if (k.table) k.table.red = 1.8;
     res.left++; play('sad');
     pops.add(k.x, popY(k) + 8, t('Gick!'), '#ff8a7a', true);
   }
   const leave = (k) => { k.state = 'leave'; k.path = leavePath(k); if (regn && !closing && Math.random() < 0.45) say(k, 'ut'); };
-  const lowRow = (k) => k.take || k.table.y > AISLE_Y;
-  const tipOf = (k) => Math.round(k.y) - (k.take ? 40 : 36);
+  const lowRow = (k) => !k.car && (k.take || k.table.y > AISLE_Y);
+  const tipOf = (k) => Math.round(k.y) - (k.car ? 19 : k.take ? 40 : 36);
   function bubbleRect(k) {
     if (!lowRow(k)) { const cx = Math.round(k.x), tip = tipOf(k); return [cx - (BUBBLE_W >> 1), tip - 2 - BUBBLE_H, cx + (BUBBLE_W >> 1), tip]; }
     const x1 = k.take ? Math.round(k.x) - 8 : k.table.x - 2, y0 = Math.round(k.y) - SIDE_BUBBLE_Y;
@@ -228,11 +234,12 @@ export function makeDay(G, opts = {}) {
       if (k.state !== 'sit') return false;
       const [bx0, by0, bx1, by1] = bubbleRect(k);
       if (x >= bx0 - 1 && x <= bx1 + 1 && y >= by0 - 1 && y <= by1 + 1) return true;
+      if (k.car) return Math.abs(x - k.x) <= 17 && y >= k.y - 18 && y <= k.y + 3;
       if (Math.abs(x - k.x) <= 8 && y >= k.y - 39 && y <= k.y + 3) return true;
       return !k.take && x >= k.table.x - 2 && x <= k.table.x + 26 && y >= k.table.y - 20 && y <= k.table.y + 2;
     });
   }
-  const servePoint = (k) => (k.take ? [k.x + 16, k.y] : [k.table.x + 31, k.table.y + 1]);
+  const servePoint = (k) => (k.car ? [k.x - 22, LANE.top - 2] : k.take ? [k.x + 16, k.y] : [k.table.x + 31, k.table.y + 1]);
 
   // ---------- hjälpare ----------
   function hint(s2, x, y) { pops.add(x, y, s2, '#ffd23f'); play('click'); }
@@ -1159,6 +1166,10 @@ export function makeDay(G, opts = {}) {
           if (!k.tut) k.patience -= dt * pf;
           if (k.wrongShow && k.wrongShow.t > 0) k.wrongShow.t -= dt;
           if (k.patience <= 0) leaveAngry(k);
+        } else if (k.state === 'order') {   // bilen vid högtalaren väntar på att luckan blir ledig
+          if (!k.tut) k.patience -= dt * pf;
+          if (k.patience <= 0) leaveAngry(k);
+          else if (!customers.some((c) => c.car && c.spot === 0 && (c.state === 'walk' || c.state === 'sit'))) { k.spot = 0; k.state = 'walk'; k.path = walkPath(k); }
         } else if (k.state === 'eat') { k.eat -= dt; if (k.eat <= 0) leave(k); }
       }
       customers = customers.filter((k) => k.state !== 'gone');
@@ -1239,6 +1250,14 @@ export function makeDay(G, opts = {}) {
       }
       if (R && stageN >= 2) { const ws = cache.wetSign ||= paintWetSign(); list.push({ fy: 202, draw: () => ctx.drawImage(ws, 376 - 6, 202 - 16) });  }   // skylten till höger om TA MED-kön, utanför gångarna
       for (const k of customers) list.push({ fy: k.y, draw: () => {
+        if (k.car) {
+          const mv = k.state === 'walk' || k.state === 'leave', fr = mv ? (tm * 12 | 0) % 2 : 0, by = mv && (tm * 12 | 0) % 4 === 0 ? -1 : 0;
+          ctx.save(); ctx.beginPath(); ctx.rect(LANE.x0, 0, FW - LANE.x0, FH); ctx.clip();
+          ctx.drawImage(carSprite(k.id % 5, fr), Math.round(k.x) - 17, Math.round(k.y) - 17 + by);
+          ctx.restore();
+          if (k.angry > 0) angryCloud(ctx, Math.round(k.x), Math.round(k.y) - 34, k.angry);
+          return;
+        }
         const moving = k.state === 'walk' || k.state === 'leave';
         const withBag = !!k.bag && k.state === 'leave';
         const frame = withBag ? [7, 9, 8, 9][Math.floor(tm * 8.5 + k.id * 0.37) % 4] : moving ? WALK_SEQ[Math.floor(tm * 8.5 + k.id * 0.37) % 4] : k.take ? (Math.sin(tm * 1.7 + k.id) > 0.93 ? 4 : 0) : k.state === 'eat' ? 6 : 5;
@@ -1259,7 +1278,7 @@ export function makeDay(G, opts = {}) {
       if (glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.82 + Math.sin(tm * 1.3) * 0.12; ctx.drawImage(glow, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
       drawLights(ctx, stageN, tm, -1);
       drawParts(ctx);
-      for (const k of customers) if (k.state === 'sit') drawOrderBubble(ctx, k);
+      for (const k of customers) if (k.state === 'sit' || k.state === 'order') drawOrderBubble(ctx, k);
       for (const k of customers) if (k.say && k.state !== 'gone') drawSay(ctx, k.x, Math.round(k.y) - 37, k.say.s, Math.min(1, k.say.t / 0.3));
       if (hover && !closing) {
         const w = textW(SMALL, hover.name) + 4;
@@ -1324,13 +1343,14 @@ export function makeDay(G, opts = {}) {
     if (k.stomp > 0) { k.stomp -= dt; return; }   // stampar i golvet innan den går
     if (k.shakeAt && k.state === 'walk' && k.x <= FW - 16) { k.shakeAt = false; k.shake = 1.3; k.dir = 'down'; R?.shake(k.x, k.y); say(k, 'in'); }
     if (k.shake > 0) { k.shake -= dt; if (k.state === 'walk') return; }
-    const sp = (k.state === 'walk' ? 36 : 42) * dt, wp = k.path[0];
+    const sp = (k.car ? 58 : k.state === 'walk' ? 36 : 42) * dt, wp = k.path[0];
     if (wp) {
       const dx = wp[0] - k.x, dy = wp[1] - k.y, d = Math.hypot(dx, dy);
       k.dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
-      if (d <= sp) { k.x = wp[0]; k.y = wp[1]; k.path.shift(); if (!k.path.length) { if (k.state === 'walk') { k.state = 'sit'; k.dir = 'down'; } else k.state = 'gone'; } }
+      if (d <= sp) { k.x = wp[0]; k.y = wp[1]; k.path.shift(); if (!k.path.length) { if (k.state === 'walk') { k.state = k.car && k.spot === 1 ? 'order' : 'sit'; k.dir = k.car ? 'left' : 'down'; if (k.car && k.spot === 1) play('bell'); } else k.state = 'gone'; } }
       else { k.x += dx / d * sp; k.y += dy / d * sp; }
-    } else k.state = k.state === 'walk' ? 'sit' : 'gone';
+    } else k.state = k.state === 'walk' ? (k.car && k.spot === 1 ? 'order' : 'sit') : 'gone';
+    if (k.car) k.dir = 'left';
   }
 
   // ---------- för testerna (tools/play-test.mjs, tools/shot.mjs) ----------
@@ -1339,11 +1359,12 @@ export function makeDay(G, opts = {}) {
     time: () => tm,
     setTime(v) { tm = v; },
     calm() { custIn = 1e9; },
+    clearCustomers() { customers = []; },
     walkIn(wish = 0, takeAway = false) { const k = spawn(false, wish, takeAway, false); return k ? k.id : null; },
     regnSay(kind = 'mitt') { const k = customers.find((c) => c.state === 'eat' || (c.state === 'sit' && lowRow(c))); if (k) say(k, kind); return k ? k.say.s : null; },
     regn: () => ({ regn, n: R ? R._n() : null, wet: customers.filter((k) => k.wet > 0).length, say: customers.filter((k) => k.say).map((k) => k.say.s), shake: customers.filter((k) => k.shake > 0).length }),
     forceCustomer(wish = 0, takeAway = false, fries = false) { const k = spawn(true, wish, takeAway, fries); return k ? { id: k.id, wish: k.wish, take: k.take, fries: k.fries } : null; },
-    customers: () => customers.map((k) => ({ id: k.id, wish: k.wish, take: k.take, fries: k.fries, state: k.state, x: Math.round(k.x), y: Math.round(k.y), group: k.group, patience: +k.patience.toFixed(1) })),
+    customers: () => customers.map((k) => ({ id: k.id, wish: k.wish, take: k.take, car: !!k.car, spot: k.spot ?? null, fries: k.fries, state: k.state, x: Math.round(k.x), y: Math.round(k.y), group: k.group, patience: +k.patience.toFixed(1) })),
     recipe: (i) => ({ ...menu[i] }),
     spot(id) {
       if (id === 'grill' || id === 'grill0') return [SLOT_X[0], PATTY_Y];
@@ -1560,6 +1581,7 @@ export function makeDay(G, opts = {}) {
       if (c.l) { k.look = c.l; visit.looks.set(c.i, c.l); }
       k.tx = c.x; k.ty = c.y; k.dir = DIRS[c.d] || 'down'; k.state = c.s; k.wish = c.w; k.take = !!c.k; k.fries = !!c.f;
       if (k.take) k.spot = c.tb; else k.table = tables[c.tb] || tables[0];
+      k.car = DRV && k.take;
       if (!k.take && !k.table) k.take = true;
       k.patience = c.p; k.pmax = c.pm || 1; k.bag = c.b || null; k.eat = c.e || 0; k.served = c.sv || null; k.servedFries = !!c.sf;
       return k;
