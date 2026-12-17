@@ -537,6 +537,8 @@ export default {
     "Till startskärmen": "Zum Startbildschirm",
     "Klockan och gästerna väntar": "Uhr und Gäste warten",
     "I dag +{0}": "Heute +{0}",
+    "Inställningar": "Einstellungen",
+    "Språk": "Sprache",
   },
   idea: {
     "n_kyckling": "Hähnchenburger",

@@ -537,6 +537,8 @@ export default {
     "Till startskärmen": "Ke layar awal",
     "Klockan och gästerna väntar": "Jam dan tamu menunggu",
     "I dag +{0}": "Hari ini +{0}",
+    "Inställningar": "Pengaturan",
+    "Språk": "Bahasa",
   },
   idea: {
     "n_kyckling": "Burger Ayam",

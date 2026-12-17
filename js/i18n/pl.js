@@ -537,6 +537,8 @@ export default {
     "Till startskärmen": "Do ekranu startowego",
     "Klockan och gästerna väntar": "Zegar i goście czekają",
     "I dag +{0}": "Dziś +{0}",
+    "Inställningar": "Ustawienia",
+    "Språk": "Język",
   },
   idea: {
     "n_kyckling": "Burger z kurczakiem",

@@ -537,6 +537,8 @@ export default {
     "Till startskärmen": "Alkuruutuun",
     "Klockan och gästerna väntar": "Kello ja asiakkaat odottavat",
     "I dag +{0}": "Tänään +{0}",
+    "Inställningar": "Asetukset",
+    "Språk": "Kieli",
   },
   idea: {
     "n_kyckling": "Kanaburgeri",

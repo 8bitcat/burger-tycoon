@@ -537,6 +537,8 @@ export default {
     "Till startskärmen": "Écran d'accueil",
     "Klockan och gästerna väntar": "L'horloge et les clients attendent",
     "I dag +{0}": "Aujourd'hui +{0}",
+    "Inställningar": "Réglages",
+    "Språk": "Langue",
   },
   idea: {
     "n_kyckling": "Burger poulet",

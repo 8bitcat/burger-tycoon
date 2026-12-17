@@ -563,4 +563,6 @@ export const EN = {
   "Till startskärmen": "To the start screen",
   "Klockan och gästerna väntar": "The clock and the guests wait",
   "I dag +{0}": "Today +{0}",
+  "Inställningar": "Settings",
+  "Språk": "Language",
 };

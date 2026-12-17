@@ -537,6 +537,8 @@ export default {
     "Till startskärmen": "Naar het startscherm",
     "Klockan och gästerna väntar": "Klok en gasten wachten",
     "I dag +{0}": "Vandaag +{0}",
+    "Inställningar": "Instellingen",
+    "Språk": "Taal",
   },
   idea: {
     "n_kyckling": "Kipburger",

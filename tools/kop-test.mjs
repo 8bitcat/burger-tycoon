@@ -126,7 +126,7 @@ try {
 
   // köpen överlever «Börja om»
   await page.evaluate(() => { window.__pp.G.save.day = 3; window.__pp.G.persist(); window.__pp.G.goto('start'); });
-  await tap('new'); await tap('new');
+  await tap('sett'); await tap('new'); await tap('new');   // Börja om ligger i ⚙ sedan rapporten 17 dec
   await page.waitForFunction(() => window.__pp?.scene?.name === 'day');
   const K2 = await kop();
   check(K2.own?.gourmet && K2.own?.menu && K2.own?.starter, 'köpen ligger kvar efter «Börja om»');

@@ -21,6 +21,8 @@ function read() {
 export const kop = read();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ingen lagring */ } }
 export const owns = (k) => !!kop.own[k];
+// startpaketet som erbjudande (rapporten 17 dec, p3): kop.offerUntil sätts när erbjudandet visas, märket på Butik så länge det gäller
+export const starterOfferOn = () => !owns('starter') && (kop.offerUntil || 0) > Date.now();
 
 // main.js kopplar in den pågående sparfilen
 let getSave = () => null, saveNow = () => {};

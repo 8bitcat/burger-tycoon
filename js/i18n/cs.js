@@ -537,6 +537,8 @@ export default {
     "Till startskärmen": "Na úvodní obrazovku",
     "Klockan och gästerna väntar": "Hodiny i hosté počkají",
     "I dag +{0}": "Dnes +{0}",
+    "Inställningar": "Nastavení",
+    "Språk": "Jazyk",
   },
   idea: {
     "n_kyckling": "Kuřecí burger",

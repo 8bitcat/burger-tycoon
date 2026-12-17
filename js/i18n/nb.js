@@ -537,6 +537,8 @@ export default {
     "Till startskärmen": "Til startskjermen",
     "Klockan och gästerna väntar": "Klokka og gjestene venter",
     "I dag +{0}": "I dag +{0}",
+    "Inställningar": "Innstillinger",
+    "Språk": "Språk",
   },
   idea: {
     "n_kyckling": "Kyllingburger",

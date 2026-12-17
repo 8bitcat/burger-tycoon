@@ -537,6 +537,8 @@ export default {
     "Till startskärmen": "Başlangıç ekranına",
     "Klockan och gästerna väntar": "Saat ve misafirler bekliyor",
     "I dag +{0}": "Bugün +{0}",
+    "Inställningar": "Ayarlar",
+    "Språk": "Dil",
   },
   idea: {
     "n_kyckling": "Tavuk Burger",

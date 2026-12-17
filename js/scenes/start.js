@@ -12,6 +12,17 @@ import { play, isMuted, setMuted, isMusicOff, setMusicOff, music } from '../soun
 import { t, kr, LANG, LANGS, setLang, langName } from '../i18n.js';
 import { VERSION, APP_STORE_ID } from '../config.js';
 import { gcState, gcShow } from '../gamecenter.js';
+import { starterOfferOn as offerOn } from '../kop.js';
+// kugghjulet på ⚙ Inställningar (11×11)
+const gearIcon = () => cached('ikon-kugg', () => {
+  const G = grid(11, 11), c = 5;
+  for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) {
+    const dx = x - c, dy = y - c, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+    const tooth = Math.cos(a * 6) > 0.35 ? 5.4 : 4.1;
+    if (r <= tooth && r > 1.6) gset(G, x, y, r < 2.6 ? 0x6a5a48 : dx + dy < 0 ? 0x8a7a68 : 0x5a4a3a);
+  }
+  return gCanvas(outlined(G));
+});
 
 // «Fler spel från 8bitcat» (Carl 15 dec, Kontrolltornet «Dela + Fler spel»): listan kommer från
 // https://appar.8bitcat.io/flerspel via js/flerspel8.js (App Store direkt, bara våra spel som är ute, uppdateras av sig
@@ -104,7 +115,7 @@ const mysteryBox = () => cached('lada', () => {
 
 export function makeStart(G) {
   music('meny');
-  let tm = 0, confirmNew = 0, more = false, morePage = 0, moreMsg = '', moreMsgT = 0, langs = false, vopen = false, vMsgT = 0;
+  let tm = 0, confirmNew = 0, more = false, morePage = 0, moreMsg = '', moreMsgT = 0, langs = false, vopen = false, vMsgT = 0, sett = false;
   const vinter = vinterAktiv();   // Vinterrushen pågår (js/handelse.js): snö, julbelysning och knappen
   const openMore = () => { more = true; morePage = 0; moreMsgT = 0; hamtaFlerSpel(); };
   const street = makeStreet(COOK_LOOK, { vinter });
@@ -188,6 +199,25 @@ export function makeStart(G) {
     });
   }
 
+  // ⚙ Inställningar (rapporten 17 dec, u4): ljud, musik, språk, Game Center och Börja om
+  function drawSett(ctx) {
+    dim(ctx, 0.6);
+    ui.add('settblock', 0, 0, 384, 216);
+    const has = G.hasSave(), gc = gcState().available;
+    const n = 2 + (gc ? 1 : 0) + (has ? 1 : 0), w = 200, h = 40 + n * 25 + 8, x = (384 - w) >> 1, y = Math.max(8, (216 - h) >> 1), bw = w - 20, hw = (bw - 4) >> 1;
+    ctx.drawImage(chalkboard(w, h), x, y);
+    txt(ctx, t('Inställningar'), x + 10, y + 10, GOLD, { font: BIG });
+    btn(ctx, 's_close', x + w - 28, y + 5, 22, 20, '', { style: 'paper', icon: ICONS.cross });
+    let yy = y + 32;
+    btn(ctx, 'ljud', x + 10, yy, hw, 20, t('Ljud'), { style: 'paper', font: SMALL, icon: isMuted() ? ICONS.soundOff : ICONS.sound, sel: !isMuted() });
+    btn(ctx, 'musik', x + 14 + hw, yy, hw, 20, t('Musik'), { style: 'paper', font: SMALL, icon: isMusicOff() ? ICONS.noteOff : ICONS.note, sel: !isMusicOff() });
+    yy += 25;
+    btn(ctx, 'langs', x + 10, yy, bw, 20, t('Språk') + ': ' + langName().toUpperCase(), { style: 'paper', font: SMALL, icon: ICONS.globe });
+    yy += 25;
+    if (gc) { btn(ctx, 'gamecenter', x + 10, yy, bw, 20, 'Game Center', { style: 'paper', font: SMALL, icon: ICONS.trophy }); yy += 25; }
+    if (has) btn(ctx, 'new', x + 10, yy, bw, 20, confirmNew > 0 ? t('Säker? Tryck igen') : t('Börja om'), { style: confirmNew > 0 ? 'tomato' : 'paper', font: SMALL });
+  }
+
   function drawGift(ctx) {
     dim(ctx, 0.6);
     ui.add('gavablock', 0, 0, 384, 216);
@@ -259,35 +289,46 @@ export function makeStart(G) {
       // knapparna står på trottoaren framför pizzerian, så att skyltfönstret syns helt
       btn(ctx, 'play', 64, 187, 132, 24, has ? t('Fortsätt') : t('Spela'), { style: 'tomato', font: BIG, icon: ICONS.arrow, sub: has ? t('Dag {0}', G.save?.day ?? 1) : null });
       // spela ihop (vänner, besök och öppna ställen: js/scenes/flerspelare.js)
-      btn(ctx, 'flerspelare', 204, 187, 84, 12, t('Spela ihop'), { style: 'basil', font: SMALL, icon: ICONS.person });
-      if (has) btn(ctx, 'new', 204, 201, 84, 12, confirmNew > 0 ? t('Säker? Tryck igen') : t('Börja om'), { style: 'paper', font: SMALL });
-      btn(ctx, 'langs', 300, 200, 78, 13, langName().toUpperCase(), { style: 'paper', font: SMALL, icon: ICONS.globe });
+      // rapporten 17 dec (u4): knapparna 24–26 spelpixlar höga (≈ 44 punkter); ljud, musik, språk, Game Center och
+      // Börja om ligger i ⚙ Inställningar
+      btn(ctx, 'flerspelare', 204, 187, 84, 24, t('Spela ihop'), { style: 'basil', font: SMALL, icon: ICONS.person });
       if (vinter) {
-        // Vinterrushen: knappen ovanför språkknappen, pricken när dagens vintergåva väntar
-        btn(ctx, 'vinter', 300, 185, 78, 13, fit(ht('namn'), 64), { style: 'basil', font: SMALL, icon: flake() });
-        if (has && !gavaTagen(G.save) && (tm * 2 | 0) % 2 === 0) { ctx.fillStyle = INK; ctx.fillRect(374, 183, 6, 6); ctx.fillStyle = '#ffd23f'; ctx.fillRect(375, 184, 4, 4); }
+        // Vinterrushen: pricken när dagens vintergåva väntar
+        btn(ctx, 'vinter', 296, 187, 82, 24, fit(ht('namn'), 66), { style: 'basil', font: SMALL, icon: flake() });
+        if (has && !gavaTagen(G.save) && (tm * 2 | 0) % 2 === 0) { ctx.fillStyle = INK; ctx.fillRect(374, 185, 6, 6); ctx.fillStyle = '#ffd23f'; ctx.fillRect(375, 186, 4, 4); }
       }
-      txt(ctx, VERSION, 6, 206, '#8a8690');
-      btn(ctx, 'more', 6, 6, 58, 14, t('Fler spel'), { style: 'paper', font: SMALL });
-      btn(ctx, 'ljud', 68, 6, 18, 14, '', { style: 'paper', icon: isMuted() ? ICONS.soundOff : ICONS.sound });
-      btn(ctx, 'butik', 90, 6, 48, 14, t('Butik'), { style: 'paper', font: SMALL, icon: ICONS.coin });
-      // Game Center (1.1): bara i appen, när Game Center finns – topplistor och prestationer i Apples egen ruta
-      // musik av/på för sig (1.1.3), under ljudknappen; Game Center till vänster om den, så att burgarskylten på taket står fri
-      btn(ctx, 'musik', 68, 24, 18, 14, '', { style: 'paper', icon: isMusicOff() ? ICONS.noteOff : ICONS.note });
-      if (gcState().available) btn(ctx, 'gamecenter', 46, 24, 18, 14, '', { style: 'paper', icon: ICONS.trophy });
+      txt(ctx, VERSION, 6, 205, '#8a8690');
+      btn(ctx, 'butik', 4, 4, 60, 26, t('Butik'), { style: 'paper', font: SMALL, icon: ICONS.coin });
+      if (offerOn()) {   // startpaketet gäller just nu: ett märke på Butik
+        ctx.fillStyle = INK; ctx.fillRect(55, 1, 12, 10); ctx.fillStyle = '#d9433b'; ctx.fillRect(56, 2, 10, 8);
+        ctx.fillStyle = '#fff8ec'; ctx.fillRect(60, 3, 2, 4); ctx.fillRect(60, 8, 2, 1);
+      }
+      btn(ctx, 'sett', 68, 4, 26, 26, '', { style: 'paper', icon: gearIcon() });
+      btn(ctx, 'more', 4, 34, 90, 18, t('Fler spel'), { style: 'paper', font: SMALL });
       if (has) {
         const g = gift();
         // högra hörnet, så att neonskylten på taket står fri; sviten med lågan under knappen
-        btn(ctx, 'gava', 316, 6, 62, 14, t('Dagens gåva'), { style: g.ready ? 'tomato' : 'paper', font: SMALL });
-        if (g.ready && (tm * 2 | 0) % 2 === 0) { ctx.fillStyle = INK; ctx.fillRect(374, 4, 6, 6); ctx.fillStyle = '#ffd23f'; ctx.fillRect(375, 5, 4, 4); }   // pricken
-        if (g.run > 0) { ctx.drawImage(flame(), 318, 23); txt(ctx, String(g.run), 327, 25, '#ffd23f', { font: BIG }); }
+        btn(ctx, 'gava', 298, 4, 80, 26, t('Dagens gåva'), { style: g.ready ? 'tomato' : 'paper', font: SMALL });
+        if (g.ready && (tm * 2 | 0) % 2 === 0) { ctx.fillStyle = INK; ctx.fillRect(374, 2, 6, 6); ctx.fillStyle = '#ffd23f'; ctx.fillRect(375, 3, 4, 4); }   // pricken
+        if (g.run > 0) { ctx.drawImage(flame(), 300, 34); txt(ctx, String(g.run), 309, 36, '#ffd23f', { font: BIG }); }
       }
       if (more) drawMore(ctx);
       if (gopen) drawGift(ctx);
       if (langs) drawLangs(ctx);
       if (vopen) drawVinter(ctx);
+      if (sett) drawSett(ctx);
     },
     click(r) {
+      if (sett) {
+        if (r.id === 's_close') { sett = false; play('click'); }
+        else if (r.id === 'ljud') { setMuted(!isMuted()); play('click'); }
+        else if (r.id === 'musik') { setMusicOff(!isMusicOff()); play('click'); }
+        else if (r.id === 'langs') { sett = false; langs = true; play('click'); }
+        else if (r.id === 'gamecenter') { play('click'); G.st8?.('gamecenter'); gcShow('dashboard'); }
+        else if (r.id === 'new') { if (confirmNew > 0) { play('click'); sett = false; G.newGame(); } else { confirmNew = 2.5; play('tap'); } }
+        return;
+      }
+      if (r.id === 'sett') { sett = true; confirmNew = 0; play('click'); G.st8?.('installningar'); return; }
       if (vopen) {
         if (r.id === 'closevinter') { vopen = false; play('click'); }
         else if (r.id === 'vgava') {
@@ -334,7 +375,7 @@ export function makeStart(G) {
         else { confirmNew = 2.5; play('tap'); }
       }
     },
-    key(code) { if (vopen) { if (code === 'Escape') vopen = false; return; } if (langs) { if (code === 'Escape') langs = false; return; } if (gopen) { if (code === 'Escape') gopen = false; return; } if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
-    _debug: { openMore, moreList: () => moreList, dela: () => delaSpelet(t('Stek burgare och driv ditt eget diner i Burger Tycoon!')), closeMore() { more = false; }, openLangs() { langs = true; }, closeLangs() { langs = false; }, openVinter() { vopen = true; }, closeVinter() { vopen = false; }, vinter: () => ({ aktiv: vinter, open: vopen, snow: street._debug.flakes.length }), openGift() { gopen = true; got = null; }, closeGift() { gopen = false; }, muted: () => isMuted(), musicOff: () => isMusicOff() },
+    key(code) { if (sett) { if (code === 'Escape') sett = false; return; } if (vopen) { if (code === 'Escape') vopen = false; return; } if (langs) { if (code === 'Escape') langs = false; return; } if (gopen) { if (code === 'Escape') gopen = false; return; } if (more) { if (code === 'Escape') more = false; return; } if (code === 'Enter' || code === 'Space') G.startGame(); },
+    _debug: { openSett() { sett = true; }, closeSett() { sett = false; }, openMore, moreList: () => moreList, dela: () => delaSpelet(t('Stek burgare och driv ditt eget diner i Burger Tycoon!')), closeMore() { more = false; }, openLangs() { langs = true; }, closeLangs() { langs = false; }, openVinter() { vopen = true; }, closeVinter() { vopen = false; }, vinter: () => ({ aktiv: vinter, open: vopen, snow: street._debug.flakes.length }), openGift() { gopen = true; got = null; }, closeGift() { gopen = false; }, muted: () => isMuted(), musicOff: () => isMusicOff() },
   };
 }
