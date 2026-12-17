@@ -575,4 +575,5 @@ export const EN = {
   "Bränd! Ta av och släng": "Burnt! Take it off and bin it",
   "POMMES": "FRIES",
   "Sänk korgen, lyft när den är gyllene": "Lower the basket, lift it when golden",
+  "Ny lokal: {0}": "New place: {0}",
 };

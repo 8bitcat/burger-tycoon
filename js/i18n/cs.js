@@ -549,6 +549,7 @@ export default {
     "Bränd! Ta av och släng": "Spálené! Sundej a vyhoď",
     "POMMES": "HRANOLKY",
     "Sänk korgen, lyft när den är gyllene": "Ponoř koš, vytáhni až zezlátne",
+    "Ny lokal: {0}": "Nový podnik: {0}",
   },
   idea: {
     "n_kyckling": "Kuřecí burger",

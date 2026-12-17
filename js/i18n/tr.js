@@ -549,6 +549,7 @@ export default {
     "Bränd! Ta av och släng": "Yandı! Al ve at",
     "POMMES": "PATATES",
     "Sänk korgen, lyft när den är gyllene": "Sepeti indir, altın rengi olunca kaldır",
+    "Ny lokal: {0}": "Yeni mekân: {0}",
   },
   idea: {
     "n_kyckling": "Tavuk Burger",

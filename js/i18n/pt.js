@@ -549,6 +549,7 @@ export default {
     "Bränd! Ta av och släng": "Queimou! Tire e jogue fora",
     "POMMES": "FRITAS",
     "Sänk korgen, lyft när den är gyllene": "Baixe o cesto, tire quando dourar",
+    "Ny lokal: {0}": "Novo local: {0}",
   },
   idea: {
     "n_kyckling": "Burger de Frango",

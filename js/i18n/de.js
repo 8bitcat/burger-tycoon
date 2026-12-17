@@ -549,6 +549,7 @@ export default {
     "Bränd! Ta av och släng": "Verbrannt! Runter und weg",
     "POMMES": "POMMES",
     "Sänk korgen, lyft när den är gyllene": "Korb runter, hoch wenn goldbraun",
+    "Ny lokal: {0}": "Neues Lokal: {0}",
   },
   idea: {
     "n_kyckling": "Hähnchenburger",

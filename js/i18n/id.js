@@ -549,6 +549,7 @@ export default {
     "Bränd! Ta av och släng": "Gosong! Angkat dan buang",
     "POMMES": "KENTANG",
     "Sänk korgen, lyft när den är gyllene": "Turunkan keranjang, angkat saat keemasan",
+    "Ny lokal: {0}": "Tempat baru: {0}",
   },
   idea: {
     "n_kyckling": "Burger Ayam",

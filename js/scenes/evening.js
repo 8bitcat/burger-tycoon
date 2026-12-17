@@ -1,7 +1,8 @@
 // KVÄLLEN: bokstavstavlan på dinerväggen. Flikar till vänster: dagens kvitto, grossisten, menyn och lokalen.
 // Under dem anställ-kvittot med sina två mätare och den stora ketchupröda knappen «Nästa dag».
 // Allt ritas i canvas i spelets formspråk (ui.js).
-import { personSprite } from '../core/people.js';
+import { personSprite, drawPerson, makeLook } from '../core/people.js';
+import { WALK_SEQ } from '../walker.js';
 import { BIG, SMALL } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, fit, wrap, card, chalkboard, brickWall, meter, stars, groupIcon, ICONS, dim, CHALK, CHALK_DIM, GOLD, INK } from '../ui.js';
 import { burgerSprite, perfect, ingIcon } from '../burger-art.js';
@@ -15,7 +16,7 @@ import { cashierLook as waiterLook, chefLook, nameOf } from './day.js';
 import { play, music } from '../sound.js';
 import { t, kr } from '../i18n.js';
 import { ht } from '../handelse.js';
-import { paintRoom } from '../room.js';
+import { paintRoom, paintBench, paintTable, paintChair, paintDecor, lampGlow, drawLights, TABLES_ALL, AISLE_Y } from '../room.js';
 // nästa lokal som en liten bild (rapporten 17 dec, u8): rummet målat en gång och nedskalat till en fjärdedel
 const thumbs = {};
 function roomThumb(stage, menu) {
@@ -24,6 +25,26 @@ function roomThumb(stage, menu) {
   const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(big, 0, 0, 384, 216, 0, 0, 96, 54);
   return (thumbs[stage] = c);
 }
+
+// hela lokalen som en bild (rummet, bänken, skylten, borden och stolarna) till avtäckningen av en ny lokal
+const scenes = {};
+function roomScene(stage, menu) {
+  if (scenes[stage]) return scenes[stage];
+  const c = document.createElement('canvas'); c.width = 384; c.height = 216;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.drawImage(paintRoom(stage, menu), 0, 0);
+  g.drawImage(paintBench(stage), 0, 0);
+  const D = paintDecor(stage), ti = paintTable(stage), ch = paintChair(stage);
+  const items = TABLES_ALL.slice(0, STAGES[stage - 1].tables).flatMap((tb) => [
+    { fy: tb.sy - 0.5, f: () => g.drawImage(ch, tb.sx - 8, tb.sy - 24) }, { fy: tb.y, f: () => g.drawImage(ti, tb.x, tb.y - ti.height) }]);
+  if (D?.sign) items.push({ fy: 208, f: () => g.drawImage(D.sign, D.signAt[0], D.signAt[1]) });
+  for (const e of D?.extra || []) items.push({ fy: e.fy, f: () => g.drawImage(e.img, e.at[0], e.at[1]) });
+  items.sort((a, b) => a.fy - b.fy).forEach((i) => i.f());
+  return (scenes[stage] = c);
+}
+// Avtäckningen (rapporten 17 dec, del 22 och 28): kameran glider från den gamla lokalen till den nya, neonen tänds och
+// de första gästerna kommer in. Sedan kortet med det nya. Ett tryck hoppar fram till kortet.
+const REVEAL_END = 4.6;
 
 const TABS = [['dagen', 'Dagen'], ['grossist', 'Grossisten'], ['meny', 'Menyn'], ['lokal', 'Lokalen']];
 const X0 = 96, Y0 = 26;
@@ -377,8 +398,49 @@ export function makeEvening(G, opts = {}) {
     }
     btn(ctx, 'closeov', x + w / 2 - 40, y + h - 28, 80, 20, ht('ok'), { style: 'basil', font: BIG });
   }
+  function drawReveal(ctx) {
+    const r = tm - overlay.t0, A = roomScene(overlay.from, s.menu), B = roomScene(overlay.to, s.menu);
+    const pan = Math.max(0, Math.min(1, (r - 0.6) / 1.2)), e = pan * pan * (3 - 2 * pan), off = Math.round(384 * e);
+    if (off < 384) ctx.drawImage(A, -off, 0);
+    if (off > 0) {   // den nya lokalen är mörk tills neonen tänds
+      ctx.drawImage(B, 384 - off, 0);
+      const dark = r < 2.1 ? 0.62 : Math.max(0, 0.62 * (1 - (r - 2.1) / 0.9));
+      if (dark > 0) { ctx.fillStyle = `rgba(10,8,22,${dark.toFixed(3)})`; ctx.fillRect(384 - off, 0, off, 216); }
+    }
+    if (r >= 1.8) {
+      const on = r >= 2.0 && !(r < 2.5 && (r * 14 | 0) % 3 === 0);   // neonen hackar till innan den tänds
+      if (on) {
+        const glow = lampGlow(overlay.to);
+        if (glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85; ctx.drawImage(glow, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+        drawLights(ctx, overlay.to, tm, -1);
+      }
+      // de första gästerna går in till borden
+      for (const q of overlay.guests) {
+        const a = r - q.at; if (a < 0) continue;
+        const tx = q.tb.x - 10, d1 = 384 + 12 - tx, d2 = AISLE_Y - q.tb.sy, sp = 60, w = a * sp;
+        let x, y, dir;
+        if (w < d1) { x = 384 + 12 - w; y = AISLE_Y; dir = 'left'; }
+        else if (w < d1 + Math.abs(d2)) { x = tx; y = AISLE_Y - Math.sign(d2) * (w - d1); dir = d2 > 0 ? 'up' : 'down'; }
+        else { x = Math.min(q.tb.sx, tx + (w - d1 - Math.abs(d2))); y = q.tb.sy; dir = x >= q.tb.sx ? 'down' : 'right'; }
+        const moving = !(x >= q.tb.sx && y === q.tb.sy);
+        drawPerson(ctx, x, y, q.look, dir, moving ? WALK_SEQ[Math.floor(tm * 8.5 + q.at) % 4] : 5);
+      }
+    }
+    // namnet på den nya lokalen
+    if (r > 0.3) {
+      const label = t('Ny lokal: {0}', t(overlay.name)), w = tw(label, BIG) + 16, x = Math.max(2, 112 - (w >> 1));   // över fläkten, vid sidan av neonskylten
+      ctx.fillStyle = INK; ctx.fillRect(x - 1, 23, w + 2, 15); ctx.fillStyle = '#7a1a22'; ctx.fillRect(x, 24, w, 13);
+      txt(ctx, label, x + (w >> 1), 27, GOLD, { font: BIG, align: 'center' });
+    }
+    if (r >= REVEAL_END - 0.4) dim(ctx, Math.min(0.55, (r - REVEAL_END + 0.4) / 0.4 * 0.55));
+    ui.add('skipreveal', 0, 0, 384, 216);
+  }
   function drawUpgradeOverlay(ctx) {
-    dim(ctx, 0.65);
+    if (overlay.kind === 'upgrade' && overlay.t0 != null) {
+      if (tm - overlay.t0 < REVEAL_END) { drawReveal(ctx); return; }
+      ctx.drawImage(roomScene(overlay.to, s.menu), 0, 0);
+      dim(ctx, 0.55);
+    } else dim(ctx, 0.65);
     const x = 62, y = 40, w = 260, h = 140;
     card(ctx, x, y, w, h, { tape: true, tint: 0xfff6dc });
     txt(ctx, t('Grattis!'), x + w / 2, y + 12, '#b8281e', { font: BIG, align: 'center' });
@@ -404,6 +466,11 @@ export function makeEvening(G, opts = {}) {
         if (n > starsPlayed && tab === 'dagen') { starsPlayed = n; play('ok'); }
         if (!cashPlayed && delta > 0 && it >= FLY_AT + FLY_T) { cashPlayed = true; play('cash'); }
         if (it > FLY_AT + FLY_T + 0.4) it = 99;
+      }
+      if (overlay?.kind === 'upgrade' && overlay.t0 != null) {
+        const r = tm - overlay.t0;
+        if (r >= 2.0 && !overlay.buzz) { overlay.buzz = true; play('buzz'); }
+        if (r >= 2.5 && !overlay.door) { overlay.door = true; play('door'); }
       }
     },
     draw(ctx) {
@@ -439,6 +506,7 @@ export function makeEvening(G, opts = {}) {
       const id = r.id;
       if (it < 50) { it = 99; starsPlayed = R0?.stars || 0; if (delta > 0 && !cashPlayed) { cashPlayed = true; play('cash'); } }
       if (overlay) {
+        if (id === 'skipreveal') { overlay.t0 = tm - REVEAL_END; return; }
         if (id === 'closehire' || id === 'closeov') { overlay = null; play('click'); }
         else if (id.startsWith('hireapp:')) {
           if (hire(s, r.data)) {
@@ -462,11 +530,11 @@ export function makeEvening(G, opts = {}) {
       else if (id.startsWith('del:')) { removeMenuBurger(s, r.data); G.persist(); play('chalk'); }
       else if (id === 'buyslot') { if (buySlot(s)) { G.persist(); play('cash'); say(t('Ny menyplats! {0} av {1}', menuSlots(s), MENU_MAX)); G.st8?.('menyplats_' + menuSlots(s)); } else play('fel'); }
       else if (id === 'kassapase') { G.st8?.('lokal_kassapase'); G.openShop?.('lokal'); }
-      else if (id === 'upgrade') { const nx = nextStage(s); if (upgradeStage(s)) { G.persist(); play('fanfare'); overlay = { kind: 'upgrade', name: nx.name }; G.st8?.('lokal_' + s.stage); } }
+      else if (id === 'upgrade') { const nx = nextStage(s), from = s.stage; if (upgradeStage(s)) { G.persist(); play('fanfare'); overlay = { kind: 'upgrade', name: nx.name, from, to: s.stage, t0: tm, guests: [0, 1, 2].map((i) => ({ look: makeLook(Math.random), tb: TABLES_ALL[i % STAGES[s.stage - 1].tables], at: 2.5 + i * 0.45 })) }; G.st8?.('lokal_' + s.stage); } }
       else if (id === '__disabled') play('fel');
     },
     key(code) { if (code === 'Enter' && !overlay) G.goto('day'); if (code === 'Escape' && overlay) overlay = null; },
-    _debug: { count: () => ({ it: +Math.min(it, 99).toFixed(2), delta, cash0, cash: s.cash }), skip() { it = 99; }, overlay: () => overlay?.kind || null, setTab(v) { tab = v; }, openHire(role) { overlay = { kind: 'hire' }; hireRole = role || null; }, close() { overlay = null; }, tab: () => tab },
+    _debug: { reveal: () => (overlay?.kind === 'upgrade' && overlay.t0 != null ? +(tm - overlay.t0).toFixed(2) : null), count: () => ({ it: +Math.min(it, 99).toFixed(2), delta, cash0, cash: s.cash }), skip() { it = 99; }, overlay: () => overlay?.kind || null, setTab(v) { tab = v; }, openHire(role) { overlay = { kind: 'hire' }; hireRole = role || null; }, close() { overlay = null; }, tab: () => tab },
   };
 }
 export { STAGES, ING };

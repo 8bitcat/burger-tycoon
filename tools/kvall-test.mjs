@@ -56,6 +56,20 @@ try {
   await page.evaluate(() => window.__pp.G.goto('evening', { tab: 'dagen' }));
   await sleep(100);
   ok((await C()).it === 99, 'kvällen från designern visar slutsiffrorna direkt');
+  // ---- ny lokal: kameran glider, neonen tänds, gästerna kommer (del 22 och 28)
+  await page.evaluate(() => { const s = window.__pp.G.save; s.happyTotal = 999; s.cash = 99999; window.__pp.scene._debug.setTab('lokal'); });
+  await sleep(100);
+  await page.evaluate(() => { const r = window.__pp.ui.all().find((q) => q.id === 'upgrade'); window.__pp.scene.click(r); });
+  const R = () => page.evaluate(() => window.__pp.scene._debug.reveal());
+  ok((await R()) !== null && (await page.evaluate(() => window.__pp.G.save.stage)) === 2, 'Bygg om startar avtäckningen av Hörndinern');
+  await sleep(1100); await shot('lokal-glider');
+  await sleep(1100); await shot('lokal-neon');
+  await sleep(1300); await shot('lokal-gaster');
+  await sleep(1300);
+  ok((await R()) > 4.6 && !!(await page.evaluate(() => window.__pp.ui.all().find((q) => q.id === 'closeov'))), 'kortet med det nya kommer efter avtäckningen');
+  await shot('lokal-kort');
+  await page.evaluate(() => { const r = window.__pp.ui.all().find((q) => q.id === 'closeov'); window.__pp.scene.click(r); });
+  ok((await page.evaluate(() => window.__pp.scene._debug.overlay())) === null, 'Härligt! stänger');
 } catch (e) { fel.push(String(e)); console.log('FEL  ' + e.stack); }
 ok(errs.length === 0, `inga sidfel ${errs.slice(0, 3).join(' | ')}`);
 await b.close();

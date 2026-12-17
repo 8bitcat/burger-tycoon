@@ -549,6 +549,7 @@ export default {
     "Bränd! Ta av och släng": "¡Quemada! Sácala y tírala",
     "POMMES": "PATATAS",
     "Sänk korgen, lyft när den är gyllene": "Baja la cesta, súbela cuando esté dorada",
+    "Ny lokal: {0}": "Nuevo local: {0}",
   },
   idea: {
     "n_kyckling": "Burger de pollo",

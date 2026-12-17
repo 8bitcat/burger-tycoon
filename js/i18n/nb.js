@@ -549,6 +549,7 @@ export default {
     "Bränd! Ta av och släng": "Brent! Ta av og kast",
     "POMMES": "POMMES FRITES",
     "Sänk korgen, lyft när den är gyllene": "Senk kurven, løft når den er gyllen",
+    "Ny lokal: {0}": "Nytt sted: {0}",
   },
   idea: {
     "n_kyckling": "Kyllingburger",

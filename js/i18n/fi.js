@@ -549,6 +549,7 @@ export default {
     "Bränd! Ta av och släng": "Palanut! Ota pois ja heitä",
     "POMMES": "RANSKALAISET",
     "Sänk korgen, lyft när den är gyllene": "Laske kori, nosta kun kullanruskea",
+    "Ny lokal: {0}": "Uusi paikka: {0}",
   },
   idea: {
     "n_kyckling": "Kanaburgeri",

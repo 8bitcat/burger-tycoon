@@ -549,6 +549,7 @@ export default {
     "Bränd! Ta av och släng": "Bruciato! Toglilo e buttalo",
     "POMMES": "PATATINE",
     "Sänk korgen, lyft när den är gyllene": "Cala il cestello, alzalo quando è dorato",
+    "Ny lokal: {0}": "Nuovo locale: {0}",
   },
   idea: {
     "n_kyckling": "Burger di pollo",

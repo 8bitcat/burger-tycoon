@@ -549,6 +549,7 @@ export default {
     "Bränd! Ta av och släng": "Brûlé ! Retire et jette",
     "POMMES": "FRITES",
     "Sänk korgen, lyft när den är gyllene": "Baisse le panier, remonte-le doré",
+    "Ny lokal: {0}": "Nouveau local : {0}",
   },
   idea: {
     "n_kyckling": "Burger poulet",

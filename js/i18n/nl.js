@@ -549,6 +549,7 @@ export default {
     "Bränd! Ta av och släng": "Verbrand! Eraf en weg",
     "POMMES": "FRIET",
     "Sänk korgen, lyft när den är gyllene": "Mand erin, eruit als goudbruin",
+    "Ny lokal: {0}": "Nieuwe zaak: {0}",
   },
   idea: {
     "n_kyckling": "Kipburger",
