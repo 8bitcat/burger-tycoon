@@ -66,6 +66,10 @@ export function makeDay(G, opts = {}) {
   const KF = kitchenFx(s);   // köket: snabbare häll, större fritös, värmelampa, kassaapparat (rapporten 17 dec, s2)
   const WARM_MAX = KF.warmMax, FRY_BATCH = KF.fryBatch;
   const DRV = !!st.drive;
+  // milkshakemaskinen (rapporten 17 dec, s4): från Hörndinern, på golvet vid pelaren. Tryck = gör en milkshake (3,5 s),
+  // tryck med brickan/påsen = ställ en färdig på den. Högst två färdiga åt gången.
+  const HAS_SHAKE = stageN >= 2, SHAKE = { x: 274, y0: 80, y1: 107, stand: [255, 104] }, SHAKE_T = 3.5, SHAKE_PRICE = 25;
+  const shake = { t: -1, ready: 0 };
   // dagens uppdrag (rapporten 17 dec, s3): kort i början av dagen, i pausen, och en puff när ett mål blir klart
   const QUESTS = gast || demo || besok ? [] : questsFor(s);
   const questDone = new Set(), qDay = s.day;
@@ -99,6 +103,7 @@ export function makeDay(G, opts = {}) {
     ...tables.filter((tb) => tb.y > AISLE_Y).map((tb) => [tb.x - BUBBLE_W - 4, AISLE_Y, tb.x - 1, FH]),
     ...(DRV ? [] : TAKE.map((sp) => [sp.x - BUBBLE_W - 10, AISLE_Y + 12, sp.x - 7, FH])),
   ];
+  if (HAS_SHAKE) obstacles.push([SHAKE.x - 12, 79, SHAKE.x + 13, SHAKE.y1 + 1]);
   if (stageN === 1) obstacles.push([0, ISL.base, 262, FH], [287, 80, 291, 94], [367, 80, 371, 94]);   // vagnens kaross och skyltstolparna
   walker.setObstacles(obstacles);
   const pops = makePops();
@@ -228,7 +233,7 @@ export function makeDay(G, opts = {}) {
     if (tk && !sps.length) tk = false;
     if (!tk && !tbs.length) tk = true;
     const pat = (tk ? 52 : 58) + (st.patience || 0) - 6 * Math.min(1, dayT() / DAY_LEN);
-    const k = { look: lookFor(group), group, take: tk, wish: kind, fries: fries ?? wantsFries(group), patience: pat, pmax: pat, eat: 0, id: seq++, dir: 'left', state: 'walk', x: FW + 12, y: AISLE_Y };
+    const k = { look: lookFor(group), group, take: tk, wish: kind, fries: fries ?? wantsFries(group), drink: HAS_SHAKE && !gast && wish == null && Math.random() < (group === 'barn' ? 0.5 : 0.28), patience: pat, pmax: pat, eat: 0, id: seq++, dir: 'left', state: 'walk', x: FW + 12, y: AISLE_Y };
     if (tk) k.spot = sps[(Math.random() * sps.length) | 0]; else k.table = tbs[(Math.random() * tbs.length) | 0];
     if (tk && DRV) { k.car = true; k.x = FW + 22; k.y = LANE.y; }
     k.path = walkPath(k);
@@ -417,6 +422,45 @@ export function makeDay(G, opts = {}) {
     if (warm <= 0) { hint(t('Värmelådan är tom'), (WARM.x0 + WARM.x1) >> 1, 60); play('tom'); return; }
     warm--; carry.fries = true; play('click'); work();
   }
+  function actShake() {
+    walker.dir = 'right';
+    if (carry && carry.k === 'burger' && carry.on) {
+      if (carry.drink) { hint(t('Milkshake finns redan'), SHAKE.x, SHAKE.y0 - 6); return; }
+      if (shake.ready <= 0) { hint(shake.t >= 0 ? t('Vänta, milkshaken mixas') : t('Gör en milkshake först'), SHAKE.x, SHAKE.y0 - 6); return; }
+      shake.ready--; carry.drink = true; play('click'); work(); return;
+    }
+    if (carry) { hint(t('Händerna är fulla'), SHAKE.x, SHAKE.y0 - 6); return; }
+    if (shake.t >= 0) { hint(t('Vänta, milkshaken mixas'), SHAKE.x, SHAKE.y0 - 6); return; }
+    if (shake.ready >= 2) { hint(t('Två milkshakes står klara'), SHAKE.x, SHAKE.y0 - 6); return; }
+    shake.t = 0; play('fryin'); work();
+  }
+  function drawShake(ctx) {
+    const x0 = SHAKE.x - 11, OUT = '#2a1c1e';
+    ctx.fillStyle = 'rgba(30,20,24,.3)'; ctx.fillRect(x0, SHAKE.y1, 24, 2);
+    // disken: krom ovanpå, röd front
+    ctx.fillStyle = OUT; ctx.fillRect(x0 - 1, 95, 25, 13);
+    ctx.fillStyle = '#e8eef2'; ctx.fillRect(x0, 96, 23, 1); ctx.fillStyle = '#c4ccd4'; ctx.fillRect(x0, 97, 23, 1);
+    ctx.fillStyle = '#d8392c'; ctx.fillRect(x0, 98, 23, 9); ctx.fillStyle = '#f06a5a'; ctx.fillRect(x0, 98, 1, 9); ctx.fillStyle = '#b82820'; ctx.fillRect(x0 + 22, 98, 1, 9);
+    ctx.fillStyle = '#fff8ec'; ctx.fillRect(x0 + 3, 101, 17, 1);
+    // maskinen
+    const mx = SHAKE.x - 6;
+    ctx.fillStyle = OUT; ctx.fillRect(mx - 1, 79, 14, 17);
+    ctx.fillStyle = '#f28ab8'; ctx.fillRect(mx, 80, 12, 3); ctx.fillStyle = '#ffb8d8'; ctx.fillRect(mx, 80, 12, 1);
+    ctx.fillStyle = '#c4ccd4'; ctx.fillRect(mx, 83, 12, 12); ctx.fillStyle = '#e8eef2'; ctx.fillRect(mx, 83, 2, 12); ctx.fillStyle = '#8e98a4'; ctx.fillRect(mx + 10, 83, 2, 12);
+    ctx.fillStyle = '#5a6068'; ctx.fillRect(mx + 3, 88, 6, 6);   // facket där bägaren står
+    const spin = shake.t >= 0 ? (tm * 20 | 0) % 2 : 0;
+    ctx.fillStyle = '#8e98a4'; ctx.fillRect(mx + 5 + spin, 84, 2, 6);
+    const cup = (cx, cy, fill = 1) => {
+      ctx.fillStyle = OUT; ctx.fillRect(cx - 1, cy - 1, 6, 8);
+      ctx.fillStyle = '#fff8ec'; ctx.fillRect(cx, cy, 4, 6);
+      const h = Math.round(5 * fill); ctx.fillStyle = '#f28ab8'; ctx.fillRect(cx, cy + 6 - h, 4, h);
+      if (fill >= 1) { ctx.fillStyle = '#fff8ec'; ctx.fillRect(cx + 1, cy - 2, 2, 1); ctx.fillStyle = '#d8392c'; ctx.fillRect(cx + 2, cy - 4, 1, 2); }   // grädde och sugrör
+    };
+    if (shake.t >= 0) cup(mx + 4, 88, Math.min(1, shake.t / SHAKE_T));
+    if (shake.ready >= 1) cup(x0 + 1, 89);
+    if (shake.ready >= 2) cup(x0 + 18, 89);
+    if (shake.t >= 0) { const w = 20, f = Math.min(1, shake.t / SHAKE_T); ctx.fillStyle = OUT; ctx.fillRect(SHAKE.x - 11, 73, w + 2, 4); ctx.fillStyle = '#5a4a40'; ctx.fillRect(SHAKE.x - 10, 74, w, 2); ctx.fillStyle = '#f28ab8'; ctx.fillRect(SHAKE.x - 10, 74, Math.round(w * f), 2); }
+  }
   function actVessel(kind) {
     walker.dir = 'up';
     const x = kind === 'bricka' ? PASS.trays : PASS.paper;
@@ -452,6 +496,7 @@ export function makeDay(G, opts = {}) {
       if (x >= PASS.x0 && x < PASS.x1 && y >= 40) return x < PASS.x0 + 26 ? { k: 'bricka', name: t('Brickor') } : { k: 'pase', name: t('Påsar') };
     }
     if (y >= 78 && y < 99 && x >= 1 && x < 23) return { k: 'sopor', name: t('Soptunnan') };
+    if (HAS_SHAKE && y >= SHAKE.y0 - 4 && y < SHAKE.y1 + 2 && x >= SHAKE.x - 12 && x < SHAKE.x + 13) return { k: 'shake', name: shake.t >= 0 ? t('Milkshaken mixas') : shake.ready ? t('Milkshake ({0})', shake.ready) : t('Milkshakemaskinen') };
     if (y >= 100 && y < ISL.base + 1 && x >= ISL.x0 && x < ISL.x1) {
       if (Math.abs(x - WS.x) <= 12) return { k: 'bank', name: board ? t('Burgaren') : t('Skärbrädan') };
       let best = null, bd = 99;
@@ -487,6 +532,13 @@ export function makeDay(G, opts = {}) {
       }
       walker.walkTo(x, GRILL_Y, () => actVessel(sn.k));
     } else if (sn.k === 'sopor') walker.walkTo(26, 100, actTrash);
+    else if (sn.k === 'shake') {
+      if (!carry && board?.hasPatty) {   // färdig burgare på brädan: ta den, sedan milkshaken
+        walker.walkTo(WS.x, STAND_Y, () => { if (carry || !board) return; actBoard(); walker.walkTo(SHAKE.stand[0], SHAKE.stand[1], actShake); });
+        return;
+      }
+      walker.walkTo(SHAKE.stand[0], SHAKE.stand[1], actShake);
+    }
     else if (sn.k === 'bank') walker.walkTo(WS.x, STAND_Y, actBoard);
     else if (sn.k === 'bin') {
       if (ING[sn.bin.id].kind === 'biff') {   // biff ur backen och direkt till hällen
@@ -514,6 +566,7 @@ export function makeDay(G, opts = {}) {
     cands.push([Math.hypot(PASS.trays - px, GRILL_Y - py), () => doStation({ k: 'bricka' })]);
     cands.push([Math.hypot(PASS.paper - px, GRILL_Y - py), () => doStation({ k: 'pase' })]);
     cands.push([Math.hypot(26 - px, 100 - py), () => doStation({ k: 'sopor' })]);
+    if (HAS_SHAKE) cands.push([Math.hypot(SHAKE.stand[0] - px, SHAKE.stand[1] - py), () => doStation({ k: 'shake' })]);
     if (Math.abs(py - STAND_Y) < 12) {
       cands.push([Math.abs(WS.x - px) + 2, () => doStation({ k: 'bank' })]);
       for (const b of BINS) cands.push([Math.abs(standX(b) - px) + 4, () => doStation({ k: 'bin', bin: b })]);
@@ -549,6 +602,8 @@ export function makeDay(G, opts = {}) {
     if (q !== 2) { happy = false; pay = Math.round(pay / 2); msg = q === 3 ? t('Bränd biff! Halva priset') : t('Rå biff! Halva priset'); }
     if (k.fries && !item.fries) { happy = false; msg = msg || t('Var är pommesen?'); }
     else if (k.fries && item.fries) { pay += s.fries; res.fries++; }
+    if (k.drink && !item.drink) { happy = false; msg = msg || t('Var är milkshaken?'); }
+    else if (k.drink && item.drink) { pay += SHAKE_PRICE; res.shakes = (res.shakes || 0) + 1; }
     if (happy && !boxOk) { pay = Math.round(pay * 0.8); msg = k.take ? t('I en påse, tack! -20%') : t('På en bricka, tack! -20%'); }
     else if (happy) {
       const frac = Math.max(0, k.patience / k.pmax);
@@ -585,7 +640,7 @@ export function makeDay(G, opts = {}) {
   }
   function matchFor(it) {
     const kind = kindOf(it.b), sitting = customers.filter((k) => k.state === 'sit' && k.wish === kind && !k.claimed);
-    return sitting.find((k) => k.take === (it.on === 'pase') && k.fries === !!it.fries) || sitting.find((k) => k.fries === !!it.fries) || sitting[0];
+    return sitting.find((k) => k.take === (it.on === 'pase') && k.fries === !!it.fries && !!k.drink === !!it.drink) || sitting.find((k) => k.fries === !!it.fries) || sitting[0];
   }
   function pickUp(i) {
     const it = passItems[i];
@@ -760,12 +815,13 @@ export function makeDay(G, opts = {}) {
       const m = String(k.wish + 1);
       ctxText(ctx, SMALL, m, x + ((9 - textW(SMALL, m)) >> 1), y + 2, '#c82818');
       if (k.fries) { ctx.fillStyle = '#f0b828'; ctx.fillRect(x + 1, y + 8, 2, 2); ctx.fillStyle = '#c8281e'; ctx.fillRect(x + 1, y + 10, 2, 1); }
+      if (k.drink) { ctx.fillStyle = '#f28ab8'; ctx.fillRect(x + 6, y + 4, 2, 3); }
       if (k.take) { ctx.fillStyle = '#d8a868'; ctx.fillRect(x + 4, y + 8, 4, 3); ctx.fillStyle = '#9a6a38'; ctx.fillRect(x + 4, y + 10, 4, 1); }
       else { ctx.fillStyle = '#d8392c'; ctx.fillRect(x + 4, y + 10, 4, 1); ctx.fillStyle = '#f06a5a'; ctx.fillRect(x + 4, y + 9, 4, 1); }
     });
   }
   function drawOrderBubble(ctx, k) {
-    const hot = !!carry && carry.k === 'burger' && !!carry.on && kindOf(carry.b) === k.wish && (carry.on === 'pase') === k.take && carry.fries === k.fries && pattyQuality(carry.b.pq) === 2;
+    const hot = !!carry && carry.k === 'burger' && !!carry.on && kindOf(carry.b) === k.wish && (carry.on === 'pase') === k.take && carry.fries === k.fries && !!carry.drink === !!k.drink && pattyQuality(carry.b.pq) === 2;
     const nudge = hot && (tm * 4 | 0) % 2 ? 1 : 0;
     let ix, iy;
     if (lowRow(k)) { const [bx0, by0] = bubbleRect(k); [ix, iy] = bubbleSide(ctx, bx0 - nudge, by0, 30, 21, hot); }
@@ -776,6 +832,11 @@ export function makeDay(G, opts = {}) {
     const vi = k.take ? ICON.bigBag : ICON.bigTray;
     ctx.drawImage(vi, ix + 31 - vi.width, iy + 18 - vi.height);
     if (k.fries) ctx.drawImage(ICON.fries, ix, iy - 1);
+    if (k.drink) {   // milkshaken: en rosa bägare utanför bubblans högra kant
+      const cx = ix + 31, cy = iy + 5;
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(cx - 1, cy - 3, 7, 11); ctx.fillStyle = '#fff8ec'; ctx.fillRect(cx, cy, 5, 7);
+      ctx.fillStyle = '#f28ab8'; ctx.fillRect(cx, cy + 2, 5, 5); ctx.fillStyle = '#fff8ec'; ctx.fillRect(cx + 1, cy - 1, 3, 1); ctx.fillStyle = '#d8392c'; ctx.fillRect(cx + 3, cy - 2, 1, 1);
+    }
     ctxText(ctx, SMALL, String(k.wish + 1), k.take ? ix + 14 : ix + 25, iy, '#c82818');
     if (k.wrongShow && k.wrongShow.t > 0) {
       const W = k.wrongShow, list = [...W.extra.map((id) => [id, true]), ...W.miss.map((id) => [id, false])].slice(0, 5);
@@ -834,6 +895,7 @@ export function makeDay(G, opts = {}) {
     list.push({ fy: W.py + (dir === 'up' ? -0.01 : 0.01), draw: () => {
       if (item.k === 'patty' || item.k === 'raw') ctx.drawImage(spatula(owns('starter')), x - 1, y + sp.height - 3);
       ctx.drawImage(sp, x, y);
+      if (item.drink) { const cx = x + sp.width - 2, cy = y - 4; ctx.fillStyle = '#2a1c1e'; ctx.fillRect(cx - 1, cy - 1, 6, 8); ctx.fillStyle = '#fff8ec'; ctx.fillRect(cx, cy, 4, 6); ctx.fillStyle = '#f28ab8'; ctx.fillRect(cx, cy + 2, 4, 4); }
       if (item.k === 'patty' && Math.random() < 0.3) steam(x + (sp.width >> 1), y);
     } });
   }
@@ -903,6 +965,7 @@ export function makeDay(G, opts = {}) {
       if (carry.k === 'patty' && pattyQuality(carry.pq) === 3) return trashT2(t('Bränd biff: släng den och gör en ny'));
       if (carry.k === 'patty') return board && !board.hasPatty ? { x: WS.x, y: 104, msg: t('Lägg biffen på brödet') } : !board ? binT(r.bun, t('Ta ett bröd')) : trashT2(t('Släng biffen'));
       if (kindOf(carry.b) !== k.wish) return trashT2(t('Fel burgare: släng den'));
+      if (carry.k === 'burger' && carry.on && k.drink && !carry.drink && HAS_SHAKE) return { x: SHAKE.x, y: SHAKE.y0 - 2, msg: shake.ready ? t('Milkshake till: tryck på maskinen') : t('Gör en milkshake') };
       if (pattyQuality(carry.b.pq) === 3) return trashT2(t('Bränd biff: släng den och gör en ny'));
       if (hot && !carry.on) return hot;
       if (!carry.on) {
@@ -1187,6 +1250,7 @@ export function makeDay(G, opts = {}) {
       }
       const pf = 1 - friendly * 0.04;
       for (const tb of tables) if (tb.red > 0) tb.red -= dt;
+      if (shake.t >= 0) { shake.t += dt; if (shake.t >= SHAKE_T) { shake.t = -1; shake.ready++; play('ok'); pops.add(SHAKE.x, SHAKE.y0 - 8, t('Milkshake klar!'), '#ffb8d8'); } }
       for (const x of QUESTS) if (!questDone.has(x.id) && questProgress(x, res).done) { questDone.add(x.id); play('fanfare'); pops.add(FW >> 1, 60, t('Uppdrag klart!') + ' +' + kr(x.kr), '#8ee03c', true); }
       for (const k of customers) {
         if (k.angry > 0) k.angry -= dt;
@@ -1269,6 +1333,7 @@ export function makeDay(G, opts = {}) {
       const D = decor();
       if (D?.sign) list.push({ fy: SIGN.y, draw: () => ctx.drawImage(D.sign, D.signAt[0], D.signAt[1]) });
       for (const e of D?.extra || []) list.push({ fy: e.fy, draw: () => ctx.drawImage(e.img, e.at[0], e.at[1]) });
+      if (HAS_SHAKE) list.push({ fy: SHAKE.y1, draw: () => drawShake(ctx) });
       for (const tb of tables) {
         const k = customers.find((c) => c.table === tb);
         list.push({ fy: tb.sy - 0.5, draw: () => ctx.drawImage(tb.red > 0 && (tm * 7 | 0) % 2 ? redChair() : chairImg(), tb.sx - 8, tb.sy - 24) });
@@ -1312,8 +1377,8 @@ export function makeDay(G, opts = {}) {
       if (hover && !closing) {
         const w = textW(SMALL, hover.name) + 4;
         const hx = hover.k === 'bin' ? hover.bin.x : hover.k === 'bank' ? WS.x : hover.k === 'grill' ? SLOT_X[hover.slot] : hover.k === 'fry' ? BASK_X[hover.slot]
-          : hover.k === 'warm' ? (WARM.x0 + WARM.x1) >> 1 : hover.k === 'bricka' ? PASS.trays : hover.k === 'pase' ? PASS.paper : hover.k === 'meny' ? MENU.x + (MENU.w >> 1) : 14;
-        const hy = hover.k === 'bin' || hover.k === 'bank' ? 99 : hover.k === 'sopor' ? 74 : hover.k === 'meny' ? MENU.y + menuHt + 2 : 50;
+          : hover.k === 'warm' ? (WARM.x0 + WARM.x1) >> 1 : hover.k === 'bricka' ? PASS.trays : hover.k === 'pase' ? PASS.paper : hover.k === 'meny' ? MENU.x + (MENU.w >> 1) : hover.k === 'shake' ? SHAKE.x : 14;
+        const hy = hover.k === 'bin' || hover.k === 'bank' ? 99 : hover.k === 'sopor' ? 74 : hover.k === 'shake' ? SHAKE.y0 - 16 : hover.k === 'meny' ? MENU.y + menuHt + 2 : 50;
         const x0 = Math.max(1, Math.min(FW - w - 1, Math.round(hx - w / 2)));
         ctx.fillStyle = 'rgba(30,20,24,0.88)'; ctx.fillRect(x0, hy, w, 9);
         ctxText(ctx, SMALL, hover.name, x0 + 2, hy + 2, '#ffd23f');
@@ -1390,6 +1455,8 @@ export function makeDay(G, opts = {}) {
     setTime(v) { tm = v; },
     calm() { custIn = 1e9; },
     clearCustomers() { customers = []; },
+    shake: () => ({ ...shake, has: HAS_SHAKE }),
+    setDrink(id, v = true) { const k = customers.find((c) => c.id === id); if (k) k.drink = v; },
     endNow() { finish(); },
     walkIn(wish = 0, takeAway = false) { const k = spawn(false, wish, takeAway, false); return k ? k.id : null; },
     regnSay(kind = 'mitt') { const k = customers.find((c) => c.state === 'eat' || (c.state === 'sit' && lowRow(c))); if (k) say(k, kind); return k ? k.say.s : null; },
