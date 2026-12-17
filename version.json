@@ -1,6 +1,6 @@
 {
-  "version": "1.1.5",
-  "title": "Miljöljud",
-  "zip": "app-paket/burgertycoon-1.1.5.zip",
-  "sha256": "efca9a246c8edf0bcdbb2b135fead16f83fefc32b4375fe3912ee077ba005f3b"
+  "version": "1.1.6",
+  "title": "Paus, kassa som räknar upp, större lådor och tydligare guide",
+  "zip": "app-paket/burgertycoon-1.1.6.zip",
+  "sha256": "c365fb145ab9c8945356d975138baef90bb9ce33cf26d981b701d1a7c3c1b6da"
 }
