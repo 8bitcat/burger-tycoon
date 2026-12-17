@@ -231,3 +231,27 @@ Carl valde alla 47 förslagen (tornet 08:38) och de byggs i hans ordning.
   - KVÄLLSTEST och SMAKTEST (nya), STARTTEST (gåvan), DAGTEST, SPELTEST, GUIDE-TEST, RÖKTEST, KÖPTEST, MENYPLATSTEST, HÄNDELSETEST och SAMSPELSTEST.
   - SPRÅKEN GODKÄNDA.
   - Pages och sha256 (04216eb1…) är kontrollerade.
+
+## Del 31, 32 och 33 ute i 1.1.10 (17 dec, självuppdatering)
+
+- **Del 31, Drive-in (lokal 3).**
+  - Kräver 220 nöjda gäster, 9 000 kr och både kock och servitör. Hyran är 450 kr.
+  - Körfältet ligger längst ner till höger, med högtalare, lucka med pil och en tegelpelare.
+  - Take-away-gästerna kommer med bil. En bil i taget beställer vid högtalaren och kör fram när luckan är ledig. Påsen ges vid luckan, och bilen kör sedan ut bakom pelaren.
+  - Lokalen-fliken och kvällens mål visar Anställda 0/2. Remsan visar anställningen före lokalen.
+  - Nästa steg heter nu Kedjan (låst, «kommer i en uppdatering»).
+- **Del 32, Köket.** En ny kvällsflik med fyra uppgraderingar för kassan:
+  - Snabbare häll: 15/30 %, 1 500/4 000 kr.
+  - Större fritös: 6 portioner per korg, sedan 25 % fortare. 1 200/3 500 kr.
+  - Värmelampa: 12 portioner, 900 kr.
+  - Kassaapparat: dricks +25/50 %, 2 000/5 000 kr.
+  - Vänsterspalten är tätare så att fem flikar ryms.
+- **Del 33, dagens uppdrag.**
+  - Tre mål per speldag från dag 2: pommes, påsar, nöjda gäster, dricks och ett «inga …»-mål (bränd biff, fel burgare eller gäst som går).
+  - Ett uppdrag ger 100 kr + 60 kr per lokalsteg.
+  - Remsan visas de första 6 s och i pausen. En puff kommer när ett mål blir klart.
+  - Kassan får pengarna när dagen är slut. På kvällen syns ✓/✗ och summan.
+- Prov:
+  - DRIVETEST och UPPDRAGSTEST (nya), KVÄLLSTEST (Köket), DAGTEST, SPELTEST, GUIDE-TEST, STARTTEST, SMAKTEST, KÖPTEST, MENYPLATSTEST, HÄNDELSETEST, SAMSPELSTEST och RÖKTEST.
+  - SPRÅKEN GODKÄNDA. Översättningarna är mätta mot radbredden.
+  - Pages och sha256 (1d23d193…) är kontrollerade.
