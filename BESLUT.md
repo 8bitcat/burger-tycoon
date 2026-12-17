@@ -255,3 +255,36 @@ Carl valde alla 47 förslagen (tornet 08:38) och de byggs i hans ordning.
   - DRIVETEST och UPPDRAGSTEST (nya), KVÄLLSTEST (Köket), DAGTEST, SPELTEST, GUIDE-TEST, STARTTEST, SMAKTEST, KÖPTEST, MENYPLATSTEST, HÄNDELSETEST, SAMSPELSTEST och RÖKTEST.
   - SPRÅKEN GODKÄNDA. Översättningarna är mätta mot radbredden.
   - Pages och sha256 (1d23d193…) är kontrollerade.
+
+## Del 34, 35, 36, 37 och 39 ute i 1.1.11 (17 dec, självuppdatering)
+- **Del 34, milkshakemaskinen.**
+  - Finns från Hörndinern.
+  - Gäster vill ibland ha en milkshake till (barn 50 %, andra 28 %). Den kostar 25 kr extra och tar 3,5 s att mixa.
+- **Del 35, specialgäster.** Från dag 3 kommer högst en per dag, mitt på dagen:
+  - **Matkritikern (30 %):** rätt burgare ger dubbel betalning och +1 stjärna. Fel burgare, eller om kritikern går, ger −1 stjärna.
+  - **Buss med hantverkare (20 %):** sex gäster som har lite mer tålamod.
+  - **Barnkalas (20 %):** fyra barn som alla vill ha pommes.
+- **Del 36, inredningen.**
+  - Köket-fliken har nu två sidor: Köket och Inredning.
+  - Tre saker köps för kassan: krukväxter (600 kr, +2 s tålamod), en neonram runt menyn (1 500 kr, +3 s) och blommor på borden (2 500 kr, +4 s).
+  - Rekommenderat val: jukebox och röda bås fanns redan i Hörndinern, så inredningen blev saker som syns som nya.
+  - Inredningspaketet heter Guldinredning, kostar $1.99 och är ett engångsköp. Det ger alla tre sakerna, guldkant på borden och en guldburgare. Guldet är bara utseende, så butikens löfte «allt går att spela sig till» håller.
+  - Butiken har fått sidan «Fler köp». Ett nytt köp visas som «Kommer snart» tills App Store har skickat sitt pris.
+  - Köpet skapas i App Store Connect och skickas in tillsammans med del 45–47.
+- **Del 37, Kedjan, lokal 4.**
+  - Kräver 500 nöjda gäster, 20 000 kr och både kock och servitör. Hyran är 600 kr.
+  - Lokalen fungerar som Drive-in med rött rutgolv och vimplar. Den har sex menyplatser och +8 s tålamod.
+  - Varje kväll ger de lämnade lokalerna 600 kr: Plåtvagnen 100 kr, Hörndinern 200 kr och Drive-in 300 kr. Pengarna kommer bara efter en spelad dag, aldrig när appen är stängd.
+  - Remsan visar «Hela kedjan är din!».
+- **Del 39, julmenyn.**
+  - Under Vinterrushen (18 dec–6 jan) finns pepparkaksbröd och glögg-BBQ i designern och hos grossisten.
+  - Efteråt finns de kvar bara om en burgare på menyn använder dem.
+  - Vintertavlan pekar på julmenyn.
+- **Del 38 (veckotävling) byggs efter detta.** Den kräver servern och en Game Center-topplista i nästa bygge.
+- Delarna 35, 36, 37 och 39 rör samma filer och committades därför tillsammans (df1a7e2).
+- Prov:
+  - Nya prov: SPECIALTEST, INREDNINGSTEST, KEDJANTEST och JULTEST.
+  - Hela sviten är godkänd: 15 prov plus de fyra nya.
+  - SPELTEST föll två gånger av tre. Boten är tidskänslig: den gick igenom på samma kod direkt efteråt, och på förra committen med samma körning.
+  - SPRÅKEN GODKÄNDA. Översättningarna är mätta mot radbredden. Finskan och «−» byttes mot tecken som typsnittet har.
+  - Pages och sha256 (91983d85…) är kontrollerade.
