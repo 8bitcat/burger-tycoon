@@ -36,6 +36,15 @@ export function makeEvening(G, opts = {}) {
   let flash = null, flashT = 0;    // kort kritmeddelande
   let tm = 0;
   const say = (m) => { flash = m; flashT = 2.2; };
+  // Kvällen räknar upp (rapporten 17 dec, del 19 och 29): tona in från dagen, siffrorna räknar, stjärnorna fylls en i
+  // taget och dagens kassa flyger upp till kassan. Ett tryck hoppar till slutet.
+  const R0 = opts.row || null;
+  let it = R0 ? 0 : 99;
+  const delta = R0 ? R0.revenue + R0.tips - R0.rent - R0.wages : 0;   // det som faktiskt gick in i kassan (råvarorna var redan betalda)
+  const cash0 = s.cash - delta, FLY_AT = 2.0, FLY_T = 0.7, FLY_FROM = [X0 + 250, Y0 + 79], FLY_TO = [366, 6];
+  let starsPlayed = 0, cashPlayed = false;
+  const ramp = (start, dur = 0.35) => Math.max(0, Math.min(1, (it - start) / dur));
+  const cnt = (v, start, dur) => Math.round(v * ramp(start, dur));
 
   function bust(ctx, look, x, y) {
     const spr = personSprite(look, 'down', 0);
@@ -79,13 +88,18 @@ export function makeEvening(G, opts = {}) {
     } else {
       txt(ctx, t('Dag {0} - resultat', r.day), X0 + 4, Y0 + 4, GOLD, { font: BIG });
       const L = [[t('Gäster'), r.guests], [t('Nöjda gäster'), r.happy], [t('Gick hem'), r.left], [t('Fel burgare'), r.wrong]];
-      L.forEach(([a, b], i) => { txt(ctx, a, X0 + 4, Y0 + 20 + i * 10, CHALK); txt(ctx, String(b), X0 + 100, Y0 + 20 + i * 10, CHALK, { align: 'right' }); });
-      if (r.stars) { txt(ctx, t('Dagens betyg'), X0 + 4, Y0 + 64, GOLD); stars(ctx, X0 + 4, Y0 + 73, r.stars); }
+      L.forEach(([a, b], i) => { txt(ctx, a, X0 + 4, Y0 + 20 + i * 10, CHALK); txt(ctx, String(cnt(b, 0.3 + i * 0.15)), X0 + 100, Y0 + 20 + i * 10, CHALK, { align: 'right' }); });
+      if (r.stars) {
+        txt(ctx, t('Dagens betyg'), X0 + 4, Y0 + 64, GOLD);
+        const n = Math.max(0, Math.min(r.stars, Math.floor((it - 1.3) / 0.25) + 1));
+        stars(ctx, X0 + 4, Y0 + 73, n);
+        if (n > 0 && n <= r.stars && it < 50) { const k = n - 1, p = (it - 1.3 - k * 0.25) / 0.25; if (p < 1) { const sc = Math.round((1 - p) * 2); ctx.drawImage(ICONS.star, X0 + 4 + k * 7 - sc, Y0 + 73 - sc, 7 + sc * 2, 7 + sc * 2); } }   // stjärnan som just fylldes poppar
+      }
       const R = [[t('Intäkt'), r.revenue, 1], [t('Dricks'), r.tips, 1], [t('Råvaror'), -r.used, 0], [t('Hyra'), -r.rent, 0], [t('Löner'), -r.wages, 0]];
-      R.forEach(([a, b], i) => { txt(ctx, a, X0 + 140, Y0 + 20 + i * 10, CHALK); txt(ctx, (b > 0 ? '+' : '') + kr(b), X0 + 274, Y0 + 20 + i * 10, b < 0 ? '#ffb0a0' : '#c8f0a8', { align: 'right' }); });
+      R.forEach(([a, b], i) => { const v = cnt(b, 0.5 + i * 0.15); txt(ctx, a, X0 + 140, Y0 + 20 + i * 10, CHALK); txt(ctx, (b > 0 ? '+' : '') + kr(v), X0 + 274, Y0 + 20 + i * 10, b < 0 ? '#ffb0a0' : '#c8f0a8', { align: 'right' }); });
       ctx.fillStyle = CHALK; ctx.fillRect(X0 + 140, Y0 + 71, 134, 1);
       txt(ctx, t('Vinst'), X0 + 140, Y0 + 75, GOLD, { font: BIG });
-      txt(ctx, (r.profit > 0 ? '+' : '') + kr(r.profit), X0 + 274, Y0 + 75, r.profit >= 0 ? '#8ee03c' : '#ff6a6a', { font: BIG, align: 'right' });
+      txt(ctx, (r.profit > 0 ? '+' : '') + kr(cnt(r.profit, 1.3, 0.5)), X0 + 274, Y0 + 75, r.profit >= 0 ? '#8ee03c' : '#ff6a6a', { font: BIG, align: 'right' });
     }
     // låga lager bland menyns råvaror
     const low = [...menuIngredients(s)].filter((id) => s.stock[id] < 6);
@@ -382,7 +396,16 @@ export function makeEvening(G, opts = {}) {
 
   return {
     name: 'evening',
-    update(dt) { tm += dt; if (flashT > 0) flashT -= dt; },
+    update(dt) {
+      tm += dt; if (flashT > 0) flashT -= dt;
+      if (it < 50) {
+        it += dt;
+        const n = R0?.stars ? Math.min(R0.stars, Math.floor((it - 1.3) / 0.25) + 1) : 0;
+        if (n > starsPlayed && tab === 'dagen') { starsPlayed = n; play('ok'); }
+        if (!cashPlayed && delta > 0 && it >= FLY_AT + FLY_T) { cashPlayed = true; play('cash'); }
+        if (it > FLY_AT + FLY_T + 0.4) it = 99;
+      }
+    },
     draw(ctx) {
       ctx.drawImage(brickWall(384, 216), 0, 0);
       ctx.drawImage(chalkboard(380, 194), 2, 20);
@@ -401,10 +424,20 @@ export function makeEvening(G, opts = {}) {
       if (overlay?.kind === 'hire') drawHirePanel(ctx);
       else if (overlay?.kind === 'vinter') drawVinterOverlay(ctx);
       else if (overlay) drawUpgradeOverlay(ctx);
-      drawHud(ctx, s);
+      // dagens kassa flyger upp till kassan
+      const fp = delta > 0 && it < 50 ? (it - FLY_AT) / FLY_T : -1;
+      if (fp > 0 && fp < 1) for (let i = 0; i < 7; i++) {
+        const q = Math.max(0, Math.min(1, fp * 1.4 - i * 0.06)); if (q <= 0 || q >= 1) continue;
+        const e = q * q * (3 - 2 * q), x = FLY_FROM[0] + (FLY_TO[0] - FLY_FROM[0]) * e + Math.sin(i * 2.1) * 10 * (1 - e), y = FLY_FROM[1] + (FLY_TO[1] - FLY_FROM[1]) * e - Math.sin(q * Math.PI) * 18;
+        ctx.drawImage(ICONS.coin, Math.round(x) - 3, Math.round(y) - 3);
+      }
+      const shown = it >= 50 || delta <= 0 ? s.cash : Math.round(cash0 + delta * Math.max(0, Math.min(1, (it - FLY_AT - FLY_T * 0.5) / (FLY_T * 0.6))));
+      drawHud(ctx, s, { cash: shown });
+      if (R0 && it < 0.35) { ctx.fillStyle = `rgba(14,10,14,${(1 - it / 0.35).toFixed(3)})`; ctx.fillRect(0, 0, 384, 216); }   // tonar in från dagen
     },
     click(r) {
       const id = r.id;
+      if (it < 50) { it = 99; starsPlayed = R0?.stars || 0; if (delta > 0 && !cashPlayed) { cashPlayed = true; play('cash'); } }
       if (overlay) {
         if (id === 'closehire' || id === 'closeov') { overlay = null; play('click'); }
         else if (id.startsWith('hireapp:')) {
@@ -433,7 +466,7 @@ export function makeEvening(G, opts = {}) {
       else if (id === '__disabled') play('fel');
     },
     key(code) { if (code === 'Enter' && !overlay) G.goto('day'); if (code === 'Escape' && overlay) overlay = null; },
-    _debug: { overlay: () => overlay?.kind || null, setTab(v) { tab = v; }, openHire(role) { overlay = { kind: 'hire' }; hireRole = role || null; }, close() { overlay = null; }, tab: () => tab },
+    _debug: { count: () => ({ it: +Math.min(it, 99).toFixed(2), delta, cash0, cash: s.cash }), skip() { it = 99; }, overlay: () => overlay?.kind || null, setTab(v) { tab = v; }, openHire(role) { overlay = { kind: 'hire' }; hireRole = role || null; }, close() { overlay = null; }, tab: () => tab },
   };
 }
 export { STAGES, ING };

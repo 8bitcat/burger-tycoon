@@ -32,7 +32,7 @@ export function drawHud(ctx, s, { clock = null, cash: shown = null, today = 0 } 
   txt(ctx, t(st.name), 4, 2, GOLD, { font: BIG, shadow: '#5a3a10' });
   txt(ctx, t('Dag {0}', s.day) + (clock ? '  ' + clock : ''), 4, 11, CHALK);
   // mål
-  const g = nextGoal(s), mx = 118;
+  const g = nextGoal(shown == null ? s : { ...s, cash: shown }), mx = 118;   // målstapeln följer kassan som räknar upp
   txt(ctx, fit(g.title, 180), mx, 2, '#f4dca0');
   let x = mx;
   for (const part of [g.a, g.b]) {
