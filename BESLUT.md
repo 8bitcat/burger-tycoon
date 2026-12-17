@@ -288,3 +288,18 @@ Carl valde alla 47 förslagen (tornet 08:38) och de byggs i hans ordning.
   - SPELTEST föll två gånger av tre. Boten är tidskänslig: den gick igenom på samma kod direkt efteråt, och på förra committen med samma körning.
   - SPRÅKEN GODKÄNDA. Översättningarna är mätta mot radbredden. Finskan och «−» byttes mot tecken som typsnittet har.
   - Pages och sha256 (91983d85…) är kontrollerade.
+
+## Del 38 ute i 1.1.12 (17 dec, självuppdatering + server)
+- **Veckotävling med vännerna.** Spela ihop har en ny knapp, «Veckotävling». Den visar mig och mina vänner efter nöjda gäster den här ISO-veckan, med medaljer för de tre första och mig markerad.
+  - Veckan räknas i endDay och skickas efter varje dag om spelaren har en vänkod.
+  - En ny vecka börjar varje måndag.
+- **Servern** har den nya adressen `/van/vecka`.
+  - Servern sparar det högsta värdet för veckan och svarar bara med mig och mina vänner, aldrig med främlingar.
+  - Den tar emot veckan ±1 från sin egen och poäng mellan 0 och 1 000 000.
+  - Driftsatt på burgertycoon.8bitcat.io 17 dec, version 959bdbfc. VÄNTEST är utökat.
+- **Game Center.** Topplistan `burger.vecka` är återkommande: 7 dagar från måndag 21 dec.
+  - Den är skapad i App Store Connect och står som PREPARE_FOR_SUBMISSION.
+  - Den granskas tillsammans med nästa appversion, alltså samma bygge som köpen i del 36 och 45–47. Till dess svarar Game Center inte på resultaten, och spelet märker inget.
+  - Rekommenderat val: poängen är nöjda gäster, eftersom de belönar bra service och inte bara kassa.
+- Prov: VECKATEST är nytt och körs mot den riktiga servern med två testspelare, som tas bort efteråt. SAMSPELSTEST, RÖKTEST, KVÄLLSTEST, HÄNDELSETEST, UPPDRAGSTEST och DAGTEST är godkända, och SPRÅKEN GODKÄNDA.
+- Pages och sha256 (be92f486…) är kontrollerade.
