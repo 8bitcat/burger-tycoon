@@ -107,6 +107,8 @@ export function makeDay(G, opts = {}) {
   let tut = tutQ.length > 0, tutNext = 0, tutServed = 0, tutT = 0;
   let card = tut ? { sel: 0, intro: true } : null;
   const guideOn = () => !gast && (tut || (s.guide ?? s.day <= 3));
+  // första dagen 2 minuter i stället för 3, med lugnare gäster (rapporten 17 dec, del 15/m11)
+  const DAY_LEN = s.day === 1 && !gast ? 120 : DAY_SECONDS, CALM = s.day === 1 && !gast ? 1.3 : 1;
   const dayT = () => tm - tutT;          // dagens klocka (står still under guiden); tm driver animationerna
   const once = (k, ev) => { if (!flags[k]) { flags[k] = 1; G.st8?.(ev); } };
 
@@ -190,7 +192,7 @@ export function makeDay(G, opts = {}) {
     let tk = takeAway ?? (sps.length > 0 && (!tbs.length || Math.random() < 0.36));
     if (tk && !sps.length) tk = false;
     if (!tk && !tbs.length) tk = true;
-    const pat = (tk ? 52 : 58) + (st.patience || 0) - 6 * Math.min(1, dayT() / DAY_SECONDS);
+    const pat = (tk ? 52 : 58) + (st.patience || 0) - 6 * Math.min(1, dayT() / DAY_LEN);
     const k = { look: lookFor(group), group, take: tk, wish: kind, fries: fries ?? wantsFries(group), patience: pat, pmax: pat, eat: 0, id: seq++, dir: 'left', state: 'walk', x: FW + 12, y: AISLE_Y };
     if (tk) k.spot = sps[(Math.random() * sps.length) | 0]; else k.table = tbs[(Math.random() * tbs.length) | 0];
     k.path = walkPath(k);
@@ -769,7 +771,7 @@ export function makeDay(G, opts = {}) {
     } });
   }
   const clockText = () => {
-    const mins = Math.min(1, dayT() / DAY_SECONDS) * (CLOSE_H - OPEN_H) * 60;
+    const mins = Math.min(1, dayT() / DAY_LEN) * (CLOSE_H - OPEN_H) * 60;
     const h = OPEN_H + Math.floor(mins / 60), m = Math.floor(mins % 60);
     return `${h}:${String(m).padStart(2, '0')}`;
   };
@@ -1070,7 +1072,7 @@ export function makeDay(G, opts = {}) {
       tm += dt;
       if (tut) { tutT += dt; if (tutNext > 0) { tutNext -= dt; if (tutNext <= 0) spawnTut(false); } }
       if (outOfStockT > 0) outOfStockT -= dt;
-      if (dayT() >= DAY_SECONDS) {
+      if (dayT() >= DAY_LEN) {
         closing = true;
         for (const k of customers) if (k.state === 'sit' || k.state === 'walk') { res.closed++; leave(k); }
         play('bell');
@@ -1107,11 +1109,11 @@ export function makeDay(G, opts = {}) {
       });
       // nya kunder: tätare mot lunchen, och tätare med bättre meny och större lokal
       if (!tut) custIn -= dt;
-      if (custIn <= 0 && dayT() > DAY_SECONDS - LAST_ORDER) custIn = 1e9;
+      if (custIn <= 0 && dayT() > DAY_LEN - LAST_ORDER) custIn = 1e9;
       if (custIn <= 0) {
         const avgStars = menu.reduce((a, m) => a + GROUPS.reduce((b, g) => b + starsFor(m, g.id, m.price) * g.share, 0), 0) / menu.length;
-        const busy = Math.sin(Math.min(1, dayT() / DAY_SECONDS) * Math.PI);
-        custIn = (10.5 - 3.5 * busy + Math.random() * 3) * (1.25 - 0.1 * (avgStars - 3)) * (stageN >= 2 ? 0.82 : 1) * (others.length ? 0.72 : 1);   // fler kockar, fler gäster
+        const busy = Math.sin(Math.min(1, dayT() / DAY_LEN) * Math.PI);
+        custIn = CALM * (10.5 - 3.5 * busy + Math.random() * 3) * (1.25 - 0.1 * (avgStars - 3)) * (stageN >= 2 ? 0.82 : 1) * (others.length ? 0.72 : 1);   // fler kockar, fler gäster
         spawn(false);
       }
       const pf = 1 - friendly * 0.04;
@@ -1244,7 +1246,7 @@ export function makeDay(G, opts = {}) {
         ctx.drawImage(ICONS.coin, Math.round(x) - 3, Math.round(y) - 3);
       }
       drawHud(ctx, s, gast ? { clock: clockText() } : { clock: clockText(), cash: Math.round(cashShown), today: bank });
-      const f = Math.min(1, dayT() / DAY_SECONDS);
+      const f = Math.min(1, dayT() / DAY_LEN);
       ctx.fillStyle = '#3a2a20'; ctx.fillRect(0, 18, FW, 1);
       ctx.fillStyle = f > 0.85 ? '#ff6a4a' : '#ffd23f'; ctx.fillRect(0, 18, Math.round(FW * f), 1);
       if (!closing && !gast && !card) drawPauseBtn(ctx);
@@ -1311,7 +1313,7 @@ export function makeDay(G, opts = {}) {
     forceBoard(i = 0, withPatty = true, nTops = 99) { const r = menu[i]; board = { bun: r.bun, patty: r.patty, hasPatty: withPatty, pq: { a: 2, b: 2 }, cheese: r.cheese, sauce: r.sauce, tops: r.tops.slice(0, nTops), closed: false }; },
     forceCarry(i = 0, on = 'bricka', fries = false) { const r = menu[i]; carry = { k: 'burger', b: perfect(r), on, fries, mark: i + 1 }; },
     place(x, y, dir = 'down') { walker.stop(); walker.px = x; walker.py = y; walker.dir = dir; },
-    finishNow() { tm = DAY_SECONDS + tutT; },
+    finishNow() { tm = DAY_LEN + tutT; },
     serveNow(id) { const k = customers.find((c) => c.id === id); if (k && carry) { serveTo(k, carry, false); carry = null; return true; } return false; },
     hover: () => (hover ? { k: hover.k, id: hover.bin?.id || null, name: hover.name } : null),
     cookPos: () => ({ x: Math.round(walker.px), y: Math.round(walker.py) }),
