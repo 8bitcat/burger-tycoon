@@ -539,6 +539,9 @@ export default {
     "I dag +{0}": "Vandaag +{0}",
     "Inställningar": "Instellingen",
     "Språk": "Taal",
+    "Bästa köpet": "Beste koop",
+    "Populärast": "Populairst",
+    "Erbjudandet gäller i {0} h": "Aanbod eindigt over {0} u",
   },
   idea: {
     "n_kyckling": "Kipburger",

@@ -539,6 +539,9 @@ export default {
     "I dag +{0}": "Heute +{0}",
     "Inställningar": "Einstellungen",
     "Språk": "Sprache",
+    "Bästa köpet": "Bester Deal",
+    "Populärast": "Beliebt",
+    "Erbjudandet gäller i {0} h": "Angebot endet in {0} Std.",
   },
   idea: {
     "n_kyckling": "Hähnchenburger",

@@ -539,6 +539,9 @@ export default {
     "I dag +{0}": "Dziś +{0}",
     "Inställningar": "Ustawienia",
     "Språk": "Język",
+    "Bästa köpet": "Najlepsza oferta",
+    "Populärast": "Najpopularniejsze",
+    "Erbjudandet gäller i {0} h": "Oferta kończy się za {0} h",
   },
   idea: {
     "n_kyckling": "Burger z kurczakiem",

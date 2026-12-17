@@ -565,4 +565,7 @@ export const EN = {
   "I dag +{0}": "Today +{0}",
   "Inställningar": "Settings",
   "Språk": "Language",
+  "Bästa köpet": "Best deal",
+  "Populärast": "Most popular",
+  "Erbjudandet gäller i {0} h": "Offer ends in {0} h",
 };

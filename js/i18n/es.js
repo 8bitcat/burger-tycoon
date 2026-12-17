@@ -539,6 +539,9 @@ export default {
     "I dag +{0}": "Hoy +{0}",
     "Inställningar": "Ajustes",
     "Språk": "Idioma",
+    "Bästa köpet": "Mejor oferta",
+    "Populärast": "Más popular",
+    "Erbjudandet gäller i {0} h": "La oferta acaba en {0} h",
   },
   idea: {
     "n_kyckling": "Burger de pollo",

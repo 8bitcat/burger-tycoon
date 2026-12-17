@@ -539,6 +539,9 @@ export default {
     "I dag +{0}": "Tänään +{0}",
     "Inställningar": "Asetukset",
     "Språk": "Kieli",
+    "Bästa köpet": "Paras ostos",
+    "Populärast": "Suosituin",
+    "Erbjudandet gäller i {0} h": "Tarjous päättyy {0} h",
   },
   idea: {
     "n_kyckling": "Kanaburgeri",

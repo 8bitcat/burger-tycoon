@@ -539,6 +539,9 @@ export default {
     "I dag +{0}": "Bugün +{0}",
     "Inställningar": "Ayarlar",
     "Språk": "Dil",
+    "Bästa köpet": "En iyi fırsat",
+    "Populärast": "En popüler",
+    "Erbjudandet gäller i {0} h": "Teklif {0} saat içinde biter",
   },
   idea: {
     "n_kyckling": "Tavuk Burger",

@@ -2,9 +2,10 @@
 // Öppnas från startskärmen, kvällsmenyn och designerns låsta gourmetpålägg. Ritas ovanpå scenen av main.js,
 // som också skickar klicken hit medan den är öppen. Priserna kommer från StoreKit (shop.js), reservpriset i USD.
 // Inget köp ger personal eller intäkter när appen är stängd; Plåtvagnen förblir solo.
-import { ui, btn, txt, wrap, fit, card, dim, chalkboard, ICONS, GOLD, INK, CHALK, CHALK_DIM, BIG, SMALL } from './ui.js';
+import { ui, btn, txt, tw, wrap, fit, card, dim, chalkboard, ICONS, GOLD, INK, CHALK, CHALK_DIM, BIG, SMALL } from './ui.js';
+const txtW = (s) => tw(s, SMALL);
 import { grid, gset, outlined, gCanvas, cached, ingIcon, burgerSprite } from './burger-art.js';
-import { PRODUCTS, ORDER, owns } from './kop.js';
+import { PRODUCTS, ORDER, owns, kop, starterOfferOn } from './kop.js';
 import { GOURMET } from './data.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { play } from './sound.js';
@@ -64,24 +65,49 @@ export function makeButik(G) {
       const x = 12, y = 9, w = 360, h = 198;
       ctx.drawImage(chalkboard(w, h), x, y);
       txt(ctx, t('Butiken'), x + 10, y + 9, GOLD, { font: BIG });
-      txt(ctx, fit(t('Köp i appen. Allt går också att spela sig till.'), w - 96), x + 62, y + 10, CHALK_DIM);
-      btn(ctx, 'shop:close', x + w - 22, y + 6, 14, 13, '', { style: 'paper', icon: ICONS.cross });
-      ORDER.forEach((k, i) => {
-        const p = PRODUCTS[k], cx = x + 10 + (i % 3) * 115, cy = y + 28 + ((i / 3) | 0) * 74, cw = 109, ch = 68;
-        card(ctx, cx, cy, cw, ch, { tape: true, line: false, tint: k === 'gourmet' || k === 'starter' ? 0xfbf0d8 : 0xfbf6ea });
+      txt(ctx, fit(t('Köp i appen. Allt går också att spela sig till.'), w - 100), x + 62, y + 10, CHALK_DIM);
+      btn(ctx, 'shop:close', x + w - 28, y + 5, 22, 20, '', { style: 'paper', icon: ICONS.cross });
+      // rapporten 17 dec (u6): startpaketet stort överst med «Bästa köpet», resten i en rad, Kassapåsen märkt «Populärast»
+      const hero = !owns('starter') ? 'starter' : 'kassa2';
+      const buyBtn = (k, bx, by, bw, bh, font) => {
+        const p = PRODUCTS[k];
+        if (p.once && owns(k)) btn(ctx, 'shop:owned', bx, by, bw, bh, t('Köpt'), { style: 'paper', font: SMALL, icon: ICONS.check, disabled: true });
+        else if (!canBuy()) btn(ctx, 'shop:web', bx, by, bw, bh, t('Finns i appen'), { style: 'paper', font: SMALL, disabled: true });
+        else btn(ctx, 'shop:buy:' + k, bx, by, bw, bh, busy ? '...' : priceText(k), { style: 'tomato', font, data: k, disabled: busy });
+      };
+      const ribbon = (rx, ry, label, col) => {
+        const rw = Math.min(90, txtW(label) + 10);
+        ctx.fillStyle = INK; ctx.fillRect(rx - 1, ry - 1, rw + 2, 11);
+        ctx.fillStyle = col; ctx.fillRect(rx, ry, rw, 9);
+        txt(ctx, fit(label, rw - 6), rx + (rw >> 1), ry + 2, col === GOLD ? INK : '#fff8ec', { align: 'center' });
+      };
+      {
+        const k = hero, p = PRODUCTS[k], cx = x + 10, cy = y + 28, cw = w - 20, ch = 54;
+        card(ctx, cx, cy, cw, ch, { tape: true, line: false, tint: 0xfbf0d8 });
+        drawIcon(ctx, k, cx + 30, cy + 27);
+        txt(ctx, fit(t(p.name), cw - 170), cx + 62, cy + 9, '#9e1b22', { font: BIG });
+        wrap(t(p.desc), cw - 170).slice(0, 2).forEach((l, j) => txt(ctx, l, cx + 62, cy + 21 + j * 7, INK));
+        if (k === 'starter' && starterOfferOn()) {
+          const h2 = Math.max(1, Math.ceil(((kop.offerUntil || 0) - Date.now()) / 3600000));
+          txt(ctx, t('Erbjudandet gäller i {0} h', h2), cx + 62, cy + 40, '#9e1b22');
+        }
+        ribbon(cx + cw - 100, cy - 4, k === 'starter' ? t('Bästa köpet') : t('Populärast'), k === 'starter' ? '#d9433b' : GOLD);
+        buyBtn(k, cx + cw - 100, cy + 16, 90, 26, BIG);
+      }
+      ORDER.filter((k) => k !== hero).forEach((k, i) => {
+        const p = PRODUCTS[k], cw = 64, ch = 88, cx = x + 10 + i * (cw + 5), cy = y + 90;
+        card(ctx, cx, cy, cw, ch, { tape: true, line: false, tint: k === 'gourmet' ? 0xfbf0d8 : 0xfbf6ea });
         drawIcon(ctx, k, cx + (cw >> 1), cy + 13);
-        txt(ctx, fit(t(p.name), cw - 8), cx + (cw >> 1), cy + 25, '#9e1b22', { font: BIG, align: 'center' });
-        wrap(t(p.desc), cw - 10).slice(0, 2).forEach((l, j) => txt(ctx, l, cx + (cw >> 1), cy + 35 + j * 7, INK, { align: 'center' }));
-        const have = p.once && owns(k);
-        if (have) btn(ctx, 'shop:owned', cx + 6, cy + 50, cw - 12, 14, t('Köpt'), { style: 'paper', font: SMALL, icon: ICONS.check, disabled: true });
-        else if (!canBuy()) btn(ctx, 'shop:web', cx + 6, cy + 50, cw - 12, 14, t('Finns i appen'), { style: 'paper', font: SMALL, disabled: true });
-        else btn(ctx, 'shop:buy:' + k, cx + 6, cy + 50, cw - 12, 14, busy ? '...' : priceText(k), { style: 'tomato', font: BIG, data: k, disabled: busy });
+        wrap(t(p.name), cw - 6).slice(0, 2).forEach((l, j) => txt(ctx, l, cx + (cw >> 1), cy + 25 + j * 7, '#9e1b22', { align: 'center' }));
+        wrap(t(p.desc), cw - 6).slice(0, 3).forEach((l, j) => txt(ctx, l, cx + (cw >> 1), cy + 41 + j * 7, INK, { align: 'center' }));
+        if (k === 'kassa2') ribbon(cx + 4, cy - 4, t('Populärast'), GOLD);
+        buyBtn(k, cx + 4, cy + ch - 24, cw - 8, 20, SMALL);
       });
-      btn(ctx, 'shop:restore', x + 10, y + h - 21, 100, 14, t('Återställ köp'), { style: 'paper', font: SMALL, disabled: busy });
-      if (G.save) txt(ctx, t('Kassa {0}', kr(G.save.cash)), x + w - 12, y + h - 16, CHALK, { align: 'right' });
+      btn(ctx, 'shop:restore', x + 10, y + h - 18, 100, 14, t('Återställ köp'), { style: 'paper', font: SMALL, disabled: busy });
+      if (G.save) txt(ctx, t('Kassa {0}', kr(G.save.cash)), x + w - 12, y + h - 13, CHALK, { align: 'right' });
       if (flash && flashT > 0) {
-        ctx.fillStyle = INK; ctx.fillRect(x + 116, y + h - 21, 150, 14);
-        txt(ctx, fit(flash, 144), x + 191, y + h - 16, GOLD, { align: 'center' });
+        ctx.fillStyle = INK; ctx.fillRect(x + 116, y + h - 18, 150, 14);
+        txt(ctx, fit(flash, 144), x + 191, y + h - 13, GOLD, { align: "center" });
       }
     },
     async click(r) {

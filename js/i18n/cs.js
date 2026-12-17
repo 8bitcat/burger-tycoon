@@ -539,6 +539,9 @@ export default {
     "I dag +{0}": "Dnes +{0}",
     "Inställningar": "Nastavení",
     "Språk": "Jazyk",
+    "Bästa köpet": "Nejvýhodnější",
+    "Populärast": "Nejoblíbenější",
+    "Erbjudandet gäller i {0} h": "Nabídka končí za {0} h",
   },
   idea: {
     "n_kyckling": "Kuřecí burger",
