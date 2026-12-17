@@ -547,6 +547,8 @@ export default {
     "Bygg om": "Remontoi",
     "Bränd! Släng den": "Palanut! Heitä pois",
     "Bränd! Ta av och släng": "Palanut! Ota pois ja heitä",
+    "POMMES": "RANSKALAISET",
+    "Sänk korgen, lyft när den är gyllene": "Laske kori, nosta kun kullanruskea",
   },
   idea: {
     "n_kyckling": "Kanaburgeri",

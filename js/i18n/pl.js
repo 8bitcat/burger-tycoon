@@ -547,6 +547,8 @@ export default {
     "Bygg om": "Przebuduj",
     "Bränd! Släng den": "Spalone! Wyrzuć",
     "Bränd! Ta av och släng": "Spalone! Zdejmij i wyrzuć",
+    "POMMES": "FRYTKI",
+    "Sänk korgen, lyft när den är gyllene": "Opuść kosz, wyjmij gdy złote",
   },
   idea: {
     "n_kyckling": "Burger z kurczakiem",

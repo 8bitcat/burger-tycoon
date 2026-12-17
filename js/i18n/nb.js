@@ -547,6 +547,8 @@ export default {
     "Bygg om": "Bygg om",
     "Bränd! Släng den": "Brent! Kast den",
     "Bränd! Ta av och släng": "Brent! Ta av og kast",
+    "POMMES": "POMMES FRITES",
+    "Sänk korgen, lyft när den är gyllene": "Senk kurven, løft når den er gyllen",
   },
   idea: {
     "n_kyckling": "Kyllingburger",

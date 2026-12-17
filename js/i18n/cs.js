@@ -547,6 +547,8 @@ export default {
     "Bygg om": "Přestavět",
     "Bränd! Släng den": "Spálené! Vyhoď",
     "Bränd! Ta av och släng": "Spálené! Sundej a vyhoď",
+    "POMMES": "HRANOLKY",
+    "Sänk korgen, lyft när den är gyllene": "Ponoř koš, vytáhni až zezlátne",
   },
   idea: {
     "n_kyckling": "Kuřecí burger",

@@ -547,6 +547,8 @@ export default {
     "Bygg om": "Umbauen",
     "Bränd! Släng den": "Verbrannt! Weg damit",
     "Bränd! Ta av och släng": "Verbrannt! Runter und weg",
+    "POMMES": "POMMES",
+    "Sänk korgen, lyft när den är gyllene": "Korb runter, hoch wenn goldbraun",
   },
   idea: {
     "n_kyckling": "Hähnchenburger",

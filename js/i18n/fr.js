@@ -547,6 +547,8 @@ export default {
     "Bygg om": "Rénover",
     "Bränd! Släng den": "Brûlé ! Jette-le",
     "Bränd! Ta av och släng": "Brûlé ! Retire et jette",
+    "POMMES": "FRITES",
+    "Sänk korgen, lyft när den är gyllene": "Baisse le panier, remonte-le doré",
   },
   idea: {
     "n_kyckling": "Burger poulet",

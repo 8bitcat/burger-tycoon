@@ -974,7 +974,8 @@ export function makeDay(G, opts = {}) {
     const tight = rows.length > 8, rowH = tight ? 12 : rows.length > 5 ? 17 : 22, w = 300;
     // underraden bryts i två när den inte ryms (de flesta språk), och listan flyttas ner lika mycket
     const sub = wrap(t('Bröd, biff (vänd när den är gyllene), ost, sås och pålägg. Pommes ur frityren.'), w - 20).slice(0, 2), extra = (sub.length - 1) * 7;
-    const h = 44 + extra + rows.length * rowH + 18, x = (FW - w) >> 1, y = Math.max(tight ? 4 : 20, (FH - h) >> 1);
+    const fr = (!tut || tutServed >= 2) && rows.length <= 11;   // pommes som egen rad (rapporten 17 dec, del 14); under guiden först vid tredje gästen
+    const h = 44 + extra + rows.length * rowH + (fr ? 14 : 0) + 18, x = (FW - w) >> 1, y = Math.max(tight ? 4 : 20, (FH - h) >> 1);
     ctx.drawImage(chalkboard(w, h), x, y);
     txt(ctx, fit(card.intro ? t('Välkommen! Så här gör du menyns burgare') : t('Menyn: vad som finns i burgarna'), w - 20, BIG), x + 10, y + 9, GOLD, { font: BIG });
     sub.forEach((l, j) => txt(ctx, l, x + 10, y + 21 + j * 7, CHALK_DIM));
@@ -989,6 +990,13 @@ export function makeDay(G, opts = {}) {
       const ids = needsOf(m), ix0 = tight ? x + 128 : x + 40, iy = tight ? ry - 1 : rowH > 17 ? ry + 9 : ry + 7, maxN = Math.floor((tight ? w - 140 : w - 52) / 14);
       ids.slice(0, maxN).forEach((id, j) => ctx.drawImage(ingIcon(id), ix0 + j * 14, iy));
     });
+    if (fr) {
+      const ry = y + 32 + extra + rows.length * rowH + 2;
+      ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(x + 6, ry - 2, w - 12, 13);
+      const fb = friesBox(true); ctx.drawImage(fb, x + 26 - (fb.width >> 1), ry + 5 - (fb.height >> 1));
+      txt(ctx, fit(t('POMMES') + '  ' + t('Sänk korgen, lyft när den är gyllene'), w - 100), x + 40, ry + 2, GOLD);
+      txt(ctx, '+' + kr(s.fries), x + w - 12 - textW(SMALL, '+' + kr(s.fries)), ry + 2, GOLD);
+    }
     txt(ctx, fit(card.intro ? t('Äter här = bricka · Ta med = påse · Tryck för att börja') : t('Äter här = bricka · Ta med = påse · Tryck för att stänga'), w - 16), x + (w >> 1), y + h - 14, CHALK_DIM, { align: 'center' });
   }
 

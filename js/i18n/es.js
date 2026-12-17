@@ -547,6 +547,8 @@ export default {
     "Bygg om": "Reformar",
     "Bränd! Släng den": "¡Quemada! Tírala",
     "Bränd! Ta av och släng": "¡Quemada! Sácala y tírala",
+    "POMMES": "PATATAS",
+    "Sänk korgen, lyft när den är gyllene": "Baja la cesta, súbela cuando esté dorada",
   },
   idea: {
     "n_kyckling": "Burger de pollo",

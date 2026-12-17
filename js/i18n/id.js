@@ -547,6 +547,8 @@ export default {
     "Bygg om": "Renovasi",
     "Bränd! Släng den": "Gosong! Buang",
     "Bränd! Ta av och släng": "Gosong! Angkat dan buang",
+    "POMMES": "KENTANG",
+    "Sänk korgen, lyft när den är gyllene": "Turunkan keranjang, angkat saat keemasan",
   },
   idea: {
     "n_kyckling": "Burger Ayam",

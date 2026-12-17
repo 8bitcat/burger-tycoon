@@ -573,4 +573,6 @@ export const EN = {
   "Bygg om": "Rebuild",
   "Bränd! Släng den": "Burnt! Bin it",
   "Bränd! Ta av och släng": "Burnt! Take it off and bin it",
+  "POMMES": "FRIES",
+  "Sänk korgen, lyft när den är gyllene": "Lower the basket, lift it when golden",
 };

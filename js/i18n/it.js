@@ -547,6 +547,8 @@ export default {
     "Bygg om": "Ristruttura",
     "Bränd! Släng den": "Bruciato! Buttalo",
     "Bränd! Ta av och släng": "Bruciato! Toglilo e buttalo",
+    "POMMES": "PATATINE",
+    "Sänk korgen, lyft när den är gyllene": "Cala il cestello, alzalo quando è dorato",
   },
   idea: {
     "n_kyckling": "Burger di pollo",

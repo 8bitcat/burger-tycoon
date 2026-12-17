@@ -547,6 +547,8 @@ export default {
     "Bygg om": "Verbouwen",
     "Bränd! Släng den": "Verbrand! Weggooien",
     "Bränd! Ta av och släng": "Verbrand! Eraf en weg",
+    "POMMES": "FRIET",
+    "Sänk korgen, lyft när den är gyllene": "Mand erin, eruit als goudbruin",
   },
   idea: {
     "n_kyckling": "Kipburger",
