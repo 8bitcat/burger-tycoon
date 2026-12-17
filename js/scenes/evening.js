@@ -61,7 +61,7 @@ export function makeEvening(G, opts = {}) {
   // taget och dagens kassa flyger upp till kassan. Ett tryck hoppar till slutet.
   const R0 = opts.row || null;
   let it = R0 ? 0 : 99;
-  const delta = R0 ? R0.revenue + R0.tips - R0.rent - R0.wages : 0;   // det som faktiskt gick in i kassan (råvarorna var redan betalda)
+  const delta = R0 ? R0.revenue + R0.tips - R0.rent - R0.wages + (R0.questKr || 0) : 0;   // + dagens uppdrag   // det som faktiskt gick in i kassan (råvarorna var redan betalda)
   const cash0 = s.cash - delta, FLY_AT = 2.0, FLY_T = 0.7, FLY_FROM = [X0 + 250, Y0 + 79], FLY_TO = [366, 6];
   let starsPlayed = 0, cashPlayed = false;
   const ramp = (start, dur = 0.35) => Math.max(0, Math.min(1, (it - start) / dur));
@@ -121,6 +121,13 @@ export function makeEvening(G, opts = {}) {
       ctx.fillStyle = CHALK; ctx.fillRect(X0 + 140, Y0 + 71, 134, 1);
       txt(ctx, t('Vinst'), X0 + 140, Y0 + 75, GOLD, { font: BIG });
       txt(ctx, (r.profit > 0 ? '+' : '') + kr(cnt(r.profit, 1.3, 0.5)), X0 + 274, Y0 + 75, r.profit >= 0 ? '#8ee03c' : '#ff6a6a', { font: BIG, align: 'right' });
+    }
+    // dagens uppdrag (rapporten 17 dec, s3)
+    if (r && r.quests?.length) {
+      const yq = Y0 + 84;
+      txt(ctx, t('Uppdrag'), X0 + 4, yq, GOLD);
+      r.quests.forEach((q, i) => { const x = X0 + 50 + i * 10; ctx.drawImage(q.ok ? ICONS.check : ICONS.cross, x, yq - 1); });
+      if (r.questKr) txt(ctx, '+' + kr(cnt(r.questKr, 1.0)), X0 + 100, yq, '#8ee03c', { align: 'right' });
     }
     // låga lager bland menyns råvaror
     const low = [...menuIngredients(s)].filter((id) => s.stock[id] < 6);

@@ -25,6 +25,7 @@ import { t, kr } from '../i18n.js';
 import { ui, txt, btn, dim, chalkboard, wrap, fit, ICONS, GOLD, CHALK, CHALK_DIM } from '../ui.js';
 import { DEMO_KOD } from '../config.js';
 import { utmaningEfterDag } from '../handelse.js';
+import { questsFor, questText, questProgress, questsEnd } from '../uppdrag.js';
 
 const BUBBLE_W = 32, BUBBLE_H = 23, SIDE_BUBBLE_Y = 30;
 const LAST_ORDER = 20;   // sekunder före stängning då dörren slutar släppa in nya gäster
@@ -60,11 +61,33 @@ export function makeDay(G, opts = {}) {
   const stock = { ...s.stock };
   const BI = benchIds(s.menu);
   setBench(BI.left, BI.right);
-  const res = { guests: 0, happy: 0, left: 0, wrong: 0, closed: 0, revenue: 0, tips: 0, used: 0, fries: 0 };
+  const res = { guests: 0, happy: 0, left: 0, wrong: 0, closed: 0, revenue: 0, tips: 0, used: 0, fries: 0, take: 0, burnt: 0 };
   const tables = TABLES_ALL.slice(0, st.tables);
   const KF = kitchenFx(s);   // köket: snabbare häll, större fritös, värmelampa, kassaapparat (rapporten 17 dec, s2)
   const WARM_MAX = KF.warmMax, FRY_BATCH = KF.fryBatch;
-  const DRV = !!st.drive;   // drive-in: take-away-gästerna kommer med bil (rapporten 17 dec, s1)
+  const DRV = !!st.drive;
+  // dagens uppdrag (rapporten 17 dec, s3): kort i början av dagen, i pausen, och en puff när ett mål blir klart
+  const QUESTS = gast || demo || besok ? [] : questsFor(s);
+  const questDone = new Set(), qDay = s.day;
+  // uppdragsremsan: i början av dagen (6 s) och i pausen
+  function drawQuests(ctx, y, alpha = 1) {
+    if (!QUESTS.length) return;
+    ctx.globalAlpha = alpha;
+    const w = 126, x0 = (FW - w * 3 - 4) >> 1;
+    ctx.fillStyle = '#1e1418'; ctx.fillRect(x0 - 2, y - 11, w * 3 + 8, 33);
+    ctx.fillStyle = '#3a2a24'; ctx.fillRect(x0 - 1, y - 10, w * 3 + 6, 31);
+    txt(ctx, t('Dagens uppdrag'), x0 + 2, y - 8, GOLD);
+    txt(ctx, '+' + kr(QUESTS[0].kr) + ' ' + t('per uppdrag'), x0 + w * 3 + 2, y - 8, '#c8f0a8', { align: 'right' });
+    QUESTS.forEach((x, i) => {
+      const xx = x0 + 2 + i * (w + 1), pr = questProgress(x, res), done = questDone.has(x.id) || pr.done;
+      ctx.fillStyle = done ? '#2f6a3a' : '#4a3a30'; ctx.fillRect(xx, y, w - 2, 19);
+      ctx.fillStyle = '#1e1418'; ctx.fillRect(xx + 2, y + 3, 7, 7); ctx.fillStyle = done ? '#8ee03c' : '#d8d0c0'; ctx.fillRect(xx + 3, y + 4, 5, 5);
+      if (done) { ctx.fillStyle = '#1d5a2c'; ctx.fillRect(xx + 4, y + 6, 1, 1); ctx.fillRect(xx + 5, y + 7, 1, 1); ctx.fillRect(xx + 6, y + 5, 1, 2); }
+      txt(ctx, fit(questText(x), w - 16), xx + 12, y + 3, done ? '#c8f0a8' : CHALK);
+      if (pr.live && !done) { ctx.fillStyle = '#2a1c1e'; ctx.fillRect(xx + 12, y + 12, w - 18, 3); ctx.fillStyle = '#ffd23f'; ctx.fillRect(xx + 12, y + 12, Math.round((w - 18) * pr.p), 3); }
+    });
+    ctx.globalAlpha = 1;
+  }   // drive-in: take-away-gästerna kommer med bil (rapporten 17 dec, s1)
   const GR = GRS[Math.min(GRS.length, stageN) - 1], FR = FRS[Math.min(FRS.length, stageN) - 1];
   const SLOT_X = GR.slots.slice(0, st.grill), BASK_X = FR.baskets.slice(0, st.fry);
   let walker = createWalker({ top: 96, bottom: FH - 5, spawn: [WS.x, STAND_Y] });   // let: withB() byter in en väns kock
@@ -534,6 +557,7 @@ export function makeDay(G, opts = {}) {
     res.guests++; res.revenue += pay; res.tips += tip;
     if (tut && k.tut) { tutServed++; if (tutServed >= tutQ.length) endTut(false); else tutNext = 2.2; }
     if (happy) res.happy++;
+    if (k.take) res.take++;
     play('cash'); if (happy) play('happy', { delay: 0.35 });
     pops.add(k.x, popY(k), (happy ? t('Tack!') + ' ' : '') + '+' + kr(pay), happy ? '#8ee03c' : '#ffd23f');
     fly(k.x, popY(k), pay);
@@ -1060,7 +1084,9 @@ export function makeDay(G, opts = {}) {
     if (finished) return;
     finished = true;
     if (demo) { G.goto('flerspelare', { msg: t('Bra stekt! Dagen hos {0} är slut', demo.namn) }); return; }
+    const qs = QUESTS.length ? questsEnd(s, res, qDay) : [];
     const row = endDay(s, { ...res, stock: { ...stock, potatis: stock.potatis + warm } });   // det som står i värmelådan blir kvar i frysen
+    if (qs.length) { const qk = qs.filter((q) => q.ok).reduce((a, q) => a + q.kr, 0); row.quests = qs.map(({ id, ok, kr: k2 }) => ({ id, ok, kr: k2 })); row.questKr = qk; s.cash += qk; if (qk) G.st8?.('uppdrag_' + qs.filter((q) => q.ok).length); }
     s.friesSold = (s.friesSold || 0) + res.fries;
     G.persist();
     if (s.day === 2) { G.st8?.('intro_klar'); G.st8?.('dag_1_klar'); }
@@ -1136,7 +1162,7 @@ export function makeDay(G, opts = {}) {
         if (g.side === 'a') g.ta += dt * KF.heat; else g.tb += dt * KF.heat;
         const after = sideState(g.side === 'a' ? g.ta : g.tb, ok, burn);
         if (before < 2 && after === 2) { play('ok'); pops.add(SLOT_X[i], 66, g.side === 'a' ? t('Vänd!') : t('Klar!'), '#8ee03c'); }
-        if (before < 3 && after === 3) { play('burnt'); pops.add(SLOT_X[i], 66, t('Bränd! Släng den'), '#ff6a6a'); }
+        if (before < 3 && after === 3) { play('burnt'); res.burnt++; pops.add(SLOT_X[i], 66, t('Bränd! Släng den'), '#ff6a6a'); }
         // fräs och ånga ökar mot gyllene (rapporten 17 dec, a3)
         const fr = Math.min(1, (g.side === 'a' ? g.ta : g.tb) / ok);
         if (after === 3 && Math.random() < dt * 8) smoke(SLOT_X[i], PATTY_Y - 4);
@@ -1161,6 +1187,7 @@ export function makeDay(G, opts = {}) {
       }
       const pf = 1 - friendly * 0.04;
       for (const tb of tables) if (tb.red > 0) tb.red -= dt;
+      for (const x of QUESTS) if (!questDone.has(x.id) && questProgress(x, res).done) { questDone.add(x.id); play('fanfare'); pops.add(FW >> 1, 60, t('Uppdrag klart!') + ' +' + kr(x.kr), '#8ee03c', true); }
       for (const k of customers) {
         if (k.angry > 0) k.angry -= dt;
         if (k.state === 'walk' || k.state === 'leave') stepCust(k, dt);
@@ -1312,7 +1339,8 @@ export function makeDay(G, opts = {}) {
       ctx.fillStyle = f > 0.85 ? '#ff6a4a' : '#ffd23f'; ctx.fillRect(0, 18, Math.round(FW * f), 1);
       if (!closing && !gast && !card) drawPauseBtn(ctx);
       if (card) drawCard(ctx);
-      else if (paused && !closing) drawPause(ctx);
+      else if (paused && !closing) { drawPause(ctx); drawQuests(ctx, 196); }
+      else if (!closing && tm < 6.5 && QUESTS.length && !guideOn()) drawQuests(ctx, 196, Math.min(1, (6.5 - tm) / 0.5));
       if (closing) {
         ctx.fillStyle = 'rgba(30,20,24,0.55)'; ctx.fillRect(0, 19, FW, FH - 19);
         const s3 = t('Stängt!'), w = textW(BIG, s3, 3);
@@ -1362,6 +1390,7 @@ export function makeDay(G, opts = {}) {
     setTime(v) { tm = v; },
     calm() { custIn = 1e9; },
     clearCustomers() { customers = []; },
+    endNow() { finish(); },
     walkIn(wish = 0, takeAway = false) { const k = spawn(false, wish, takeAway, false); return k ? k.id : null; },
     regnSay(kind = 'mitt') { const k = customers.find((c) => c.state === 'eat' || (c.state === 'sit' && lowRow(c))); if (k) say(k, kind); return k ? k.say.s : null; },
     regn: () => ({ regn, n: R ? R._n() : null, wet: customers.filter((k) => k.wet > 0).length, say: customers.filter((k) => k.say).map((k) => k.say.s), shake: customers.filter((k) => k.shake > 0).length }),
@@ -1409,6 +1438,7 @@ export function makeDay(G, opts = {}) {
     angry: (id) => { const k = customers.find((c) => c.id === id); return k ? { state: k.state, stomp: +(k.stomp || 0).toFixed(2), angry: +(k.angry || 0).toFixed(2), red: k.table ? +(k.table.red || 0).toFixed(2) : null } : null; },
     hover: () => (hover ? { k: hover.k, id: hover.bin?.id || null, name: hover.name } : null),
     cookPos: () => ({ x: Math.round(walker.px), y: Math.round(walker.py) }),
+    quests: () => QUESTS.map((x) => ({ id: x.id, n: x.n, kr: x.kr, txt: questText(x), done: questDone.has(x.id), p: questProgress(x, res).p })),
     pause: () => ({ paused, homeAsk, shown: Math.round(cashShown), bank, coins: coins.length, tm: +tm.toFixed(2) }),
     guide: () => ({ tut, tutServed, card: !!card, on: guideOn(), step: (() => { const k = focusCust(); return k ? guideStep(k) : null; })() }),
     closeCard() { card = null; },
