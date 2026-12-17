@@ -25,6 +25,7 @@ try {
   await page.waitForFunction(() => window.__pp?.scene?.name === 'start');
   await page.evaluate(() => { const G = window.__pp.G; G.noGuide = true; G.newGame(); G.save.day = 3; G.persist = () => {}; G.goto('designer', { slot: 0 }); });
   await page.waitForFunction(() => window.__pp?.scene?.name === 'designer');
+  await sleep(250);   // första bildrutan ritar knapparna
   ok(await tap('panel'), 'Provsmaka finns');
   await sleep(250);
   await shot('lyfter');
