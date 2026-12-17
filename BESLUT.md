@@ -127,3 +127,12 @@ inte; varje öppen fråga fick det rekommenderade valet nedan.
   Rekommenderade val: inget regnljud (ingen slinga godkänd för det), inget regn hos en vän (gästerna kommer från värden).
 - Prov: REGNTEST GODKÄNT (`node tools/regn-test.mjs`, shots/regn-*.png), och dessutom ljud, spel, rök, guide, händelse, offline, köp, språk, menyplats, dela och samspel, alla med status 0.
 - Släppt som självuppdatering 1.1.5 «Miljöljud». Pages och sha256 (efca9a24…) stämmer.
+
+## 2026-12-17 · Apprapport (fem flikar), ingen kod ändrad
+- Rapporten ligger i tornet (`kontrolltorn/app/rapporter/burger-tycoon/`, https://kingensdator.taildec823.ts.net/rapport/burger-tycoon/) och som artefakt https://claude.ai/artifact/JLQY8QNyGcHgksPCLww8mY.
+  Den har 53 förslag med «Börja med detta». Verktygen `ux-burger.mjs` och `film-burger.mjs` ligger i `rapporter/_verktyg/tycoon/` och kan återanvändas för de andra tycoon-spelen.
+- De största fynden:
+  - Den tre minuter långa dagen saknar paus och meny.
+  - Kassan i HUD:en står still under dagen, eftersom `s.cash` bara ändras i endDay.
+  - 47 av 51 knappar är lägre än 44 pt.
+  - 0 av 18 installationer har klarat dag 1, och App Store-sökningen har gett 0 hämtningar.
