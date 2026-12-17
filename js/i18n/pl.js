@@ -527,6 +527,16 @@ export default {
     "För många försök, vänta en stund": "Za dużo prób, poczekaj chwilę",
     "Den spelaren har för många förfrågningar": "Ten gracz ma za dużo zaproszeń",
     "Något gick fel": "Coś poszło nie tak",
+    "Paus": "Pauza",
+    "Receptkortet": "Karta przepisów",
+    "Ljud": "Dźwięk",
+    "Musik": "Muzyka",
+    "Guide: på": "Poradnik: wł.",
+    "Guide: av": "Poradnik: wył.",
+    "Tryck igen: dagen sparas inte": "Jeszcze raz: dzień przepadnie",
+    "Till startskärmen": "Do ekranu startowego",
+    "Klockan och gästerna väntar": "Zegar i goście czekają",
+    "I dag +{0}": "Dziś +{0}",
   },
   idea: {
     "n_kyckling": "Burger z kurczakiem",
@@ -543,6 +553,6 @@ export default {
     "n_vagens": "Król szosy",
     "n_special": "Specjał domu",
     "n_lunch": "Król lunchu",
-    "n_stekarens": "Wybór kucharza",
+    "n_stekarens": "Wybór kucharza"
   },
 };

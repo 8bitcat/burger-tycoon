@@ -526,7 +526,17 @@ export default {
     "Det är din egen kod": "Se on oma koodisi",
     "För många försök, vänta en stund": "Liikaa yrityksiä, odota hetki",
     "Den spelaren har för många förfrågningar": "Pelaajalla on liikaa pyyntöjä",
-    "Något gick fel": "Jokin meni pieleen"
+    "Något gick fel": "Jokin meni pieleen",
+    "Paus": "Tauko",
+    "Receptkortet": "Reseptikortti",
+    "Ljud": "Ääni",
+    "Musik": "Musiikki",
+    "Guide: på": "Opas: päällä",
+    "Guide: av": "Opas: pois",
+    "Tryck igen: dagen sparas inte": "Uudestaan: päivä ei tallennu",
+    "Till startskärmen": "Alkuruutuun",
+    "Klockan och gästerna väntar": "Kello ja asiakkaat odottavat",
+    "I dag +{0}": "Tänään +{0}",
   },
   idea: {
     "n_kyckling": "Kanaburgeri",

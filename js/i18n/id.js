@@ -527,6 +527,16 @@ export default {
     "För många försök, vänta en stund": "Terlalu banyak coba, tunggu sebentar",
     "Den spelaren har för många förfrågningar": "Pemain itu punya terlalu banyak permintaan",
     "Något gick fel": "Ada yang salah",
+    "Paus": "Jeda",
+    "Receptkortet": "Kartu resep",
+    "Ljud": "Suara",
+    "Musik": "Musik",
+    "Guide: på": "Panduan: aktif",
+    "Guide: av": "Panduan: mati",
+    "Tryck igen: dagen sparas inte": "Ketuk lagi: hari tidak disimpan",
+    "Till startskärmen": "Ke layar awal",
+    "Klockan och gästerna väntar": "Jam dan tamu menunggu",
+    "I dag +{0}": "Hari ini +{0}",
   },
   idea: {
     "n_kyckling": "Burger Ayam",
@@ -543,6 +553,6 @@ export default {
     "n_vagens": "Jagoan Jalanan",
     "n_special": "Spesial Rumah",
     "n_stekarens": "Pilihan Koki",
-    "n_lunch": "Raja Makan Siang",
+    "n_lunch": "Raja Makan Siang"
   },
 };

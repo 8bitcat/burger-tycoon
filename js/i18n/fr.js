@@ -527,6 +527,16 @@ export default {
     "För många försök, vänta en stund": "Trop d'essais, attends un peu",
     "Den spelaren har för många förfrågningar": "Ce joueur a trop de demandes",
     "Något gick fel": "Une erreur est survenue",
+    "Paus": "Pause",
+    "Receptkortet": "Fiche recettes",
+    "Ljud": "Son",
+    "Musik": "Musique",
+    "Guide: på": "Guide : oui",
+    "Guide: av": "Guide : non",
+    "Tryck igen: dagen sparas inte": "Encore : la journée est perdue",
+    "Till startskärmen": "Écran d'accueil",
+    "Klockan och gästerna väntar": "L'horloge et les clients attendent",
+    "I dag +{0}": "Aujourd'hui +{0}",
   },
   idea: {
     "n_kyckling": "Burger poulet",
@@ -543,6 +553,6 @@ export default {
     "n_vagens": "Roi de la route",
     "n_special": "Spécial maison",
     "n_lunch": "Roi du midi",
-    "n_stekarens": "Choix du chef",
+    "n_stekarens": "Choix du chef"
   },
 };

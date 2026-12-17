@@ -526,7 +526,17 @@ export default {
     "Det är din egen kod": "Esse é o seu código",
     "För många försök, vänta en stund": "Tentativas demais, espere um pouco",
     "Den spelaren har för många förfrågningar": "Esse jogador tem pedidos demais",
-    "Något gick fel": "Algo deu errado"
+    "Något gick fel": "Algo deu errado",
+    "Paus": "Pausa",
+    "Receptkortet": "Receitas",
+    "Ljud": "Som",
+    "Musik": "Música",
+    "Guide: på": "Guia: sim",
+    "Guide: av": "Guia: não",
+    "Tryck igen: dagen sparas inte": "De novo: o dia não é salvo",
+    "Till startskärmen": "Para a tela inicial",
+    "Klockan och gästerna väntar": "O relógio e os clientes esperam",
+    "I dag +{0}": "Hoje +{0}",
   },
   idea: {
     "n_kyckling": "Burger de Frango",

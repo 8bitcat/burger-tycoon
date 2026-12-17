@@ -22,7 +22,8 @@ export function nextGoal(s) {
   return { title: t('Nästa: Drive-in (i en uppdatering)'), a: null, b: null };
 }
 const smile = () => ICONS.smile;
-export function drawHud(ctx, s, { clock = null } = {}) {
+// cash/today: dagen skickar kassan som räknar upp under dagen och dagens intäkt hittills (rapporten 17 dec, a1)
+export function drawHud(ctx, s, { clock = null, cash: shown = null, today = 0 } = {}) {
   ctx.fillStyle = INK; ctx.fillRect(0, 0, 384, HUD_H);
   ctx.fillStyle = '#7a1a22'; ctx.fillRect(0, HUD_H - 1, 384, 1);
   // rutig kant (dinerns rutgolv) längst ner på remsan
@@ -45,8 +46,9 @@ export function drawHud(ctx, s, { clock = null } = {}) {
     x += 56;
   }
   // kassan
-  const cash = kr(s.cash);
-  const w = txt(ctx, cash, 380, 2, s.cash < 0 ? '#ff6a6a' : '#fff4c0', { font: BIG, align: 'right', shadow: '#3a2a10' });
+  const val = shown ?? s.cash, cash = kr(val);
+  const w = txt(ctx, cash, 380, 2, val < 0 ? '#ff6a6a' : '#fff4c0', { font: BIG, align: 'right', shadow: '#3a2a10' });
   ctx.drawImage(ICONS.coin, 380 - w - 9, 2);
+  if (today > 0) txt(ctx, t('I dag +{0}', kr(today)), 380, 11, '#8ee03c', { align: 'right' });
 }
 export { SMALL };

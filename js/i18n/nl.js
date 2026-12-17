@@ -527,6 +527,16 @@ export default {
     "För många försök, vänta en stund": "Te veel pogingen, wacht even",
     "Den spelaren har för många förfrågningar": "Die speler heeft te veel verzoeken",
     "Något gick fel": "Er ging iets mis",
+    "Paus": "Pauze",
+    "Receptkortet": "Receptkaart",
+    "Ljud": "Geluid",
+    "Musik": "Muziek",
+    "Guide: på": "Gids: aan",
+    "Guide: av": "Gids: uit",
+    "Tryck igen: dagen sparas inte": "Nog eens: dag wordt niet bewaard",
+    "Till startskärmen": "Naar het startscherm",
+    "Klockan och gästerna väntar": "Klok en gasten wachten",
+    "I dag +{0}": "Vandaag +{0}",
   },
   idea: {
     "n_kyckling": "Kipburger",
@@ -543,6 +553,6 @@ export default {
     "n_vagens": "Held van de Weg",
     "n_special": "Huisspecial",
     "n_lunch": "Lunchkoning",
-    "n_stekarens": "Keuze van de Kok",
+    "n_stekarens": "Keuze van de Kok"
   },
 };

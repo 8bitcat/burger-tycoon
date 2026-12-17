@@ -527,6 +527,16 @@ export default {
     "För många försök, vänta en stund": "Moc pokusů, chvíli počkej",
     "Den spelaren har för många förfrågningar": "Ten hráč má moc žádostí",
     "Något gick fel": "Něco se pokazilo",
+    "Paus": "Pauza",
+    "Receptkortet": "Karta receptů",
+    "Ljud": "Zvuk",
+    "Musik": "Hudba",
+    "Guide: på": "Návod: zap.",
+    "Guide: av": "Návod: vyp.",
+    "Tryck igen: dagen sparas inte": "Znovu: den se neuloží",
+    "Till startskärmen": "Na úvodní obrazovku",
+    "Klockan och gästerna väntar": "Hodiny i hosté počkají",
+    "I dag +{0}": "Dnes +{0}",
   },
   idea: {
     "n_kyckling": "Kuřecí burger",
@@ -543,6 +553,6 @@ export default {
     "n_vagens": "Král silnice",
     "n_special": "Specialita domu",
     "n_lunch": "Král obědů",
-    "n_stekarens": "Volba kuchaře",
+    "n_stekarens": "Volba kuchaře"
   },
 };

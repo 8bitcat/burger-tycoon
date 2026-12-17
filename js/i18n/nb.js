@@ -526,7 +526,17 @@ export default {
     "Det är din egen kod": "Det er din egen kode",
     "För många försök, vänta en stund": "For mange forsøk, vent litt",
     "Den spelaren har för många förfrågningar": "Den spilleren har for mange forespørsler",
-    "Något gick fel": "Noe gikk galt"
+    "Något gick fel": "Noe gikk galt",
+    "Paus": "Pause",
+    "Receptkortet": "Oppskriftskort",
+    "Ljud": "Lyd",
+    "Musik": "Musikk",
+    "Guide: på": "Guide: på",
+    "Guide: av": "Guide: av",
+    "Tryck igen: dagen sparas inte": "Trykk igjen: dagen lagres ikke",
+    "Till startskärmen": "Til startskjermen",
+    "Klockan och gästerna väntar": "Klokka og gjestene venter",
+    "I dag +{0}": "I dag +{0}",
   },
   idea: {
     "n_kyckling": "Kyllingburger",

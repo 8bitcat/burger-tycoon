@@ -527,6 +527,16 @@ export default {
     "För många försök, vänta en stund": "Troppi tentativi, aspetta un po'",
     "Den spelaren har för många förfrågningar": "Quel giocatore ha troppe richieste",
     "Något gick fel": "Qualcosa è andato storto",
+    "Paus": "Pausa",
+    "Receptkortet": "Ricettario",
+    "Ljud": "Suoni",
+    "Musik": "Musica",
+    "Guide: på": "Guida: sì",
+    "Guide: av": "Guida: no",
+    "Tryck igen: dagen sparas inte": "Ancora: la giornata non si salva",
+    "Till startskärmen": "Alla schermata iniziale",
+    "Klockan och gästerna väntar": "Orologio e clienti aspettano",
+    "I dag +{0}": "Oggi +{0}",
   },
   idea: {
     "n_kyckling": "Burger di pollo",
@@ -543,6 +553,6 @@ export default {
     "n_vagens": "Re della Strada",
     "n_special": "Speciale della Casa",
     "n_lunch": "Re del Pranzo",
-    "n_stekarens": "Scelta del Cuoco",
+    "n_stekarens": "Scelta del Cuoco"
   },
 };

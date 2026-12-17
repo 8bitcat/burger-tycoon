@@ -527,6 +527,16 @@ export default {
     "För många försök, vänta en stund": "Zu viele Versuche, warte kurz",
     "Den spelaren har för många förfrågningar": "Dieser Spieler hat zu viele Anfragen",
     "Något gick fel": "Etwas ging schief",
+    "Paus": "Pause",
+    "Receptkortet": "Rezeptkarte",
+    "Ljud": "Ton",
+    "Musik": "Musik",
+    "Guide: på": "Tutorial: an",
+    "Guide: av": "Tutorial: aus",
+    "Tryck igen: dagen sparas inte": "Nochmal: Tag wird nicht gespeichert",
+    "Till startskärmen": "Zum Startbildschirm",
+    "Klockan och gästerna väntar": "Uhr und Gäste warten",
+    "I dag +{0}": "Heute +{0}",
   },
   idea: {
     "n_kyckling": "Hähnchenburger",
@@ -543,6 +553,6 @@ export default {
     "n_vagens": "Held der Straße",
     "n_special": "Hausspezial",
     "n_lunch": "Mittagskönig",
-    "n_stekarens": "Grillmeisters Wahl",
+    "n_stekarens": "Grillmeisters Wahl"
   },
 };

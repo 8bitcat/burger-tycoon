@@ -527,6 +527,16 @@ export default {
     "För många försök, vänta en stund": "For mange forsøg, vent lidt",
     "Den spelaren har för många förfrågningar": "Den spiller har for mange anmodninger",
     "Något gick fel": "Noget gik galt",
+    "Paus": "Pause",
+    "Receptkortet": "Opskriftskort",
+    "Ljud": "Lyd",
+    "Musik": "Musik",
+    "Guide: på": "Guide: til",
+    "Guide: av": "Guide: fra",
+    "Tryck igen: dagen sparas inte": "Tryk igen: dagen gemmes ikke",
+    "Till startskärmen": "Til startskærmen",
+    "Klockan och gästerna väntar": "Uret og gæsterne venter",
+    "I dag +{0}": "I dag +{0}",
   },
   idea: {
     "n_kyckling": "Kyllingeburger",
@@ -543,6 +553,6 @@ export default {
     "n_vagens": "Vejens Helt",
     "n_special": "Husets special",
     "n_lunch": "Frokostkongen",
-    "n_stekarens": "Grillmesterens valg",
+    "n_stekarens": "Grillmesterens valg"
   },
 };

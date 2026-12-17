@@ -527,6 +527,16 @@ export default {
     "För många försök, vänta en stund": "Çok fazla deneme, biraz bekle",
     "Den spelaren har för många förfrågningar": "O oyuncunun çok fazla isteği var",
     "Något gick fel": "Bir şeyler ters gitti",
+    "Paus": "Duraklatıldı",
+    "Receptkortet": "Tarif kartı",
+    "Ljud": "Ses",
+    "Musik": "Müzik",
+    "Guide: på": "Rehber: açık",
+    "Guide: av": "Rehber: kapalı",
+    "Tryck igen: dagen sparas inte": "Tekrar dokun: gün kaydedilmez",
+    "Till startskärmen": "Başlangıç ekranına",
+    "Klockan och gästerna väntar": "Saat ve misafirler bekliyor",
+    "I dag +{0}": "Bugün +{0}",
   },
   idea: {
     "n_kyckling": "Tavuk Burger",
@@ -543,6 +553,6 @@ export default {
     "n_vagens": "Yolun Kahramanı",
     "n_special": "Evin Spesiyali",
     "n_stekarens": "Ustanın Seçimi",
-    "n_lunch": "Öğle Kralı",
+    "n_lunch": "Öğle Kralı"
   },
 };

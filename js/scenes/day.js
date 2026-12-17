@@ -20,7 +20,7 @@ import { stageOf as stageInfo, endDay, seedRng, benchIds } from '../state.js';
 import { starsFor } from '../taste.js';
 import { owns } from '../kop.js';
 import { drawHud } from '../hud.js';
-import { play as playRaw, loop, music, crowdLevel } from '../sound.js';
+import { play as playRaw, loop, music, crowdLevel, isMuted, setMuted, isMusicOff, setMusicOff } from '../sound.js';
 import { t, kr } from '../i18n.js';
 import { ui, txt, btn, dim, chalkboard, wrap, fit, ICONS, GOLD, CHALK, CHALK_DIM } from '../ui.js';
 import { DEMO_KOD } from '../config.js';
@@ -82,6 +82,13 @@ export function makeDay(G, opts = {}) {
   const baskets = BASK_X.map(() => ({ down: false, t: 0, n: 0 }));
   let warm = 0;
   let workT = 0, trashT = 0, hover = null, closing = false, doneT = 0, finished = false, outOfStockT = 0;
+  // pausen (rapporten 17 dec, u1): ⏸ uppe till vänster stoppar klockan och gästernas tålamod. Kassan räknar upp när
+  // gästen betalar (a1): mynten flyger från gästen till kassan, och «I dag +…» står under den.
+  let paused = false, homeAsk = false, bank = 0, cashShown = s.cash;
+  const coins = [], COIN_TO = [366, 6];
+  const fly = (x, y, amt) => { if (!gast && amt > 0) coins.push({ x0: x, y0: y, t: 0, amt }); };
+  const onVis = () => { if (document.hidden && !closing && !gast && !card) paused = true; };
+  document.addEventListener('visibilitychange', onVis);
   const cache = {};
   // regndag (js/regn.js, Carl 16 dec): blöt bakgrund, regn ute och i fönstren, blöta gäster som skakar av sig och pratar om regnet.
   // Hos en vän (besok) kommer gästerna från värden, så där regnar det inte.
@@ -497,7 +504,8 @@ export function makeDay(G, opts = {}) {
     if (happy) res.happy++;
     play('cash'); if (happy) play('happy', { delay: 0.35 });
     pops.add(k.x, popY(k), (happy ? t('Tack!') + ' ' : '') + '+' + kr(pay), happy ? '#8ee03c' : '#ffd23f');
-    if (tip) setTimeout(() => { pops.add(k.x, popY(k) + 10, t('+{0} dricks', tip), '#ffd23f'); play('coin'); }, 250);
+    fly(k.x, popY(k), pay);
+    if (tip) { const tx = k.x, ty = popY(k) + 10; setTimeout(() => { pops.add(tx, ty, t('+{0} dricks', tip), '#ffd23f'); play('coin'); fly(tx, ty, tip); }, 250); }
     if (msg) pops.add(k.x, popY(k) + 10, msg, '#ffb0a0');
     if (k.take) { k.bag = [item.mark || k.wish + 1, !!item.fries]; leave(k); } else { k.state = 'eat'; k.eat = 5; k.served = b; k.servedFries = !!item.fries; }
     return true;
@@ -866,7 +874,7 @@ export function makeDay(G, opts = {}) {
     ctx.fillRect(x0, y0, x1 - x0, 1); ctx.fillRect(x0, y1 - 1, x1 - x0, 1); ctx.fillRect(x0, y0, 1, y1 - y0); ctx.fillRect(x1 - 1, y0, 1, y1 - y0);
   }
   function drawGuide(ctx) {
-    if (!guideOn()) { btn(ctx, 'guide', 4, 203, 40, 11, t('Guide av'), { style: 'paper', font: SMALL }); return; }
+    if (!guideOn()) return;   // Guide på/av ligger i pausen (⏸)
     const k = focusCust();
     const step = k ? guideStep(k) : null;
     if (tut && step) drawSpot(ctx, step);
@@ -907,7 +915,26 @@ export function makeDay(G, opts = {}) {
       const sw = Math.max(76, textW(SMALL, t('Hoppa över guiden')) + 10);
       btn(ctx, 'skipguide', 4, 203, sw, 11, t('Hoppa över guiden'), { style: 'paper', font: SMALL });
       txt(ctx, fit(t('Klockan står still under guiden'), FW - sw - 14), sw + 8, 206, '#fff4c0', { shadow: '#17151a' });
-    } else btn(ctx, 'guide', 4, 203, 40, 11, t('Guide på'), { style: 'paper', font: SMALL, sel: true });
+    }
+  }
+  // ⏸ under remsan uppe till vänster (26×24 spelpixlar ≈ 43 punkter)
+  function drawPauseBtn(ctx) {
+    const down = btn(ctx, 'paus', 2, 21, 26, 24, '', { style: 'paper' }), o = down ? 1 : 0;
+    ctx.fillStyle = '#3a2414'; ctx.fillRect(10 + o, 27 + o, 4, 11); ctx.fillRect(17 + o, 27 + o, 4, 11);
+  }
+  function drawPause(ctx) {
+    dim(ctx, 0.6);
+    const w = 172, h = 150, x = (FW - w) >> 1, y = 34, x0 = x + 13, bw = w - 26;
+    ctx.drawImage(chalkboard(w, h), x, y);
+    txt(ctx, fit(t('Paus') + ' · ' + t('Dag {0}', s.day) + ' · ' + clockText(), bw, BIG), x + (w >> 1), y + 9, GOLD, { font: BIG, align: 'center' });
+    btn(ctx, 'p_go', x0, y + 23, bw, 22, t('Fortsätt'), { style: 'tomato' });
+    btn(ctx, 'p_card', x0, y + 50, bw, 18, t('Receptkortet'), { style: 'paper', font: SMALL });
+    const hw = (bw - 4) >> 1;
+    btn(ctx, 'p_snd', x0, y + 72, hw, 18, t('Ljud'), { style: 'paper', font: SMALL, icon: isMuted() ? ICONS.soundOff : ICONS.sound });
+    btn(ctx, 'p_mus', x0 + hw + 4, y + 72, hw, 18, t('Musik'), { style: 'paper', font: SMALL, icon: isMusicOff() ? ICONS.noteOff : ICONS.note });
+    btn(ctx, 'p_guide', x0, y + 94, bw, 18, tut ? t('Hoppa över guiden') : guideOn() ? t('Guide: på') : t('Guide: av'), { style: 'paper', font: SMALL, sel: !tut && guideOn() });
+    btn(ctx, 'p_home', x0, y + 116, bw, 18, fit(homeAsk ? t('Tryck igen: dagen sparas inte') : t('Till startskärmen'), bw - 6), { style: 'paper', font: SMALL, sel: homeAsk });
+    txt(ctx, fit(t('Klockan och gästerna väntar'), bw), x + (w >> 1), y + h - 11, CHALK_DIM, { align: 'center' });
   }
   // receptkortet: alla burgarna på menyn och vad som finns i dem
   function drawCard(ctx) {
@@ -985,8 +1012,11 @@ export function makeDay(G, opts = {}) {
   const api = {
     name: 'day',
     update(dt) {
-      if (card) { loop('fras', 0); loop('bubbel', 0); return; }   // receptkortet pausar dagen
+      if (card || paused) { loop('fras', 0); loop('bubbel', 0); return; }   // receptkortet och pausen stoppar dagen
       pops.update(dt); updParts(dt);
+      for (const c of coins) { c.t += dt / 0.75; if (c.t >= 1) bank += c.amt; }
+      for (let i = coins.length - 1; i >= 0; i--) if (coins[i].t >= 1) coins.splice(i, 1);
+      { const goal = s.cash + bank, d = goal - cashShown; cashShown = Math.abs(d) < 1 ? goal : cashShown + Math.sign(d) * Math.max(Math.abs(d) * Math.min(1, dt * 5), dt * 40); }
       loop('fras', !closing && grill.some((g) => g) ? 1 : 0);
       loop('bubbel', !closing && baskets.some((b) => b.down) ? 1 : 0);
       crowdLevel(crowdAt());
@@ -1052,10 +1082,10 @@ export function makeDay(G, opts = {}) {
       }
       customers = customers.filter((k) => k.state !== 'gone');
     },
-    move(x, y) { hover = closing || card ? null : onMenu(x, y) ? { k: 'meny', name: t('Menyn: tryck för recepten') } : stationAt(x, y); },
+    move(x, y) { hover = closing || card || paused ? null : onMenu(x, y) ? { k: 'meny', name: t('Menyn: tryck för recepten') } : stationAt(x, y); },
     down(x, y) {
       if (card) { card = null; play('click'); return; }
-      if (closing) return;
+      if (closing || paused) return;
       const st = tutStep();
       if (st && !inHole(st, x, y) && missTaps < 2) { missTaps++; playRaw('tap'); return; }
       missTaps = 0;
@@ -1065,10 +1095,19 @@ export function makeDay(G, opts = {}) {
     click(r) {
       if (r.id === 'guide') { s.guide = !guideOn(); G.persist(); play('click'); }
       else if (r.id === 'skipguide') { endTut(true); play('click'); }
+      else if (r.id === 'paus') { paused = true; homeAsk = false; hover = null; play('click'); G.st8?.('paus'); }
+      else if (r.id === 'p_go') { paused = false; play('click'); }
+      else if (r.id === 'p_card') { card = { sel: 0 }; play('click'); }
+      else if (r.id === 'p_snd') { setMuted(!isMuted()); play('click'); }
+      else if (r.id === 'p_mus') { setMusicOff(!isMusicOff()); play('click'); }
+      else if (r.id === 'p_guide') { if (tut) { endTut(true); paused = false; } else { s.guide = !guideOn(); G.persist(); } play('click'); }
+      else if (r.id === 'p_home') { play('click'); if (!homeAsk) homeAsk = true; else G.goto('start'); }
     },
     key(code) {
       if (card) { card = null; return; }
       if (closing) return;
+      if (code === 'Escape' || code === 'KeyP') { paused = !paused; homeAsk = false; return; }
+      if (paused) return;
       if (code === 'Space' || code === 'KeyE' || code === 'Enter') interactNearest();
     },
     draw(ctx) {
@@ -1156,11 +1195,17 @@ export function makeDay(G, opts = {}) {
         ctxText(ctx, SMALL, s2, ((FW - w) >> 1) + 4, 163, '#ffd23f');
         ctx.globalAlpha = 1;
       }
-      drawHud(ctx, s, { clock: clockText() });
+      for (const c of coins) {
+        const e = c.t * c.t * (3 - 2 * c.t), x = c.x0 + (COIN_TO[0] - c.x0) * e, y = c.y0 + (COIN_TO[1] - c.y0) * e - Math.sin(Math.PI * c.t) * 26;
+        ctx.drawImage(ICONS.coin, Math.round(x) - 3, Math.round(y) - 3);
+      }
+      drawHud(ctx, s, gast ? { clock: clockText() } : { clock: clockText(), cash: Math.round(cashShown), today: bank });
       const f = Math.min(1, dayT() / DAY_SECONDS);
       ctx.fillStyle = '#3a2a20'; ctx.fillRect(0, 18, FW, 1);
       ctx.fillStyle = f > 0.85 ? '#ff6a4a' : '#ffd23f'; ctx.fillRect(0, 18, Math.round(FW * f), 1);
+      if (!closing && !gast && !card) drawPauseBtn(ctx);
       if (card) drawCard(ctx);
+      else if (paused && !closing) drawPause(ctx);
       if (closing) {
         ctx.fillStyle = 'rgba(30,20,24,0.55)'; ctx.fillRect(0, 19, FW, FH - 19);
         const s3 = t('Stängt!'), w = textW(BIG, s3, 3);
@@ -1223,6 +1268,8 @@ export function makeDay(G, opts = {}) {
     forceCarry(i = 0, on = 'bricka', fries = false) { const r = menu[i]; carry = { k: 'burger', b: perfect(r), on, fries, mark: i + 1 }; },
     place(x, y, dir = 'down') { walker.stop(); walker.px = x; walker.py = y; walker.dir = dir; },
     finishNow() { tm = DAY_SECONDS + tutT; },
+    serveNow(id) { const k = customers.find((c) => c.id === id); if (k && carry) { serveTo(k, carry, false); carry = null; return true; } return false; },
+    pause: () => ({ paused, homeAsk, shown: Math.round(cashShown), bank, coins: coins.length, tm: +tm.toFixed(2) }),
     guide: () => ({ tut, tutServed, card: !!card, on: guideOn(), step: (() => { const k = focusCust(); return k ? guideStep(k) : null; })() }),
     closeCard() { card = null; },
     openCard(i = 0) { card = { sel: i }; },
@@ -1524,6 +1571,7 @@ export function makeDay(G, opts = {}) {
   api.move = (x, y) => { baseMove(x, y); };
   // scenen byts (main.js goto): värden stänger rummet (besökarna får «slut»), besökaren går ut
   api.leave = () => {
+    document.removeEventListener('visibilitychange', onVis);
     visitOff?.();
     if (host) { host.left = true; host.conn?.send({ t: 'slut' }); host.conn?.close(); host.conn = null; }
     if (besok && visit && !visit.done) { visit.done = true; try { besok.conn.close(); } catch { /* ok */ } }
