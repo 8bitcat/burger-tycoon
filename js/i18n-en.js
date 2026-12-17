@@ -654,4 +654,8 @@ export const EN = {
   "Bjud in en kompis med din vänkod för att tävla.": "Invite a friend with your code to compete.",
   "Game Center": "Game Center",
   "Ny vecka varje måndag.": "New week every Monday.",
+  "Erbjudande!": "Special offer!",
+  "Bra dag! Erbjudandet gäller i {0} h.": "Great day! The offer lasts {0} h.",
+  "Visa i butiken ({0})": "See in shop ({0})",
+  "Inte nu": "Not now",
 };

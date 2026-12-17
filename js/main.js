@@ -11,7 +11,7 @@ import { makeDesigner } from './scenes/designer.js';
 import { VERSION, STATS_APP } from './config.js';
 import { startaAppuppdatering } from './appupdate.js';
 import { happyMoment } from './rate.js';
-import { bindSave, claimPendingCash } from './kop.js';
+import { bindSave, claimPendingCash, noteSession } from './kop.js';
 import { startShop } from './shop.js';
 import { makeButik } from './butik.js';
 import { startNotify, SERVER } from './notify.js';
@@ -97,6 +97,7 @@ G.happy = (why) => setTimeout(() => happyMoment(why, G.save?.day || 0), 1200);
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: !!G.save && (G.save.day > 1 || G.save.phase === 'evening'), forsta: G.save?.created || undefined }); } catch { /* ingen statistik */ }
 // köpen i appen (js/kop.js, js/shop.js) och butiken som ritas ovanpå scenen (js/butik.js)
 bindSave(() => G.save, () => G.persist());
+noteSession();   // startpaketets erbjudande kommer tidigast tredje sessionen (p3)
 G.shop = makeButik(G);
 G.openShop = (src) => G.shop.show(src);
 G.onPurchase = (k) => { G.scene?.onPurchase?.(k); };

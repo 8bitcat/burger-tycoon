@@ -628,6 +628,10 @@ export default {
     "Bjud in en kompis med din vänkod för att tävla.": "Inviter en venn med koden din for å konkurrere.",
     "Game Center": "Game Center",
     "Ny vecka varje måndag.": "Ny uke hver mandag.",
+    "Erbjudande!": "Tilbud!",
+    "Bra dag! Erbjudandet gäller i {0} h.": "Bra dag! Tilbudet gjelder i {0} t.",
+    "Visa i butiken ({0})": "Se i butikken ({0})",
+    "Inte nu": "Ikke nå",
   },
   idea: {
     "n_kyckling": "Kyllingburger",

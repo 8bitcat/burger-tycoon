@@ -628,6 +628,10 @@ export default {
     "Bjud in en kompis med din vänkod för att tävla.": "Kutsu kaveri koodillasi kisaamaan.",
     "Game Center": "Game Center",
     "Ny vecka varje måndag.": "Uusi viikko maanantaisin.",
+    "Erbjudande!": "Tarjous!",
+    "Bra dag! Erbjudandet gäller i {0} h.": "Hyvä päivä! Tarjous voimassa {0} h.",
+    "Visa i butiken ({0})": "Katso kaupassa ({0})",
+    "Inte nu": "Ei nyt",
   },
   idea: {
     "n_kyckling": "Kanaburgeri",

@@ -2,7 +2,7 @@
 // Produkterna skapas i App Store Connect med app/tools/asc-iap.mjs (id io.eightbitcat.burgertycoon.<nyckel>).
 // Engångsköpen går att återställa; kassapåsarna är förbrukningsköp och bokförs per transaktions-id, så att samma
 // köp aldrig ger kassa två gånger. Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
-import { kop, persistKop, grantProduct, PRODUCTS } from './kop.js';
+import { kop, persistKop, grantProduct, PRODUCTS, logKop } from './kop.js';
 
 const PFX = 'io.eightbitcat.burgertycoon.';
 const consumable = (k) => !PRODUCTS[k]?.once;
@@ -35,10 +35,11 @@ export async function buy(k) {
   if (!p) return 'error';
   if (p.once && kop.own[k]) return 'owned';
   const NP = plug();
-  if (!NP) { if (TEST) { grantProduct(k); st8('kop'); return 'ok'; } return 'web'; }
+  if (!NP) { if (TEST) { logKop(k, priceText(k), st8); grantProduct(k); st8('kop'); return 'ok'; } return 'web'; }
   kopPagar = true;
   try {
     const tx = await NP.purchaseProduct({ productIdentifier: PFX + k, productType: 'inapp', quantity: 1, isConsumable: consumable(k) });
+    logKop(k, priceText(k), st8);
     if (!book(tx) && !tx?.transactionId) grantProduct(k);
     st8('kop');
     return 'ok';
@@ -63,7 +64,7 @@ export async function restore(quiet = false) {
 export function startShop(onBought) {
   const NP = plug();
   if (!NP) return;
-  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) st8('kop'); onBought?.(k); } }); } catch { /* ok */ }
+  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) { logKop(k, priceText(k), st8); st8('kop'); } onBought?.(k); } }); } catch { /* ok */ }
   NP.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp' })
     .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.priceString) prices[k] = pr.priceString; } onBought?.(null); })
     .catch(() => {});

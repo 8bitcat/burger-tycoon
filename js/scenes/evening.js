@@ -7,7 +7,8 @@ import { BIG, SMALL } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, fit, wrap, card, chalkboard, brickWall, meter, stars, groupIcon, ICONS, dim, CHALK, CHALK_DIM, GOLD, INK } from '../ui.js';
 import { burgerSprite, perfect, ingIcon } from '../burger-art.js';
 import { INGREDIENTS, ING, GROUPS, STAGES, HIRE_RULE, costOf, PACK, MENU_MAX, KITCHEN, DECOR } from '../data.js';
-import { owns } from '../kop.js';
+import { owns, maybeOffer, starterOfferOn, OFFER_H, PRODUCTS } from '../kop.js';
+import { priceText, canBuy } from '../shop.js';
 import { menuSlots, slotPrice, buySlot } from '../menyplats.js';
 import { stageOf, nextStage, stageReady, upgradeStage, buy, packPrice, restockAll, menuIngredients, removeMenuBurger, applicants, hireMeters, hire, weekWage, hireUnlockStage, openRoles, ROLES, kitchenLevel, kitchenNext, buyKitchen, hasDecor, buyDecor, goldDecor, chainRows, chainKr } from '../state.js';
 import { ratingsOf } from '../taste.js';
@@ -54,7 +55,9 @@ export function makeEvening(G, opts = {}) {
   const s = G.save;
   let tab = opts.tab || 'dagen';
   let kpage = opts.kpage || 'kok';   // Köket-fliken: köket eller inredningen (s6)
-  let overlay = opts.vinter ? { kind: 'vinter', ...opts.vinter } : null;   // { kind: 'upgrade' | 'hired' | 'vinter', ... }
+  let overlay = opts.vinter ? { kind: 'vinter', ...opts.vinter } : null;
+  // startpaketet som erbjudande (p3): en gång, kvällen efter en dag med vinst, från tredje sessionen
+  if (!overlay && opts.row && canBuy() && maybeOffer(opts.row)) { overlay = { kind: 'offer' }; G.st8?.('erbjudande_visat'); }   // { kind: 'upgrade' | 'hired' | 'vinter', ... }
   let flash = null, flashT = 0;    // kort kritmeddelande
   let tm = 0;
   const say = (m) => { flash = m; flashT = 2.2; };
@@ -449,6 +452,20 @@ export function makeEvening(G, opts = {}) {
     }
   }
   // Vinterrushen: dagens utmaning klarad (js/handelse.js, delas ut i day.js finish)
+  function drawOfferOverlay(ctx) {
+    dim(ctx, 0.65);
+    const x = 72, y = 40, w = 240, h = 136;
+    card(ctx, x, y, w, h, { tape: true, tint: 0xfff2c0 });
+    txt(ctx, t('Erbjudande!'), x + w / 2, y + 10, '#9e1b22', { font: BIG, align: 'center' });
+    const sp = burgerSprite({ bun: 'sesam', patty: 'notbiff', pq: { a: 2, b: 2 }, cheese: 'cheddar', sauce: 'ketchup', tops: ['sallad', 'tomat'], closed: true }, 'B');
+    ctx.drawImage(sp, x + 28 - (sp.width >> 1), y + 48 - (sp.height >> 1));
+    for (let i = 0; i < 3; i++) ctx.drawImage(ICONS.coin, x + 44 + i * 5, y + 50 - (i & 1) * 3);
+    txt(ctx, fit(t(PRODUCTS.starter.name), 150), x + 72, y + 30, INK, { font: BIG });
+    wrap(t(PRODUCTS.starter.desc), 156).slice(0, 2).forEach((l, i) => txt(ctx, l, x + 72, y + 44 + i * 8, '#3a3028'));
+    txt(ctx, fit(t('Bra dag! Erbjudandet gäller i {0} h.', OFFER_H), w - 20), x + w / 2, y + 72, '#2f8f46', { align: 'center' });
+    btn(ctx, 'offer:shop', x + 20, y + h - 46, w - 40, 22, t('Visa i butiken ({0})', priceText('starter')), { style: 'tomato', font: SMALL, icon: ICONS.coin });
+    btn(ctx, 'closeov', x + w / 2 - 40, y + h - 20, 80, 14, t('Inte nu'), { style: 'paper', font: SMALL });
+  }
   function drawVinterOverlay(ctx) {
     dim(ctx, 0.65);
     const x = 72, y = 46, w = 240, h = 124;
@@ -548,6 +565,7 @@ export function makeEvening(G, opts = {}) {
       // flikar
       TABS.forEach(([id, label], i) => btn(ctx, 'tab:' + id, 10, 26 + i * 16, 78, 15, t(label), { style: 'dark', font: SMALL, sel: tab === id && !overlay }));
       btn(ctx, 'shop:tab', 10, 107, 78, 15, t('Butiken'), { style: 'dark', font: SMALL, icon: ICONS.coin });   // köp i appen (js/butik.js)
+      if (starterOfferOn()) { const bx = 80, by = 104; ctx.fillStyle = INK; ctx.fillRect(bx - 1, by - 1, 11, 9); ctx.fillStyle = '#d9433b'; ctx.fillRect(bx, by, 9, 7); txt(ctx, '!', bx + 5, by + 1, '#fff8ec', { align: 'center' }); }   // erbjudandet gäller (p3)
       drawHireCard(ctx, 10, 124);
       btn(ctx, 'next', 10, 180, 78, 26, t('Nästa dag'), { style: 'tomato', font: SMALL, icon: ICONS.arrow });
       // skiljelinje av krita
@@ -560,6 +578,7 @@ export function makeEvening(G, opts = {}) {
       if (flash && flashT > 0) { const w = tw(flash) + 10; ctx.fillStyle = INK; ctx.fillRect(236 - (w >> 1), 196, w, 11); txt(ctx, flash, 236, 199, GOLD, { align: 'center' }); }
       if (overlay?.kind === 'hire') drawHirePanel(ctx);
       else if (overlay?.kind === 'vinter') drawVinterOverlay(ctx);
+      else if (overlay?.kind === 'offer') drawOfferOverlay(ctx);
       else if (overlay) drawUpgradeOverlay(ctx);
       // dagens kassa flyger upp till kassan
       const fp = delta > 0 && it < 50 ? (it - FLY_AT) / FLY_T : -1;
@@ -578,6 +597,7 @@ export function makeEvening(G, opts = {}) {
       if (overlay) {
         if (id === 'skipreveal') { overlay.t0 = tm - REVEAL_END; return; }
         if (id === 'closehire' || id === 'closeov') { overlay = null; play('click'); }
+        else if (id === 'offer:shop') { overlay = null; G.st8?.('erbjudande_butik'); G.openShop?.('erbjudande'); }
         else if (id.startsWith('hireapp:')) {
           if (hire(s, r.data)) {
             G.persist(); play('fanfare'); overlay = { kind: 'hired', name: nameOf(r.data.nameIx), role: r.data.role }; hireRole = null;

@@ -628,6 +628,10 @@ export default {
     "Bjud in en kompis med din vänkod för att tävla.": "Undang teman dengan kodemu.",
     "Game Center": "Game Center",
     "Ny vecka varje måndag.": "Minggu baru tiap Senin.",
+    "Erbjudande!": "Penawaran!",
+    "Bra dag! Erbjudandet gäller i {0} h.": "Hari hebat! Berlaku {0} jam.",
+    "Visa i butiken ({0})": "Lihat di toko ({0})",
+    "Inte nu": "Nanti saja",
   },
   idea: {
     "n_kyckling": "Burger Ayam",

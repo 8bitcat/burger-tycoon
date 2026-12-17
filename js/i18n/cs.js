@@ -628,6 +628,10 @@ export default {
     "Bjud in en kompis med din vänkod för att tävla.": "Pozvi kamaráda svým kódem a soutěžte.",
     "Game Center": "Game Center",
     "Ny vecka varje måndag.": "Nový týden každé pondělí.",
+    "Erbjudande!": "Nabídka!",
+    "Bra dag! Erbjudandet gäller i {0} h.": "Skvělý den! Nabídka platí {0} h.",
+    "Visa i butiken ({0})": "Zobrazit v obchodě ({0})",
+    "Inte nu": "Teď ne",
   },
   idea: {
     "n_kyckling": "Kuřecí burger",

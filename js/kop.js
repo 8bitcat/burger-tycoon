@@ -19,13 +19,34 @@ export const ORDER2 = ['inredning'];
 export const ORDER = ['starter', 'gourmet', 'menu', 'kassa1', 'kassa2', 'kassa3'];
 
 function read() {
-  try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [], cash: k.cash || 0 }; } catch { return { own: {}, tx: [], cash: 0 }; }
+  try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { ...k, own: k.own || {}, tx: k.tx || [], cash: k.cash || 0 }; } catch { return { own: {}, tx: [], cash: 0 }; }
 }
 export const kop = read();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ingen lagring */ } }
 export const owns = (k) => !!kop.own[k];
 // startpaketet som erbjudande (rapporten 17 dec, p3): kop.offerUntil sätts när erbjudandet visas, märket på Butik så länge det gäller
 export const starterOfferOn = () => !owns('starter') && (kop.offerUntil || 0) > Date.now();
+
+// sessionerna (p3): en ny start räknas om det gått minst 30 min sedan förra
+export function noteSession(now = Date.now()) {
+  if (!kop.lastT || now - kop.lastT > 30 * 60000) kop.sess = (kop.sess || 0) + 1;
+  kop.lastT = now; persistKop();
+}
+// startpaketet erbjuds en gång: kvällen efter en dag med vinst, från tredje sessionen, i 72 timmar (rapporten 17 dec, p3)
+export const OFFER_H = 72;
+export function maybeOffer(row, now = Date.now()) {
+  if (owns('starter') || kop.offerShown || (kop.sess || 0) < 3 || !row || !(row.profit > 0)) return false;
+  kop.offerShown = now; kop.offerUntil = now + OFFER_H * 3600000; persistKop();
+  return true;
+}
+// köpmätningen (p4): produkt, pris och speldag sparas här och skickas som händelser (stats8 tar bara namn)
+export const dayBucket = (d) => (d <= 3 ? '1_3' : d <= 7 ? '4_7' : d <= 14 ? '8_14' : d <= 30 ? '15_30' : '31');
+export function logKop(k, pris, st8 = () => {}) {
+  const s = getSave(), dag = s?.day || 0;
+  kop.log = [...(kop.log || []), { k, pris: String(pris || ''), dag, t: Date.now(), erb: starterOfferOn() ? 1 : 0 }].slice(-50);
+  persistKop();
+  st8('kop_' + k); st8('kop_dag_' + dayBucket(dag)); if (k === 'starter' && starterOfferOn()) st8('erbjudande_kop');
+}
 
 // main.js kopplar in den pågående sparfilen
 let getSave = () => null, saveNow = () => {};

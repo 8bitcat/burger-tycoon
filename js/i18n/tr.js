@@ -628,6 +628,10 @@ export default {
     "Bjud in en kompis med din vänkod för att tävla.": "Kodunla bir arkadaşını davet et.",
     "Game Center": "Game Center",
     "Ny vecka varje måndag.": "Her pazartesi yeni hafta.",
+    "Erbjudande!": "Fırsat!",
+    "Bra dag! Erbjudandet gäller i {0} h.": "Harika gün! Fırsat {0} saat geçerli.",
+    "Visa i butiken ({0})": "Mağazada gör ({0})",
+    "Inte nu": "Şimdi değil",
   },
   idea: {
     "n_kyckling": "Tavuk Burger",
