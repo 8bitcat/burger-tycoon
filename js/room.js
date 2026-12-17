@@ -92,8 +92,11 @@ export function setBench(left = [], right = []) {
     if (k > 0) { right = left.slice(k); left = left.slice(0, k); }
   }
   BINS.length = 0;
-  left.forEach((id, i) => { const x = 120 - i * 12; if (x >= 24) BINS.push({ id, x, side: 0 }); });
-  right.forEach((id, i) => { const x = 160 + i * 11; if (x <= 255) BINS.push({ id, x, side: 1 }); });
+  // så glest som bänken räcker till, högst 18 px (30 punkter på telefonen; rapporten 17 dec, u2), minst det gamla 12/11
+  const sl = left.length > 1 ? Math.max(12, Math.min(18, Math.floor(96 / (left.length - 1)))) : 12;
+  const sr = right.length > 1 ? Math.max(11, Math.min(18, Math.floor(95 / (right.length - 1)))) : 11;
+  left.forEach((id, i) => { const x = 120 - i * sl; if (x >= 24) BINS.push({ id, x, side: 0, sp: sl }); });
+  right.forEach((id, i) => { const x = 160 + i * sr; if (x <= 255) BINS.push({ id, x, side: 1, sp: sr }); });
 }
 
 const inEll = (x, y, cx, cy, rx, ry) => { const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry; return dx * dx + dy * dy <= 1; };

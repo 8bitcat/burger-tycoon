@@ -74,6 +74,23 @@ try {
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); });
   await sleep(150); await tap('p_go');
 
+
+  // ---- tryckytor i köket (u2): lådorna 18 px isär (30 punkter) när bänken räcker, namnet syns vid tryck, kocken bredvid hällen
+  const bins = await page.evaluate(() => import('/js/room.js').then((m) => m.BINS.map((b) => ({ id: b.id, x: b.x, sp: b.sp }))));
+  const minSp = Math.min(...bins.map((b) => b.sp));
+  ok(minSp >= 18, `lådorna står ${minSp} px isär (${bins.length} lådor, minst 18 = 30 punkter)`);
+  const b1 = bins.find((b) => b.side !== 0) || bins[0];
+  await click(b1.x + 7, 104);
+  const hv = await page.evaluate(() => window.__pp.scene._debug.hover());
+  ok(hv && hv.k === 'bin' && hv.id === b1.id, `ett tryck 7 px bredvid lådan träffar den och visar namnet (${hv ? hv.name : '-'})`);
+  await page.evaluate(() => { const d = window.__pp.scene._debug; d.forceGrill(0, 'notbiff', 'a', 2); });
+  const gs = await page.evaluate(() => window.__pp.scene._debug.spot('grill0'));
+  await click(gs[0], gs[1]);
+  await page.waitForFunction(() => window.__pp.scene._debug.idle(), null, { timeout: 8000 });
+  const ck = await page.evaluate(() => window.__pp.scene._debug.cookPos());
+  ok(Math.abs(ck.x - gs[0]) >= 8, `kocken står bredvid biffen (biff x ${gs[0]}, kock x ${ck.x})`);
+  await shot('koket');
+
   // ---- kassan räknar upp
   const before = await P();
   await page.evaluate(() => { const d = window.__pp.scene._debug; const k = d.forceCustomer(0, false, false); d.forceCarry(0, 'bricka', false); window.__k = k.id; });

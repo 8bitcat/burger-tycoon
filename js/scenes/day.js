@@ -84,7 +84,7 @@ export function makeDay(G, opts = {}) {
   let workT = 0, trashT = 0, hover = null, closing = false, doneT = 0, finished = false, outOfStockT = 0;
   // pausen (rapporten 17 dec, u1): ⏸ uppe till vänster stoppar klockan och gästernas tålamod. Kassan räknar upp när
   // gästen betalar (a1): mynten flyger från gästen till kassan, och «I dag +…» står under den.
-  let paused = false, homeAsk = false, bank = 0, cashShown = s.cash;
+  let paused = false, homeAsk = false, hoverT = 0, bank = 0, cashShown = s.cash;
   const coins = [], COIN_TO = [366, 6];
   const fly = (x, y, amt) => { if (!gast && amt > 0) coins.push({ x0: x, y0: y, t: 0, amt }); };
   const onVis = () => { if (document.hidden && !closing && !gast && !card) paused = true; };
@@ -403,24 +403,25 @@ export function makeDay(G, opts = {}) {
     if (y >= 78 && y < 99 && x >= 1 && x < 23) return { k: 'sopor', name: t('Soptunnan') };
     if (y >= 100 && y < ISL.base + 1 && x >= ISL.x0 && x < ISL.x1) {
       if (Math.abs(x - WS.x) <= 12) return { k: 'bank', name: board ? t('Burgaren') : t('Skärbrädan') };
-      let best = null, bd = 7;
-      for (const b of BINS) { const d = Math.abs(b.x - x); if (d < bd) { best = b; bd = d; } }
+      let best = null, bd = 99;
+      for (const b of BINS) { const d = Math.abs(b.x - x); if (d <= (b.sp || 12) / 2 + 1 && d < bd) { best = b; bd = d; } }
       if (best) return { k: 'bin', bin: best, name: `${binName(best.id)} (${stock[best.id]})` };
     }
     return null;
   }
   const standX = (b) => Math.max(b.x - 6, Math.min(b.x + 6, Math.round((b.x + WS.x) / 2)));
   const GRILL_Y = 97;
+  const SIDE = 10;   // kocken står bredvid biffen och korgen, inte framför (rapporten 17 dec, u2/a3)
   function doStation(sn) {
     if (sn.k === 'grill') {
       const g = grill[sn.slot];
       if (g && g.side === 'b' && !carry && board && !board.hasPatty) {   // av hällen och rakt på brödet
-        walker.walkTo(SLOT_X[sn.slot], GRILL_Y, () => { actGrill(sn.slot); if (carry?.k === 'patty') walker.walkTo(WS.x, STAND_Y, () => { if (carry?.k === 'patty') pattyToBoard(); }); });
+        walker.walkTo(SLOT_X[sn.slot] + SIDE, GRILL_Y, () => { actGrill(sn.slot); if (carry?.k === 'patty') walker.walkTo(WS.x, STAND_Y, () => { if (carry?.k === 'patty') pattyToBoard(); }); });
         return;
       }
       if (g && g.side === 'b' && !carry && (!board || board.hasPatty)) { hint(board ? t('Brädan har redan en biff') : t('Lägg ett bröd på brädan först'), SLOT_X[sn.slot], 66); return; }
-      walker.walkTo(SLOT_X[sn.slot], GRILL_Y, () => actGrill(sn.slot));
-    } else if (sn.k === 'fry') walker.walkTo(BASK_X[sn.slot], GRILL_Y, () => actFryer(sn.slot));
+      walker.walkTo(SLOT_X[sn.slot] + SIDE, GRILL_Y, () => actGrill(sn.slot));
+    } else if (sn.k === 'fry') walker.walkTo(BASK_X[sn.slot] + SIDE, GRILL_Y, () => actFryer(sn.slot));
     else if (sn.k === 'warm') {
       if (!carry && board?.hasPatty) {   // färdig burgare på brädan: ta den, sedan pommes
         walker.walkTo(WS.x, STAND_Y, () => { if (carry || !board) return; actBoard(); walker.walkTo((WARM.x0 + WARM.x1) >> 1, GRILL_Y, actWarm); });
@@ -445,7 +446,7 @@ export function makeDay(G, opts = {}) {
           if (stock[sn.bin.id] <= 0) { hint(t('Slut på {0}!', binName(sn.bin.id).toLowerCase()), sn.bin.x, 98); play('tom'); return; }
           const j = firstFree(); if (j < 0) return;
           carry = { k: 'raw', id: sn.bin.id }; play('click');
-          walker.walkTo(SLOT_X[j], GRILL_Y, () => { if (carry?.k !== 'raw') return; const id = carry.id; carry = null; putOnGrill(id, j); });
+          walker.walkTo(SLOT_X[j] + SIDE, GRILL_Y, () => { if (carry?.k !== 'raw') return; const id = carry.id; carry = null; putOnGrill(id, j); });
         });
         return;
       }
@@ -612,14 +613,18 @@ export function makeDay(G, opts = {}) {
     if (cook.workT > 0) cook.workT -= dt;
     if (W.path.length || cook.busy) return;
     const task = cookTask();
-    if (!task) { const hx = BASK_X[0] ?? FR.x0 + 8; if (Math.abs(W.px - hx) > 3 || Math.abs(W.py - GRILL_Y) > 3) W.walkTo(hx, GRILL_Y); return; }
+    if (!task) { const hx = (BASK_X[0] ?? FR.x0 + 8) + SIDE; if (Math.abs(W.px - hx) > 3 || Math.abs(W.py - GRILL_Y) > 3) W.walkTo(hx, GRILL_Y); return; }
     cook.busy = true;
-    W.walkTo(task.x, GRILL_Y, () => { cook.busy = false; W.dir = 'up'; task.go(); });
+    W.walkTo(task.x + SIDE, GRILL_Y, () => { cook.busy = false; W.dir = 'up'; task.go(); });
   }
 
   // ---------- rita ----------
   // mätaren under en biff/korg: gult = för tidigt, grönt = gyllene, rött = bränt
-  function gauge(ctx, cx, y, tNow, ok, burn) {
+  // mätarna ritas efter personerna, så kocken aldrig skymmer dem (rapporten 17 dec, a3)
+  const gaugeQ = [];
+  function gauge(ctx, ...a) { gaugeQ.push(a); }
+  function flushGauges(ctx) { for (const a of gaugeQ) gaugeNow(ctx, ...a); gaugeQ.length = 0; }
+  function gaugeNow(ctx, cx, y, tNow, ok, burn) {
     const x = cx - 9, TMAX = burn + 2;
     ctx.fillStyle = '#1e1418'; ctx.fillRect(x - 1, y - 1, 20, 4);
     const okW = Math.round(18 * ok / TMAX), bW = Math.round(18 * burn / TMAX);
@@ -1014,6 +1019,7 @@ export function makeDay(G, opts = {}) {
     update(dt) {
       if (card || paused) { loop('fras', 0); loop('bubbel', 0); return; }   // receptkortet och pausen stoppar dagen
       pops.update(dt); updParts(dt);
+      if (hoverT > 0 && (hoverT -= dt) <= 0) hover = null;
       for (const c of coins) { c.t += dt / 0.75; if (c.t >= 1) bank += c.amt; }
       for (let i = coins.length - 1; i >= 0; i--) if (coins[i].t >= 1) coins.splice(i, 1);
       { const goal = s.cash + bank, d = goal - cashShown; cashShown = Math.abs(d) < 1 ? goal : cashShown + Math.sign(d) * Math.max(Math.abs(d) * Math.min(1, dt * 5), dt * 40); }
@@ -1090,6 +1096,7 @@ export function makeDay(G, opts = {}) {
       if (st && !inHole(st, x, y) && missTaps < 2) { missTaps++; playRaw('tap'); return; }
       missTaps = 0;
       if (onMenu(x, y)) { openMenuCard(x, y); return; }
+      { const sn = stationAt(x, y); if (sn && (sn.k === 'bin' || sn.k === 'bank')) { hover = sn; hoverT = 1.3; } }
       tapAt(x, y);
     },
     click(r) {
@@ -1167,6 +1174,7 @@ export function makeDay(G, opts = {}) {
         if (bag && k.dir !== 'up') bag();
       } });
       list.sort((a, b) => a.fy - b.fy).forEach((d) => d.draw());
+      flushGauges(ctx);
       if (R) R.drawOutside(ctx);
       // värmelampan, slingan och neonen: glöden ovanpå med lighter, de levande lamporna varje bildruta
       const glow = cache.glow ||= lampGlow(stageN);
@@ -1269,6 +1277,8 @@ export function makeDay(G, opts = {}) {
     place(x, y, dir = 'down') { walker.stop(); walker.px = x; walker.py = y; walker.dir = dir; },
     finishNow() { tm = DAY_SECONDS + tutT; },
     serveNow(id) { const k = customers.find((c) => c.id === id); if (k && carry) { serveTo(k, carry, false); carry = null; return true; } return false; },
+    hover: () => (hover ? { k: hover.k, id: hover.bin?.id || null, name: hover.name } : null),
+    cookPos: () => ({ x: Math.round(walker.px), y: Math.round(walker.py) }),
     pause: () => ({ paused, homeAsk, shown: Math.round(cashShown), bank, coins: coins.length, tm: +tm.toFixed(2) }),
     guide: () => ({ tut, tutServed, card: !!card, on: guideOn(), step: (() => { const k = focusCust(); return k ? guideStep(k) : null; })() }),
     closeCard() { card = null; },
