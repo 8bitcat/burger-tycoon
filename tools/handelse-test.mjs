@@ -58,7 +58,7 @@ try {
   await page.waitForFunction(() => window.__pp?.scene?.name === 'evening', null, { timeout: 15000 });
   await sleep(400);
   const e = await page.evaluate(() => ({ ov: window.__pp.scene._debug.overlay(), cash: window.__pp.G.save.cash, last: window.__pp.G.save.last, h: window.__pp.G.save.handelse, pot: window.__pp.G.save.stock.potatis, stock: window.__pp.scene && 0 }));
-  const forv = e.last.revenue + e.last.tips - e.last.rent - e.last.wages + 300;
+  const forv = e.last.revenue + e.last.tips - e.last.rent - e.last.wages + 300 + (e.last.questKr || 0);   // + dagens uppdrag (s3)
   ok(e.ov === 'vinter', 'kvällen visar rutan «Utmaningen klar!»');
   ok(e.cash - f0.cash === forv, `kassan ökade med dagens resultat + 300 kr (${e.cash - f0.cash} mot ${forv})`);
   ok(e.h?.utmaning === '2026-12-20', 'utmaningen sparad för dagen');
