@@ -542,6 +542,7 @@ export default {
     "Bästa köpet": "Meilleure affaire",
     "Populärast": "Populaire",
     "Erbjudandet gäller i {0} h": "Offre finie dans {0} h",
+    "Ta bort från menyn": "Retirer du menu",
   },
   idea: {
     "n_kyckling": "Burger poulet",

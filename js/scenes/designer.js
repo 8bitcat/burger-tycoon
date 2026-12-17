@@ -7,7 +7,7 @@ import { BIG, SMALL } from '../core/floor-pix.js';
 import { ui, btn, txt, tw, fit, wrap, card, woodBench, cloth, stars, groupIcon, ICONS, CHALK, GOLD, INK, TOMATO } from '../ui.js';
 import { burgerSprite, perfect, ingIcon, bubble, ICON } from '../burger-art.js';
 import { BUNS, PATTIES, SAUCES, CHEESES, TOPPINGS, BENCH_LEFT, BENCH_RIGHT, MAX_TOPS, GROUPS, ING, TASTE_AXES, TASTE_NAME, costOf, suggestPrice } from '../data.js';
-import { setMenuBurger } from '../state.js';
+import { setMenuBurger, removeMenuBurger } from '../state.js';
 import { owns } from '../kop.js';
 import { profileOf, ratingsOf, starsFor, commentFor, nameIdeas } from '../taste.js';
 import { drawHud } from '../hud.js';
@@ -32,7 +32,7 @@ export function makeDesigner(G, { slot = 0 } = {}) {
   let ideas = nameIdeas(p), ideaIx = 0, named = !!old, priced = !!old;
   if (!named) p.name = ideaText(ideas[0]);
   if (!priced) p.price = suggestPrice(p);
-  let panel = null, flash = null, flashT = 0, tm = 0, editing = false, page = 'bas';
+  let panel = null, flash = null, flashT = 0, tm = 0, editing = false, page = 'bas', delAsk = 0;
   const locked = (id) => ING[id]?.gourmet && !owns('gourmet');
   const say = (m) => { flash = m; flashT = 2.4; };
   function changed() {
@@ -61,7 +61,7 @@ export function makeDesigner(G, { slot = 0 } = {}) {
 
   return {
     name: 'designer',
-    update(dt) { tm += dt; if (flashT > 0) flashT -= dt; },
+    update(dt) { tm += dt; if (flashT > 0) flashT -= dt; if (delAsk > 0) delAsk -= dt; },
     draw(ctx) {
       ctx.drawImage(woodBench(384, 216), 0, 0);
       // ---------- vänster: förhandsvisningen ----------
@@ -165,8 +165,11 @@ export function makeDesigner(G, { slot = 0 } = {}) {
         });
         btn(ctx, 'closepanel', 362, 116, 13, 12, '', { style: 'paper', icon: ICONS.cross });
       }
-      btn(ctx, 'cancel', 166, 194, 70, 18, t('Avbryt'), { style: 'paper', font: SMALL });
-      btn(ctx, 'save', 252, 194, 126, 18, t('Spara på menyn'), { style: 'tomato', font: SMALL });
+      // Ta bort från menyn ligger här i stället för ett ✕ på 17 punkter på menykortet (rapporten 17 dec, u7)
+      const del = old && s.menu.length > 1, bw = del ? 44 : 70;
+      btn(ctx, 'cancel', 166, 194, bw, 18, fit(t('Avbryt'), bw - 6), { style: 'paper', font: SMALL });
+      if (del) btn(ctx, 'delburger', 214, 194, 80, 18, fit(delAsk > 0 ? t('Säker? Tryck igen') : t('Ta bort från menyn'), 76), { style: delAsk > 0 ? 'tomato' : 'paper', font: SMALL });
+      btn(ctx, 'save', del ? 298 : 252, 194, del ? 80 : 126, 18, fit(t('Spara på menyn'), (del ? 80 : 126) - 4), { style: 'tomato', font: SMALL });
       if (flash && flashT > 0) { const w = tw(flash) + 10; ctx.fillStyle = INK; ctx.fillRect(192 - (w >> 1), 176, w, 11); txt(ctx, flash, 192, 179, GOLD, { align: 'center' }); }
       drawHud(ctx, s);
       // rubriken (vad vi gör just nu) uppe till vänster, ovanför skärbrädan
@@ -196,6 +199,10 @@ export function makeDesigner(G, { slot = 0 } = {}) {
       else if (id === 'panel') runPanel();
       else if (id === 'closepanel') panel = null;
       else if (id === 'cancel') { play('click'); G.goto('evening', { tab: 'meny' }); }
+      else if (id === 'delburger') {
+        if (delAsk > 0) { removeMenuBurger(s, slot); G.persist(); play('chalk'); G.goto('evening', { tab: 'meny' }); }
+        else { delAsk = 2.5; play('tap'); }
+      }
       else if (id === 'save') {
         if (!p.name.trim()) p.name = ideaText(ideas[0]);
         const ok = setMenuBurger(s, slot, p);

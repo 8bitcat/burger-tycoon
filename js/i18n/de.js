@@ -542,6 +542,7 @@ export default {
     "Bästa köpet": "Bester Deal",
     "Populärast": "Beliebt",
     "Erbjudandet gäller i {0} h": "Angebot endet in {0} Std.",
+    "Ta bort från menyn": "Aus dem Menü",
   },
   idea: {
     "n_kyckling": "Hähnchenburger",

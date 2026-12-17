@@ -568,4 +568,5 @@ export const EN = {
   "Bästa köpet": "Best deal",
   "Populärast": "Most popular",
   "Erbjudandet gäller i {0} h": "Offer ends in {0} h",
+  "Ta bort från menyn": "Remove from menu",
 };

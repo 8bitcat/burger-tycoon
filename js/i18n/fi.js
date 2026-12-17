@@ -542,6 +542,7 @@ export default {
     "Bästa köpet": "Paras ostos",
     "Populärast": "Suosituin",
     "Erbjudandet gäller i {0} h": "Tarjous päättyy {0} h",
+    "Ta bort från menyn": "Poista listalta",
   },
   idea: {
     "n_kyckling": "Kanaburgeri",

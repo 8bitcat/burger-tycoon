@@ -140,9 +140,9 @@ export function makeEvening(G, opts = {}) {
     txt(ctx, t('{0} av {1} platser', s.menu.length, n), X0 + 50, Y0 + 6, CHALK_DIM);
     txt(ctx, t('Pommes'), X0 + 182, Y0 + 6, CHALK);
     ctx.drawImage(ICONS.fries, X0 + 172, Y0 + 3);
-    btn(ctx, 'fminus', X0 + 214, Y0 + 2, 13, 13, '', { style: 'chalk', icon: ICONS.minus });
+    btn(ctx, 'fminus', X0 + 210, Y0, 20, 17, '', { style: 'chalk', icon: ICONS.minus });   // större − och + (rapporten 17 dec, u7)
     txt(ctx, kr(s.fries), X0 + 241, Y0 + 6, GOLD, { align: 'center' });
-    btn(ctx, 'fplus', X0 + 256, Y0 + 2, 13, 13, '', { style: 'chalk', icon: ICONS.plus });
+    btn(ctx, 'fplus', X0 + 252, Y0, 20, 17, '', { style: 'chalk', icon: ICONS.plus });
     // lapparna krymper när platserna blir fler: 3×1, 3×2, 4×2 och sist 4×3 (utan smakprofilen, den visas i
     // designern). Sist ligger kortet «Köp menyplats», tills menyn har MENU_MAX platser.
     const pr = slotPrice(s), cells = n + (pr ? 1 : 0);
@@ -172,7 +172,6 @@ export function makeEvening(G, opts = {}) {
       ctx.drawImage(sp, cx + half - (sp.width >> 1), cy + 20 - sp.height);
       txt(ctx, fit(p.name, cw - 6), cx + half, cy + 22, INK, { align: 'center' });
       txt(ctx, kr(p.price), cx + half, cy + 30, '#b8281e', { font: BIG, align: 'center' });
-      if (s.menu.length > 1) btn(ctx, 'del:' + i, cx + cw - 12, cy + 2, 10, 10, '', { style: 'paper', icon: ICONS.cross, data: i });
       if (small) continue;
       txt(ctx, fit(t('Råvaror {0}', kr(costOf(p))), cw - 4), cx + half, cy + 40, '#6a6050', { align: 'center' });
       const R = ratingsOf(p, p.price), gw = cols === 4 ? 31 : 41, sq = cols === 4 ? 4 : 5;

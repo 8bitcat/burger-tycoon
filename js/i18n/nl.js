@@ -542,6 +542,7 @@ export default {
     "Bästa köpet": "Beste koop",
     "Populärast": "Populairst",
     "Erbjudandet gäller i {0} h": "Aanbod eindigt over {0} u",
+    "Ta bort från menyn": "Van menu halen",
   },
   idea: {
     "n_kyckling": "Kipburger",
