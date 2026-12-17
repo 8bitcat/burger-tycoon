@@ -189,3 +189,23 @@ Carl valde alla 47 förslagen (tornet 08:38) och de byggs i hans ordning.
   - SPRÅKEN GODKÄNDA.
   - Pages och sha256 (0fe5278e…) är kontrollerade.
 - `tools/gc-bilder.mjs` letar efter den gamla Game Center-knappen på startskärmen. Knappen ligger nu i ⚙, och verktyget behövs först till nästa Game Center-bild.
+
+## Del 11–18, 24 och 27 ute i 1.1.8 (17 dec, självuppdatering)
+
+- **Del 11 och 24, hällen.**
+  - Stapeln är dubbelt så stor och står ovanför biffen. Fräset och ångan ökar mot gyllene.
+  - En bränd biff mörknar i tre steg och brinner. Pilen och texten säger «Släng».
+- **Del 12, bubblan.** Stor bricka eller påse står bredvid burgaren. Pommes ligger uppe till vänster.
+- **Del 14, receptkortet.** Pommes har en egen rad med korgens steg och pris. Korgens stapel är lika stor som hällens.
+- **Del 15, första dagen.** Den är 2 minuter i stället för 3, med lugnare gäster (gästtakten × 1,3).
+- **Del 16.** Byggd ihop med del 11 och 24.
+- **Del 17, fel burgare.**
+  - En ruta bredvid bubblan visar i 3 s vad som var fel.
+  - Det som inte skulle vara med är överstruket i rött. Det som fattades har ett grönt +.
+- **Del 18 och 27, gästen som går.**
+  - Gästen stampar i 0,7 s och får ett åskmoln med blixt och en ledsen min.
+  - Stolen blinkar rött och «Gick!» står stort i 1,8 s.
+- Prov:
+  - DAGTEST (fel burgare och gästen som går) GODKÄNT, liksom SPELTEST, GUIDE-TEST, RÖKTEST, STARTTEST, KÖPTEST och SAMSPELSTEST.
+  - SPRÅKEN GODKÄNDA.
+  - Pages och sha256 (3b773cc4…) är kontrollerade.
